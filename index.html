@@ -128,6 +128,18 @@ body{background:transparent}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .chip{padding:10px 16px;border-radius:99px;background:var(--bg);border:2px solid var(--line);font-size:16px}
 .chip.on{background:var(--steel);color:var(--steel-ink);border-color:var(--steel);font-weight:600}
+.vchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}.vchips .chip{white-space:nowrap;flex:none;padding:8px 14px}.chip small{opacity:.7}
+.fbar{display:flex;gap:8px;margin:0 0 8px}.fbar button{padding:7px 12px;background:var(--card)}
+.fpanel{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.fpanel label{margin-bottom:8px}
+#lock{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);color:#fff;display:flex;align-items:center;justify-content:center}
+.lk{width:min(320px,86vw);text-align:center}.lkt{font-size:26px;font-weight:700;margin-bottom:6px}.lks{color:#e0a43a;min-height:22px;margin-bottom:18px;font-weight:600}
+.dots{display:flex;justify-content:center;gap:14px;margin-bottom:26px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #a9bfcd}.dots i.on{background:#e0a43a;border-color:#e0a43a}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.keys button{height:68px;border-radius:50%;font-size:26px;background:rgba(255,255,255,.12);color:#fff}.keys span{display:block}
+.lkc{margin-top:16px;color:#a9bfcd}#lock.shake .lk{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c2630;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(30px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}
+#toast.on{transform:none;opacity:1;pointer-events:auto}#toast button{background:#e0a43a;color:#1a1204;font-weight:700}
+#off{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-90px);z-index:40;background:#c93a24;color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;transition:transform .3s}#off.on{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -215,7 +227,7 @@ function editLog(id){
     {k:'title',l:'Yapılan iş',req:1},{k:'date',l:'Tarih',t:'date',req:1},{k:'cost',l:'Masraf (₺)',t:'number'},{k:'desc',l:'Not',t:'area'}],l,v=>{
     v.cost=parseFloat(String(v.cost).replace(',','.'))||0;
     if(id)Object.assign(l,v);else S.logs.push({id:uid(),...v});save()},
-    id?()=>{S.logs=S.logs.filter(x=>x.id!==id);save()}:null);
+    id?()=>{snap();S.logs=S.logs.filter(x=>x.id!==id);save();toast('Kayıt silindi.')}:null);
 }
 async function exportAll(st){
   const ids=[];S.jobs.forEach(j=>(j.fault||[]).concat(j.done||[]).forEach(p=>ids.push(p)));
@@ -230,21 +242,22 @@ async function exportAll(st){
   }
   parts.push('}}');
   const name='bakim-yedek-'+today()+'.json',blob=new Blob(parts,{type:'application/json'});
-  const file=new File([blob],name,{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-  return n;
+  return {blob,name,n};
 }
 function backup(){
   const m=$('#modal'),n=S.jobs.reduce((a,j)=>a+(j.fault||[]).length+(j.done||[]).length,0);
-  m.innerHTML='<div class="sheet"><h2>Yedek</h2><p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
+  m.innerHTML='<div class="sheet"><h2>Ayarlar ve yedek</h2><p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><h3>Excel’e aktar</h3><button id="bj" style="width:100%;margin-bottom:8px">İş listesi (Excel)</button><button id="bm" style="width:100%;margin-bottom:8px">Malzeme stoğu (Excel)</button><p class="hint">İş listesi, İşler ve Kayıtlar sekmesindeki filtreye göre hazırlanır.</p><h3>Güvenlik</h3><button id="bp" style="width:100%">'+(hasPin()?'PIN kilidini kaldır':'PIN kilidi koy')+'</button><button class="pri" id="bshare" style="width:100%;margin:10px 0" hidden>Hazır dosyayı paylaş / Dosyalara kaydet</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
   m.hidden=false;
   const st=t=>{$('#bs').textContent=t};
   $('#bc').onclick=()=>{m.hidden=true;m.innerHTML='';render()};
   $('#bt').onclick=backupText;
+  const shErr=e=>st(e&&e.name==='AbortError'?'İptal edildi.':'Hata: '+(e&&e.message||e));
+  $('#bj').onclick=()=>{shareBlob(new Blob([csvText(csvJobs())],{type:'text/csv'}),'bakim-isler-'+today()+'.csv').then(()=>st('İş listesi hazır.')).catch(shErr)};
+  $('#bm').onclick=()=>{shareBlob(new Blob([csvText(csvMats())],{type:'text/csv'}),'bakim-malzeme-'+today()+'.csv').then(()=>st('Malzeme listesi hazır.')).catch(shErr)};
+  $('#bp').onclick=()=>{m.hidden=true;m.innerHTML='';if(hasPin())askPin(()=>{try{localStorage.removeItem(PK)}catch(e){}backup()},()=>backup());else setPin(()=>backup())};
   $('#bx').onclick=async()=>{
     st('Hazırlanıyor…');
-    try{const c=await exportAll(st);st('Yedek hazır ('+c+' fotoğraf).')}
+    try{const r=await exportAll(st);offerShare(r.blob,r.name);st('Yedek hazır ('+r.n+' fotoğraf). Aşağıdaki düğmeyle Dosyalara kaydedin.')}
     catch(e){st(e&&e.name==='AbortError'?'İptal edildi.':'Yedek alınamadı: '+(e&&e.message||e))}
   };
   $('#bi').onchange=async e=>{
@@ -272,81 +285,91 @@ const pGet=async k=>{if(pc.has(k))return pc.get(k);try{const d=await idb();retur
 function fillImgs(){document.querySelectorAll('img[data-pid]').forEach(async i=>{i.src=(await pGet(i.dataset.pid))||''})}
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=u})}
 /* ---- iş sihirbazı ---- */
-let J=null,wst=1,wmsg='',wedit=null,pedit=null,sel=null,sedit=false,spid=null;
-function wOpen(id){wedit=null;pedit=null;sedit=false;spid=null;J=S.jobs.find(j=>j.id===id)||null;wst=!J?1:J.status==='done'?4:3;wmsg='';wz()}
+let J=null,wst=1,wmsg='',wedit=null,pedit=null,sel=null,sedit=false,spid=null,vfilt='',fopen=false,F={koy:'',staff:'',ay:'',st:'',type:''},undoSnap='',trash=[],toastT=0,hiddenAt=0,wready=null,wbusy='';
+function wOpen(id){wedit=null;pedit=null;sedit=false;spid=null;vfilt='';wready=null;wbusy='';J=S.jobs.find(j=>j.id===id)||null;wst=!J?1:J.status==='done'?4:3;wmsg='';wz()}
 function photos(k){return '<div class="ph">'+J[k].map(p=>'<div class="th"><img data-pid="'+p+'" alt=""><button data-w="rm" data-k="'+k+'" data-p="'+p+'">×</button></div>').join('')+'</div><label class="cam">📷 Fotoğraf çek<input type="file" accept="image/*" capture="environment" data-kind="'+k+'" hidden></label>'}
 function wz(){
   const m=$('#modal');
   let h='<div class="sheet tall"><div class="steps">'+['Yer','Arıza','Malzeme','Sonuç'].map((n,i)=>'<span class="st'+(i+1===wst?' on':i+1<wst?' dn':'')+'">'+n+'</span>').join('')+'</div>';
   if(wst===1){
-    h+='<h2>Nereye gidiyorsunuz?</h2><input id="q" placeholder="Ara: boru adı, km veya köy" autocomplete="off">'+S.eq.map(e=>pedit===e.id?'<div class="medit"><input id="pn" value="'+esc(e.name)+'" placeholder="Yer / boru adı"><input id="pk" value="'+esc(e.place||'')+'" placeholder="Köy / konum"><div class="row"><button class="danger" data-w="pdel" data-id="'+e.id+'">Sil</button><button class="ghost" data-w="pcx">Vazgeç</button><button class="pri" data-w="psv" data-id="'+e.id+'">Kaydet</button></div></div>':'<div class="prow"><button class="pick'+(J&&J.place===e.id?' sel':'')+'" data-w="pick" data-id="'+e.id+'">'+esc(e.name)+(e.place?'<small>'+esc(e.place)+'</small>':'')+'</button><button class="pe" data-w="pedit" data-id="'+e.id+'">✎</button></div>').join('')+'<h3>Yeni yer</h3><input id="np" placeholder="Yer / boru adı"><div class="inl" style="margin-top:8px"><input id="nk" placeholder="Köy / konum"><button class="pri" data-w="newplace">Ekle</button></div>';
+    h+='<h2>Nereye gidiyorsunuz?</h2><input id="q" placeholder="Ara: boru adı, km veya köy" autocomplete="off">'+vchips()+S.eq.filter(e=>!vfilt||(e.place||'')===vfilt||pedit===e.id).map(e=>pedit===e.id?'<div class="medit"><input id="pn" value="'+esc(e.name)+'" placeholder="Yer / boru adı"><input id="pk" value="'+esc(e.place||'')+'" placeholder="Köy / konum"><div class="row"><button class="danger" data-w="pdel" data-id="'+e.id+'">Sil</button><button class="ghost" data-w="pcx">Vazgeç</button><button class="pri" data-w="psv" data-id="'+e.id+'">Kaydet</button></div></div>':'<div class="prow"><button class="pick'+(J&&J.place===e.id?' sel':'')+'" data-w="pick" data-id="'+e.id+'">'+esc(e.name)+(e.place?'<small>'+esc(e.place)+'</small>':'')+'</button><button class="pe" data-w="pedit" data-id="'+e.id+'">✎</button></div>').join('')+'<h3>Yeni yer</h3><input id="np" placeholder="Yer / boru adı"><div class="inl" style="margin-top:8px"><input id="nk" placeholder="Köy / konum"><button class="pri" data-w="newplace">Ekle</button></div>';
   }else{
     h+='<p class="where">'+esc(eqName(J.place))+'</p>';
-    if(wst===2)h+='<h2>Arızanın fotoğrafı</h2>'+photos('fault')+'<p class="hint">Fotoğraf çekemiyorsanız bu adımı geçebilirsiniz.</p>';
+    if(wst===2)h+='<h2>Arıza türü</h2><div class="chips">'+TYPES.map(t=>'<button class="chip'+(J.type===t?' on':'')+'" data-w="ty" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div><h3>Öncelik</h3><div class="chips">'+PRIOS.map(t=>'<button class="chip'+((J.prio||'Normal')===t?' on':'')+'" data-w="pr" data-v="'+t+'">'+t+'</button>').join('')+'</div><h2>Arızanın fotoğrafı</h2>'+photos('fault')+'<p class="hint">Fotoğraf çekemiyorsanız bu adımı geçebilirsiniz.</p>';
     if(wst===3){
       h+='<h2>Kullanılan malzemeler</h2>';
       if(!S.mats.length)h+='<p class="hint">Malzeme listesi boş. Aşağıdan fiyat ve stokla ekleyin.</p>';
       S.mats.forEach(x=>{
         const q=J.mats[x.id]||0;
-        if(wedit===x.id)h+='<div class="medit"><input id="en" value="'+esc(x.name)+'" placeholder="Ad"><div class="inl"><input id="ep" type="number" inputmode="decimal" value="'+(x.price||'')+'" placeholder="Birim fiyat ₺"><input id="es" type="number" inputmode="decimal" value="'+(x.stock??'')+'" placeholder="Stok"></div><div class="row"><button class="danger" data-w="mdel" data-id="'+x.id+'">Sil</button><button class="ghost" data-w="mcx">Vazgeç</button><button class="pri" data-w="msv" data-id="'+x.id+'">Kaydet</button></div></div>';
-        else h+='<div class="mat'+(q?' used':'')+'"><span data-w="medit" data-id="'+x.id+'">'+esc(x.name)+'<small class="'+((x.stock||0)<=0?'low':'')+'">'+tl(x.price)+' · stok '+(x.stock||0)+' · düzenle</small></span><button data-w="mm" data-id="'+x.id+'">−</button><b>'+q+'</b><button data-w="mp" data-id="'+x.id+'">+</button></div>';
+        if(wedit===x.id)h+='<div class="medit"><input id="en" value="'+esc(x.name)+'" placeholder="Ad"><div class="inl"><input id="ep" type="number" inputmode="decimal" value="'+(x.price||'')+'" placeholder="Birim fiyat ₺"><input id="es" type="number" inputmode="decimal" value="'+(x.stock??'')+'" placeholder="Stok"><input id="em" type="number" inputmode="decimal" value="'+(x.min||'')+'" placeholder="Uyarı limiti"></div><div class="row"><button class="danger" data-w="mdel" data-id="'+x.id+'">Sil</button><button class="ghost" data-w="mcx">Vazgeç</button><button class="pri" data-w="msv" data-id="'+x.id+'">Kaydet</button></div></div>';
+        else h+='<div class="mat'+(q?' used':'')+'"><span data-w="medit" data-id="'+x.id+'">'+esc(x.name)+'<small class="'+(isLow(x)||(x.stock||0)<=0?'low':'')+'">'+tl(x.price)+' · stok '+(x.stock||0)+' · düzenle</small></span><button data-w="mm" data-id="'+x.id+'">−</button><b>'+q+'</b><button data-w="mp" data-id="'+x.id+'">+</button></div>';
       });
-      h+='<h3>Yeni malzeme</h3><input id="nm" placeholder="Malzeme adı"><div class="inl" style="margin:8px 0"><input id="npr" type="number" inputmode="decimal" placeholder="Birim fiyat ₺"><input id="nst" type="number" inputmode="decimal" placeholder="Stok adedi"></div><button class="pri" data-w="newmat" style="width:100%">Malzemeyi ekle</button><p class="hint">Bu işin malzeme tutarı: <b>'+tl(jobCost(J))+'</b></p><div class="row" style="justify-content:space-between"><button class="ghost" data-w="mclr">Bu işin malzemelerini temizle</button><button class="ghost" data-w="mall">Tüm listeyi sil</button></div>';
+      h+='<h3>Yeni malzeme</h3><input id="nm" placeholder="Malzeme adı"><div class="inl" style="margin:8px 0"><input id="npr" type="number" inputmode="decimal" placeholder="Birim fiyat ₺"><input id="nst" type="number" inputmode="decimal" placeholder="Stok adedi"><input id="nmn" type="number" inputmode="decimal" placeholder="Uyarı limiti"></div><button class="pri" data-w="newmat" style="width:100%">Malzemeyi ekle</button><p class="hint">Bu işin malzeme tutarı: <b>'+tl(jobCost(J))+'</b></p><div class="row" style="justify-content:space-between"><button class="ghost" data-w="mclr">Bu işin malzemelerini temizle</button><button class="ghost" data-w="mall">Tüm listeyi sil</button></div>';
     }
     if(wst===4){
       h+=staffUI();h+='<h2>İşin durumu</h2><div class="two"><button class="pick'+(J.status==='done'?' sel':'')+'" data-w="st" data-s="done">Tamamlandı</button><button class="pick'+(J.status!=='done'?' sel':'')+'" data-w="st" data-s="open">Devam ediyor</button></div>';
       if(J.status==='done')h+='<h3>Tamamlanan işin fotoğrafı</h3>'+photos('done');else h+='<label>Ne zaman çözülecek?<input type="date" id="jd" value="'+esc(J.planDate||'')+'"></label>';
-      h+='<label>Not<textarea id="jn" rows="2">'+esc(J.note)+'</textarea></label>';
+      h+=proofHTML(J);h+='<label>Not<textarea id="jn" rows="2">'+esc(J.note)+'</textarea></label>';
     }
   }
   if(wmsg)h+='<p class="err-t">'+esc(wmsg)+'</p>';
-  h+='<div class="row"><button class="ghost" data-w="close">Kapat</button>'+(J?'<button class="danger" data-w="del">Sil</button>':'')+(wst>1?'<button data-w="go" data-n="'+(wst-1)+'">Geri</button>':'')+(wst<4&&J?'<button class="pri" data-w="go" data-n="'+(wst+1)+'">İleri</button>':'')+(wst===4?'<button class="pri" data-w="fin">Bitir</button>':'')+'</div></div>';
+  if(wbusy)h+='<p class="hint">'+esc(wbusy)+'</p>';
+  if(wready&&wst===4)h+='<button class="pri" data-w="pshare" style="width:100%;margin:8px 0">📄 Raporu paylaş / Dosyalara kaydet</button>';
+  h+='<div class="row"><button class="ghost" data-w="close">Kapat</button>'+(J?'<button class="danger" data-w="del">Sil</button>':'')+(wst>1?'<button data-w="go" data-n="'+(wst-1)+'">Geri</button>':'')+(wst<4&&J?'<button class="pri" data-w="go" data-n="'+(wst+1)+'">İleri</button>':'')+(wst===4?'<button data-w="pdf">PDF rapor</button><button class="pri" data-w="fin">Bitir</button>':'')+'</div></div>';
   m.innerHTML=h;m.hidden=false;fillImgs();
 }
-function pickPlace(id){if(!J){J={id:uid(),place:id,date:today(),status:'open',fault:[],done:[],mats:{},note:''};S.jobs.push(J)}else J.place=id;save();wst=2;wmsg=''}
+function pickPlace(id){if(!J){J={id:uid(),place:id,date:today(),status:'open',fault:[],done:[],mats:{},note:'',type:'',prio:'Normal',staff:[],sn:{},t0:Date.now()};S.jobs.push(J);const jj=J;getGeo(g=>{jj.geo=g;save()})}else J.place=id;save();wst=2;wmsg=''}
 $('#modal').addEventListener('click',e=>{
   const b=e.target.closest('[data-w]');if(!b)return;
   const a=b.dataset.w,id=b.dataset.id;
+  if(a!=='pshare'&&a!=='pdf')wready=null;
+  if(a==='pshare'){if(wready)shareBlob(wready.blob,wready.name).catch(x=>{if(!x||x.name!=='AbortError'){wmsg='Paylaşılamadı: '+(x&&x.message||x);wz()}});return}
+  if(a==='pdf'){(async()=>{wbusy='Rapor hazırlanıyor…';wmsg='';wz();try{const blob=await buildReport(J),sn=eqName(J.place).replace(/[^\p{L}\p{N}-]+/gu,'_');wready={blob,name:'is-raporu-'+sn+'-'+(J.doneDate||J.date)+'.pdf'};wbusy='Rapor hazır. Aşağıdaki düğmeyle paylaşın veya kaydedin.'}catch(x){wbusy='';wmsg='Rapor oluşturulamadı: '+(x&&x.message||x)}wz()})();return}
   if(a==='pick')pickPlace(id);
   else if(a==='newplace'){const n=$('#np').value.trim();if(!n)return;const q={id:uid(),name:n,place:($('#nk').value||'').trim(),note:''};S.eq.push(q);pickPlace(q.id)}
+  else if(a==='vf'){vfilt=b.dataset.v||''}
+  else if(a==='ty'){J.type=b.dataset.v;save()}
+  else if(a==='pr'){J.prio=b.dataset.v;save()}
   else if(a==='go'){wst=+b.dataset.n;wmsg=''}
   else if(a==='close'){const m=$('#modal');m.hidden=true;m.innerHTML='';J=null;render();return}
   else if(a==='rm'){J[b.dataset.k]=J[b.dataset.k].filter(p=>p!==b.dataset.p);pDel(b.dataset.p);save()}
   else if(a==='mp'){const x=matById(id);J.pr=J.pr||{};J.nm=J.nm||{};if(x){J.nm[id]=x.name;x.stock=(x.stock||0)-1;if(J.pr[id]==null||!(J.mats[id]>0))J.pr[id]=x.price||0}J.mats[id]=(J.mats[id]||0)+1;save()}
   else if(a==='mm'){if((J.mats[id]||0)>0){J.mats[id]--;const x=matById(id);if(x)x.stock=(x.stock||0)+1;save()}}
-  else if(a==='newmat'){const n=$('#nm').value.trim();if(!n){wmsg='Malzeme adını yazın.';wz();return}S.mats.push({id:uid(),name:n,price:num($('#npr').value),stock:num($('#nst').value)});wmsg='';save()}
+  else if(a==='newmat'){const n=$('#nm').value.trim();if(!n){wmsg='Malzeme adını yazın.';wz();return}S.mats.push({id:uid(),name:n,price:num($('#npr').value),stock:num($('#nst').value),min:num($('#nmn').value)});wmsg='';save()}
   else if(a==='medit'){wedit=id}
   else if(a==='mcx'){wedit=null}
-  else if(a==='msv'){const x=matById(id),n=$('#en').value.trim();if(!n||!x)return;x.name=n;x.price=num($('#ep').value);x.stock=num($('#es').value);wedit=null;save()}
+  else if(a==='msv'){const x=matById(id),n=$('#en').value.trim();if(!n||!x)return;x.name=n;x.price=num($('#ep').value);x.stock=num($('#es').value);x.min=num($('#em').value);wedit=null;save()}
   else if(a==='sp'){J.staff=J.staff||[];J.sn=J.sn||{};const x=S.staff.find(q=>q.id===id);if(J.staff.includes(id))J.staff=J.staff.filter(k=>k!==id);else{J.staff.push(id);if(x)J.sn[id]=x.name}wmsg='';save()}
   else if(a==='sadd'){const n=($('#ns').value||'').trim();if(!n)return;J.staff=J.staff||[];J.sn=J.sn||{};let x=S.staff.find(q=>q.name.toLocaleLowerCase('tr')===n.toLocaleLowerCase('tr'));if(!x){x={id:uid(),name:n};S.staff.push(x)}if(!J.staff.includes(x.id))J.staff.push(x.id);J.sn[x.id]=x.name;wmsg='';save()}
   else if(a==='sedt'){sedit=!sedit;spid=null}
   else if(a==='spe'){spid=id}
   else if(a==='scx'){spid=null}
   else if(a==='ssv'){const x=S.staff.find(q=>q.id===id),n=($('#sn').value||'').trim();if(!x||!n)return;x.name=n;if(J.sn&&J.staff.includes(id))J.sn[id]=n;spid=null;save()}
-  else if(a==='sdel'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}S.staff=S.staff.filter(q=>q.id!==id);spid=null;save()}
+  else if(a==='sdel'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();S.staff=S.staff.filter(q=>q.id!==id);spid=null;save();toast('Personel silindi.')}
   else if(a==='pedit'){pedit=id}
   else if(a==='pcx'){pedit=null}
   else if(a==='psv'){const x=S.eq.find(q=>q.id===id),n=$('#pn').value.trim();if(!x||!n)return;x.name=n;x.place=$('#pk').value.trim();pedit=null;save()}
-  else if(a==='pdel'){if(S.jobs.some(j=>j.place===id)){wmsg='Bu yerde iş kaydı var, silinemez.';wz();return}if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}S.eq=S.eq.filter(q=>q.id!==id);S.tasks=S.tasks.filter(t=>t.eq!==id);pedit=null;save()}
-  else if(a==='mclr'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}Object.keys(J.mats).forEach(k=>{const x=matById(k);if(x)x.stock=(x.stock||0)+(J.mats[k]||0)});J.mats={};J.pr={};J.nm={};save()}
-  else if(a==='mall'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}S.mats=[];wedit=null;save()}
-  else if(a==='mdel'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}S.mats=S.mats.filter(q=>q.id!==id);wedit=null;save()}
+  else if(a==='pdel'){if(S.jobs.some(j=>j.place===id)){wmsg='Bu yerde iş kaydı var, silinemez.';wz();return}if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();S.eq=S.eq.filter(q=>q.id!==id);S.tasks=S.tasks.filter(t=>t.eq!==id);pedit=null;save();toast('Yer silindi.')}
+  else if(a==='mclr'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();Object.keys(J.mats).forEach(k=>{const x=matById(k);if(x)x.stock=(x.stock||0)+(J.mats[k]||0)});J.mats={};J.pr={};J.nm={};save();toast('Malzemeler temizlendi.')}
+  else if(a==='mall'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();S.mats=[];wedit=null;save();toast('Malzeme listesi silindi.')}
+  else if(a==='mdel'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();S.mats=S.mats.filter(q=>q.id!==id);wedit=null;save();toast('Malzeme silindi.')}
   else if(a==='st'){J.status=b.dataset.s;save()}
   else if(a==='fin'){
     if(J.status!=='done'&&!J.planDate){wmsg='Ne zaman çözüleceğini seçin, plana eklenecek.';wz();return}
     if(J.status==='done'&&!(J.staff||[]).length){wmsg='İşi kimin yaptığını seçin.';wz();return}
     if(J.status==='done'&&!J.done.length){wmsg='Tamamlanan işin fotoğrafını ekleyin.';wz();return}
     if(J.status==='done'&&!J.doneDate)J.doneDate=today();
+    if(J.status==='done'&&!J.t1){J.t1=Date.now();const jj=J;getGeo(g=>{jj.geo1=g;save()})}
     if(J.status!=='done')J.doneDate='';
     save();const m=$('#modal');m.hidden=true;m.innerHTML='';J=null;render();return}
   else if(a==='del'){
     if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}
-    delJob(J);save();const m=$('#modal');m.hidden=true;m.innerHTML='';J=null;render();return}
+    snap();delJob(J);save();toast('İş silindi.');const m=$('#modal');m.hidden=true;m.innerHTML='';J=null;render();return}
   wz();
 });
 const flt=(v,sel)=>{v=v.toLocaleLowerCase('tr');document.querySelectorAll(sel).forEach(p=>{p.style.display=p.textContent.toLocaleLowerCase('tr').includes(v)?'':'none'})};
 $('#modal').addEventListener('input',e=>{if(e.target.id==='jn'&&J){J.note=e.target.value;save()}else if(e.target.id==='jd'&&J){J.planDate=e.target.value;save()}else if(e.target.id==='q')flt(e.target.value,'#modal .prow')});
+$('#main').addEventListener('change',e=>{const i=e.target.id;if(i&&i.startsWith('f_')){F[i.slice(2)]=e.target.value;render()}});
 $('#main').addEventListener('input',e=>{if(e.target.id==='q2')flt(e.target.value,'#main .item')});
 $('#modal').addEventListener('change',async e=>{
   const i=e.target;if(i.type!=='file'||!i.files[0]||!J)return;
@@ -360,13 +383,210 @@ const jobCost=j=>Object.keys(j.mats).reduce((a,k)=>a+(j.mats[k]||0)*priceOf(j,k)
 const num=s=>parseFloat(String(s).replace(',','.'))||0;
 const ck=k=>sel?'<span class="ck'+(sel.has(k)?' on':'')+'"></span>':'';
 const pDel=async k=>{pc.delete(k);try{const d=await idb();d.transaction('p','readwrite').objectStore('p').delete(k)}catch(e){}};
-function delJob(j){Object.keys(j.mats).forEach(k=>{const x=matById(k);if(x)x.stock=(x.stock||0)+(j.mats[k]||0)});[...(j.fault||[]),...(j.done||[])].forEach(pDel);S.jobs=S.jobs.filter(q=>q.id!==j.id)}
+function delJob(j){Object.keys(j.mats).forEach(k=>{const x=matById(k);if(x)x.stock=(x.stock||0)+(j.mats[k]||0)});trash.push(...(j.fault||[]),...(j.done||[]));S.jobs=S.jobs.filter(q=>q.id!==j.id)}
 function editMat(id){
   const x=S.mats.find(q=>q.id===id)||{};
-  form(id?'Malzemeyi düzenle':'Yeni malzeme',[{k:'name',l:'Ad',req:1},{k:'price',l:'Birim fiyat (₺)',t:'number'},{k:'stock',l:'Stok adedi',t:'number'}],{name:x.name,price:x.price,stock:x.stock},v=>{
-    const o={name:v.name,price:num(v.price),stock:num(v.stock)};if(id)Object.assign(x,o);else S.mats.push({id:uid(),...o});save()},
-    id?()=>{S.mats=S.mats.filter(q=>q.id!==id);save()}:null);
+  form(id?'Malzemeyi düzenle':'Yeni malzeme',[{k:'name',l:'Ad',req:1},{k:'price',l:'Birim fiyat (₺)',t:'number'},{k:'stock',l:'Stok adedi',t:'number'},{k:'min',l:'Uyarı limiti (stok bu sayıya düşünce uyarır)',t:'number'}],{name:x.name,price:x.price,stock:x.stock,min:x.min},v=>{
+    const o={name:v.name,price:num(v.price),stock:num(v.stock),min:num(v.min)};if(id)Object.assign(x,o);else S.mats.push({id:uid(),...o});save()},
+    id?()=>{snap();S.mats=S.mats.filter(q=>q.id!==id);save();toast('Malzeme silindi.')}:null);
 }
+const TYPES=['Sızıntı','Kırık vana','Tıkanma','Kapak / menhol','Basınç sorunu','Diğer'],PRIOS=['Acil','Normal','Ertelenebilir'];
+const fmtDT=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const koyOf=j=>(S.eq.find(e=>e.id===j.place)||{}).place||'';
+const fj=()=>S.jobs.filter(j=>(!F.koy||koyOf(j)===F.koy)&&(!F.staff||(j.staff||[]).includes(F.staff))&&(!F.ay||(j.doneDate||j.date).startsWith(F.ay))&&(!F.st||(F.st==='done'?j.status==='done':j.status!=='done'))&&(!F.type||j.type===F.type));
+const metaTxt=j=>(j.type?' · '+esc(j.type):'')+(j.prio==='Acil'?' · 🔴 Acil':j.prio==='Ertelenebilir'?' · ⏳':'');
+const isLow=m=>(m.min>0&&(m.stock||0)<=m.min)||(m.stock||0)<0;
+const lowMats=()=>S.mats.filter(isLow);
+function getGeo(cb){try{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>cb({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)}),()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}catch(e){}}
+function proofHTML(j){
+  const p=[];if(j.t0)p.push('Başlangıç: '+fmtDT(j.t0));if(j.t1)p.push('Bitiş: '+fmtDT(j.t1));
+  const gl=(g,t)=>g?'<a href="https://maps.apple.com/?ll='+g.lat+','+g.lng+'&q='+encodeURIComponent(t)+'" target="_blank" rel="noopener">'+t+' (±'+g.acc+' m)</a>':'';
+  const loc=[gl(j.geo,'Başlangıç konumu'),gl(j.geo1,'Bitiş konumu')].filter(Boolean).join(' · ');
+  if(!p.length&&!loc)return '';
+  return '<p class="hint">🕓 '+p.join(' · ')+(loc?'<br>📍 '+loc:(j.t0?'<br>📍 Konum bekleniyor ya da izin verilmedi':''))+'</p>';
+}
+function vchips(){
+  const c={};S.eq.forEach(e=>{const k=e.place||'';if(k)c[k]=(c[k]||0)+1});
+  const ks=Object.keys(c).sort((a,b)=>a.localeCompare(b,'tr'));
+  if(ks.length<2)return '';
+  return '<div class="vchips"><button class="chip'+(!vfilt?' on':'')+'" data-w="vf" data-v="">Tümü</button>'+ks.map(k=>'<button class="chip'+(vfilt===k?' on':'')+'" data-w="vf" data-v="'+esc(k)+'">'+esc(k)+' <small>'+c[k]+'</small></button>').join('')+'</div>';
+}
+function filterUI(){
+  const jobs=S.jobs;
+  const koys=[...new Set(jobs.map(koyOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const names={};jobs.forEach(j=>(j.staff||[]).forEach(id=>{const x=S.staff.find(q=>q.id===id);names[id]=x?x.name:((j.sn&&j.sn[id])||'?')}));
+  const ays=[...new Set(jobs.map(j=>(j.doneDate||j.date).slice(0,7)))].sort().reverse();
+  const act=Object.values(F).filter(Boolean).length;
+  const sl=(id,lbl,opts)=>'<label>'+lbl+'<select id="'+id+'"><option value="">Hepsi</option>'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(F[id.slice(2)]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>';
+  let h='<div class="fbar"><button id="fbt">⚙ Filtre'+(act?' ('+act+')':'')+(fopen?' ▴':' ▾')+'</button>'+(act?'<button id="fclr">Temizle</button>':'')+'</div>';
+  if(fopen)h+='<div class="fpanel">'+sl('f_koy','Köy',koys.map(k=>[k,k]))+sl('f_staff','Personel',Object.keys(names).map(id=>[id,names[id]]))+sl('f_ay','Ay',ays.map(a=>[a,a.slice(5)+'.'+a.slice(0,4)]))+sl('f_st','Durum',[['done','Tamamlanan'],['open','Devam eden']])+sl('f_type','Arıza türü',TYPES.map(t=>[t,t]))+'</div>';
+  return h;
+}
+/* ---- paylaşma, Excel ---- */
+async function shareBlob(blob,name){
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function offerShare(blob,name){
+  const b=$('#bshare');if(!b)return;b.hidden=false;
+  b.onclick=()=>{shareBlob(blob,name).catch(e=>{if(!e||e.name!=='AbortError'){const s=$('#bs');if(s)s.textContent='Paylaşılamadı: '+(e&&e.message||e)}})};
+}
+const csvc=v=>{v=String(v==null?'':v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvText=rows=>'\ufeff'+rows.map(r=>r.map(csvc).join(';')).join('\r\n');
+function csvJobs(){
+  const rows=[['Başlangıç tarihi','Bitiş tarihi','Boru / yer','Köy','Durum','Arıza türü','Öncelik','Personel','Malzemeler','Malzeme tutarı (₺)','Not','Başlangıç saati','Bitiş saati','Konum']];
+  [...fj()].sort((a,b)=>a.date<b.date?-1:1).forEach(j=>{
+    const mt=Object.keys(j.mats).filter(k=>j.mats[k]>0).map(k=>((j.nm&&j.nm[k])||matName(k))+' x'+j.mats[k]).join(' | ');
+    rows.push([fmt(j.date),j.doneDate?fmt(j.doneDate):'',eqName(j.place),koyOf(j),j.status==='done'?'Tamamlandı':'Devam ediyor',j.type||'',j.prio||'',staffNames(j),mt,String(jobCost(j)).replace('.',','),j.note||'',j.t0?fmtDT(j.t0):'',j.t1?fmtDT(j.t1):'',j.geo?j.geo.lat+' '+j.geo.lng:'']);
+  });
+  return rows;
+}
+function csvMats(){
+  const rows=[['Malzeme','Birim fiyat (₺)','Stok','Uyarı limiti','Stok değeri (₺)','Durum']];
+  S.mats.forEach(x=>rows.push([x.name,String(x.price||0).replace('.',','),x.stock||0,x.min||0,String((x.price||0)*Math.max(0,x.stock||0)).replace('.',','),isLow(x)?'Düşük stok':'']));
+  return rows;
+}
+/* ---- PDF iş raporu ---- */
+function pdfFromJpegs(pages,w,h){
+  const enc=new TextEncoder(),chunks=[],offs=[];let len=0;
+  const push=x=>{const b=typeof x==='string'?enc.encode(x):x;chunks.push(b);len+=b.length};
+  const n=pages.length,kids=[];for(let i=0;i<n;i++)kids.push((3+i*3)+' 0 R');
+  push('%PDF-1.4\n');
+  const obj=(id,fn)=>{offs[id]=len;push(id+' 0 obj\n');fn();push('\nendobj\n')};
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>'));
+  pages.forEach((jb,i)=>{
+    const pid=3+i*3,cid=pid+1,iid=pid+2,cs='q 595 0 0 842 0 0 cm /Im0 Do Q';
+    obj(pid,()=>push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>'));
+    obj(cid,()=>push('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'));
+    obj(iid,()=>{push('<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jb.length+' >>\nstream\n');push(jb);push('\nendstream')});
+  });
+  const xr=len,total=3+n*3;
+  push('xref\n0 '+total+'\n0000000000 65535 f \n');
+  for(let i=1;i<total;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(chunks,{type:'application/pdf'});
+}
+async function buildReport(j){
+  const W=1240,H=1754,M=72,FONT='-apple-system,Helvetica,Arial,sans-serif',pages=[];
+  let c,x,y,pg=0;
+  const np=()=>{c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(c);pg++;y=M;
+    if(pg===1){x.fillStyle='#1d3d54';x.fillRect(0,0,W,180);x.fillStyle='#fff';x.font='bold 56px '+FONT;x.fillText('İŞ RAPORU',M,105);x.fillStyle='#bcd2e0';x.font='28px '+FONT;x.fillText('Bakım Takip · '+fmt(today()),M,148);y=240}};
+  const need=n=>{if(y+n>H-M-20)np()};
+  const wrap=(t,w)=>{const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(' ').forEach(wd=>{const tt=line?line+' '+wd:wd;if(x.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});out.push(line)});return out};
+  const head=(t,ex)=>{need(110+(ex||0));y+=50;x.font='bold 34px '+FONT;x.fillStyle='#27506b';x.fillText(t,M,y);y+=14;x.fillStyle='#d5dbe0';x.fillRect(M,y,W-2*M,3);y+=18};
+  const kv=(k,v)=>{if(v===''||v==null)return;x.font='28px '+FONT;const ls=wrap(v,W-2*M-300);need(ls.length*40+10);ls.forEach((l,i)=>{y+=40;if(i===0){x.font='bold 28px '+FONT;x.fillStyle='#66737f';x.fillText(k,M,y)}x.font='28px '+FONT;x.fillStyle='#1c2630';x.fillText(l,M+300,y)})};
+  const loadImg=d=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=d});
+  const photos=async ids=>{
+    const cw=(W-2*M-24)/2,ch=430;
+    for(let i=0;i<ids.length;i+=2){
+      need(ch+24);
+      for(let k=0;k<2&&i+k<ids.length;k++){
+        const d=await pGet(ids[i+k]),im=d?await loadImg(d):null,px=M+k*(cw+24);
+        x.fillStyle='#eef1f4';x.fillRect(px,y,cw,ch);
+        if(im){const s=Math.min(cw/im.width,ch/im.height),w=im.width*s,hh=im.height*s;x.drawImage(im,px+(cw-w)/2,y+(ch-hh)/2,w,hh)}
+      }
+      y+=ch+24;
+    }
+  };
+  np();
+  const e=S.eq.find(q=>q.id===j.place)||{},gs=g=>g?g.lat+', '+g.lng+' (±'+g.acc+' m)':'';
+  head('Genel bilgi');
+  kv('Boru / yer',e.name||eqName(j.place));kv('Köy / konum',e.place||'');
+  kv('Durum',j.status==='done'?'Tamamlandı':'Devam ediyor');kv('Arıza türü',j.type||'');kv('Öncelik',j.prio||'');
+  kv('Başlangıç',j.t0?fmtDT(j.t0):fmt(j.date));
+  if(j.status==='done')kv('Bitiş',fmtDT(j.t1||Date.now()));
+  if(j.status!=='done'&&j.planDate)kv('Planlanan çözüm',fmt(j.planDate));
+  kv('Personel',staffNames(j));kv('Konum (başlangıç)',gs(j.geo));kv('Konum (bitiş)',gs(j.geo1));
+  if(j.note)kv('Not',j.note);
+  if((j.fault||[]).length){head('Arıza fotoğrafları',450);await photos(j.fault)}
+  if((j.done||[]).length){head('Tamamlanan iş fotoğrafları',450);await photos(j.done)}
+  head('Kullanılan malzemeler');
+  const mats=Object.keys(j.mats).filter(k=>j.mats[k]>0);
+  if(!mats.length){need(60);y+=40;x.font='28px '+FONT;x.fillStyle='#66737f';x.fillText('Malzeme kullanılmadı.',M,y);y+=20}
+  else{
+    need(60);x.fillStyle='#eef1f4';x.fillRect(M,y,W-2*M,52);x.fillStyle='#1c2630';x.font='bold 26px '+FONT;
+    x.fillText('Malzeme',M+14,y+36);x.textAlign='right';x.fillText('Adet',W-M-460,y+36);x.fillText('Birim',W-M-250,y+36);x.fillText('Tutar',W-M-14,y+36);x.textAlign='left';y+=52;
+    mats.forEach(k=>{
+      need(56);x.font='26px '+FONT;x.fillStyle='#1c2630';
+      const nm=(j.nm&&j.nm[k])||matName(k);let t=nm;while(x.measureText(t).width>W-2*M-560&&t.length>4)t=t.slice(0,-2);if(t!==nm)t+='…';
+      x.fillText(t,M+14,y+36);x.textAlign='right';x.fillText(String(j.mats[k]),W-M-460,y+36);x.fillText(tl(priceOf(j,k)),W-M-250,y+36);x.fillText(tl(j.mats[k]*priceOf(j,k)),W-M-14,y+36);x.textAlign='left';
+      x.fillStyle='#e3e8ec';x.fillRect(M,y+52,W-2*M,2);y+=54;
+    });
+    need(80);x.font='bold 32px '+FONT;x.fillStyle='#1d3d54';x.textAlign='right';x.fillText('Toplam: '+tl(jobCost(j)),W-M-14,y+52);x.textAlign='left';y+=70;
+  }
+  pages.forEach((cv,i)=>{const g=cv.getContext('2d');g.font='22px '+FONT;g.fillStyle='#8d9aa6';g.textAlign='left';g.fillText('Sayfa '+(i+1)+' / '+pages.length,M,H-34);g.textAlign='right';g.fillText('Bakım Takip',W-M,H-34)});
+  const jp=[];
+  for(const cv of pages){const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));jp.push(new Uint8Array(await b.arrayBuffer()))}
+  return pdfFromJpegs(jp,W,H);
+}
+/* ---- geri al ---- */
+function snap(){trash.forEach(pDel);trash=[];try{undoSnap=JSON.stringify(S)}catch(e){undoSnap=''}}
+function toast(msg){
+  let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}
+  t.innerHTML='<span>'+esc(msg)+'</span><button id="tundo">Geri al</button>';
+  requestAnimationFrame(()=>t.classList.add('on'));
+  clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('on');trash.forEach(pDel);trash=[];undoSnap=''},8000);
+}
+function undo(){
+  if(!undoSnap)return;
+  S=JSON.parse(undoSnap);S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];save();
+  trash=[];undoSnap='';clearTimeout(toastT);const t=$('#toast');if(t)t.classList.remove('on');
+  const mm=$('#modal');
+  if(!mm.hidden){if(J)J=S.jobs.find(q=>q.id===J.id)||null;if(J)wz();else{mm.hidden=true;mm.innerHTML=''}}
+  render();
+}
+/* ---- PIN kilidi ---- */
+const PK='bakim-pin';
+let tries=0,lockUntil=0;
+const hasPin=()=>{try{return !!localStorage.getItem(PK)}catch(e){return false}};
+async function h256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bakim:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pinPad(title,sub,cb,cancel){
+  let L=$('#lock');if(L)L.remove();
+  L=document.createElement('div');L.id='lock';let v='';
+  const draw=msg=>{L.innerHTML='<div class="lk"><div class="lkt">'+esc(title)+'</div><div class="lks">'+esc(msg||sub||'')+'</div><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<v.length?'on':'')+'"></i>').join('')+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':'<button data-k="'+k+'">'+k+'</button>').join('')+'</div>'+(cancel?'<button class="ghost lkc" id="lkc">Vazgeç</button>':'')+'</div>'};
+  draw();document.body.appendChild(L);
+  L.onclick=async e=>{
+    if(e.target.id==='lkc'){L.remove();cancel();return}
+    const k=e.target.dataset&&e.target.dataset.k;if(k==null)return;
+    if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;
+    draw();
+    if(v.length===4){
+      const r=v;v='';const ok=await cb(r);
+      if(ok===true)L.remove();
+      else{L.classList.add('shake');setTimeout(()=>L.classList.remove('shake'),400);draw(typeof ok==='string'?ok:'Hatalı PIN')}
+    }
+  };
+}
+function askPin(done,cancel){
+  if(!hasPin()){done&&done();return}
+  pinPad('PIN girin','',async v=>{
+    if(Date.now()<lockUntil)return 'Çok fazla deneme. '+Math.ceil((lockUntil-Date.now())/1000)+' sn bekleyin';
+    let ok=false;try{ok=(await h256(v))===localStorage.getItem(PK)}catch(e){}
+    if(ok){tries=0;done&&done();return true}
+    if(++tries>=5){tries=0;lockUntil=Date.now()+30000;return 'Çok fazla deneme. 30 sn bekleyin'}
+    return false;
+  },cancel);
+}
+function setPin(after){
+  pinPad('Yeni PIN','4 haneli bir PIN seçin',v1=>{
+    setTimeout(()=>pinPad('PIN’i tekrar girin','',async v2=>{
+      if(v2!==v1)return 'PIN’ler uyuşmuyor';
+      try{localStorage.setItem(PK,await h256(v1))}catch(e){}
+      after&&after();return true;
+    },()=>after&&after()),0);
+    return true;
+  },()=>after&&after());
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(hasPin()&&hiddenAt&&Date.now()-hiddenAt>120000&&!$('#lock')&&!$('#intro'))askPin(()=>{});
+});
+/* ---- çevrimdışı göstergesi ---- */
+(function(){const o=document.createElement('div');o.id='off';o.textContent='Çevrimdışı mod';document.body.appendChild(o);const up=()=>o.classList.toggle('on',!navigator.onLine);addEventListener('online',up);addEventListener('offline',up);up()})();
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+
 let animNext=true;
 function countUp(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -397,29 +617,38 @@ function staffUI(){
 }
 function staffSummary(){
   const c={};
-  S.jobs.forEach(j=>(j.staff||[]).forEach(id=>{const x=S.staff.find(q=>q.id===id),n=x?x.name:((j.sn&&j.sn[id])||'?');c[n]=c[n]||{a:0,d:0};c[n].a++;if(j.status==='done')c[n].d++}));
+  fj().forEach(j=>(j.staff||[]).forEach(id=>{const x=S.staff.find(q=>q.id===id),n=x?x.name:((j.sn&&j.sn[id])||'?');c[n]=c[n]||{a:0,d:0};c[n].a++;if(j.status==='done')c[n].d++}));
   const ks=Object.keys(c);if(!ks.length)return '';
   return '<div class="sec">Personel özeti</div><div class="item" style="display:block">'+ks.sort((a,b)=>c[b].a-c[a].a).map(n=>'<div class="mat"><span>👷 '+esc(n)+'</span><b style="min-width:auto">'+c[n].a+' iş</b><small style="color:var(--mute)">'+c[n].d+' tamam</small></div>').join('')+'</div>';
 }
 function dueList(){const t0=dn(today());return [...S.tasks.map(t=>({n:t.title+' · '+eqName(t.eq),next:t.next})),...S.jobs.filter(j=>j.status!=='done'&&j.planDate).map(j=>({n:'Devam eden iş · '+eqName(j.place),next:j.planDate}))].map(x=>({...x,d:dn(x.next)-t0})).filter(x=>x.d<=1).sort((a,b)=>a.d-b.d)}
-function banner(){const l=dueList();if(!l.length||tab==='plan')return '';const a=l.filter(x=>x.d<0).length,b=l.filter(x=>x.d===0).length,c=l.filter(x=>x.d===1).length,p=[];if(a)p.push(a+' gecikti');if(b)p.push(b+' bugün');if(c)p.push(c+' yarın');return '<div class="alert '+(a?'late':'soon')+'" data-tab="plan">⚠ '+p.join(', ')+' · Planı aç</div>'}
+function banner(){
+  const l=dueList(),lw=lowMats();if(!l.length&&!lw.length)return '';
+  const target=l.length?'plan':'mat';if(tab===target)return '';
+  const a=l.filter(x=>x.d<0).length,b=l.filter(x=>x.d===0).length,c=l.filter(x=>x.d===1).length,p=[];
+  if(a)p.push(a+' gecikti');if(b)p.push(b+' bugün');if(c)p.push(c+' yarın');if(lw.length)p.push(lw.length+' malzeme azaldı');
+  return '<div class="alert '+(a?'late':'soon')+'" data-tab="'+target+'">⚠ '+p.join(', ')+' · '+(l.length?'Planı aç':'Malzemeyi aç')+'</div>';
+}
 function badge(){try{const n=dueList().filter(x=>x.d<=0).length;Promise.resolve(n?navigator.setAppBadge&&navigator.setAppBadge(n):navigator.clearAppBadge&&navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
 function dailyAlert(){
-  const l=dueList();let last='';try{last=localStorage.getItem('bakim-alert')||''}catch(e){}
-  if(!l.length||last===today())return;
+  const l=dueList(),lw=lowMats();let last='';try{last=localStorage.getItem('bakim-alert')||''}catch(e){}
+  if((!l.length&&!lw.length)||last===today())return;
   try{localStorage.setItem('bakim-alert',today())}catch(e){}
   const lb=x=>x.d<0?(-x.d)+' gün gecikti':x.d===0?'Bugün':'Yarın';
-  const m=$('#modal');m.innerHTML='<div class="sheet"><h2>Yaklaşan işler</h2>'+l.map(x=>'<div class="mat"><span>'+esc(x.n)+'</span><b style="min-width:auto;white-space:nowrap">'+lb(x)+'</b></div>').join('')+'<div class="row"><button class="ghost" data-w="close">Kapat</button><button class="pri" data-w="close" data-tab="plan">Planı aç</button></div></div>';m.hidden=false;
+  const m=$('#modal');
+  m.innerHTML='<div class="sheet"><h2>Yaklaşan işler</h2>'+(l.length?l.map(x=>'<div class="mat"><span>'+esc(x.n)+'</span><b style="min-width:auto;white-space:nowrap">'+lb(x)+'</b></div>').join(''):'<p class="hint">Yaklaşan iş yok.</p>')+(lw.length?'<h3>Düşük stok</h3>'+lw.map(x=>'<div class="mat"><span>'+esc(x.name)+'</span><b style="min-width:auto;white-space:nowrap">'+(x.stock||0)+' adet</b></div>').join(''):'')+'<div class="row"><button class="ghost" data-w="close">Kapat</button><button class="pri" data-w="close" data-tab="'+(l.length?'plan':'mat')+'">'+(l.length?'Planı aç':'Malzemeyi aç')+'</button></div></div>';
+  m.hidden=false;
 }
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   $('#ttl').textContent={job:'İşler',plan:'Plan',eq:'Yerler',mat:'Malzeme',log:'Kayıtlar'}[tab];$('#add').textContent=tab==='job'?'+ Yeni iş':'+ Ekle';$('#selb').style.display=(tab==='job'||tab==='log'||tab==='mat')?'':'none';$('#selb').textContent=sel?'Vazgeç':'Seç';
   const m=$('#main');let h='';
   if(tab==='job'){
-    const js=[...S.jobs].sort((a,b)=>a.date<b.date?1:-1),op=js.filter(j=>j.status!=='done'),dd=js.filter(j=>j.status==='done');
+    h+=filterUI();
+    const js=[...fj()].sort((a,b)=>a.date<b.date?1:-1),op=js.filter(j=>j.status!=='done').sort((a,b)=>(b.prio==='Acil')-(a.prio==='Acil')),dd=js.filter(j=>j.status==='done');
     h+='<div class="sum"><div><b>'+op.length+'</b><span>devam eden</span></div><div><b>'+dd.length+'</b><span>tamamlanan</span></div></div>';
     if(!js.length)h+='<div class="empty">Henüz iş yok.<br>Sağ üstten yeni iş başlatın.</div>';
-    const row=j=>'<div class="item '+(j.status==='done'?'ok':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+(j.fault[0]?'<img class="thumb" data-pid="'+j.fault[0]+'" alt="">':'')+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.status==='done'&&j.doneDate?j.doneDate:j.date)+' · '+Object.keys(j.mats).filter(k=>j.mats[k]>0).length+' malzeme'+staffTxt(j)+(j.note?'<br>'+esc(j.note):'')+'</small></div><span class="due">'+(j.status==='done'?'Tamamlandı':'Devam ediyor')+'</span></div>';
+    const row=j=>'<div class="item '+(j.status==='done'?'ok':j.prio==='Acil'?'late':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+(j.fault[0]?'<img class="thumb" data-pid="'+j.fault[0]+'" alt="">':'')+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.status==='done'&&j.doneDate?j.doneDate:j.date)+' · '+Object.keys(j.mats).filter(k=>j.mats[k]>0).length+' malzeme'+staffTxt(j)+metaTxt(j)+(j.note?'<br>'+esc(j.note):'')+'</small></div><span class="due">'+(j.status==='done'?'Tamamlandı':'Devam ediyor')+'</span></div>';
     if(op.length)h+='<div class="sec">Devam eden</div>'+op.map(row).join('');
     if(dd.length)h+='<div class="sec">Tamamlanan</div>'+dd.map(row).join('');
   }else if(tab==='plan'){
@@ -438,7 +667,7 @@ function render(){
     const val=S.mats.reduce((a,x)=>a+(x.price||0)*Math.max(0,x.stock||0),0);
     h+='<div class="sum"><div><b>'+S.mats.length+'</b><span>malzeme</span></div><div><b>'+tl(val)+'</b><span>stok değeri</span></div></div><input id="q2" placeholder="Ara" autocomplete="off" style="margin:0 0 10px">';
     if(!S.mats.length)h+='<div class="empty">Malzeme listesi boş.<br>Sağ üstten fiyat ve stokla ekleyin.</div>';
-    S.mats.forEach(x=>{h+='<div class="item '+((x.stock||0)<=0?'late':'ok')+'" data-edit-mat="'+x.id+'">'+ck('m:'+x.id)+'<div class="t"><strong>'+esc(x.name)+'</strong><small>'+tl(x.price)+' / adet</small></div><span class="due">stok '+(x.stock||0)+'</span></div>'});
+    S.mats.forEach(x=>{h+='<div class="item '+(isLow(x)||(x.stock||0)<=0?'late':'ok')+'" data-edit-mat="'+x.id+'">'+ck('m:'+x.id)+'<div class="t"><strong>'+esc(x.name)+'</strong><small>'+tl(x.price)+' / adet</small></div><span class="due">stok '+(x.stock||0)+(x.min>0?' / limit '+x.min:'')+'</span></div>'});
   }else if(tab==='eq'){
     h+='<input id="q2" placeholder="Ara: boru adı, km veya köy" autocomplete="off" style="margin:0 0 10px">';if(!S.eq.length)h+='<div class="empty">Liste boş.<br>Sağ üstten ekleyin.</div>';
     S.eq.forEach(e=>{
@@ -446,15 +675,16 @@ function render(){
       h+='<div class="item" data-edit-eq="'+e.id+'"><div class="t"><strong>'+esc(e.name)+'</strong><small>'+esc(e.place||'')+(e.place?' · ':'')+n+' bakım · '+tl(c)+'</small></div></div>';
     });
   }else{
+    h+=filterUI();
     const ym=today().slice(0,7);
-    const withM=S.jobs.filter(j=>Object.values(j.mats).some(q=>q>0)).sort((a,b)=>(a.doneDate||a.date)<(b.doneDate||b.date)?1:-1);
+    const withM=fj().filter(j=>Object.values(j.mats).some(q=>q>0)).sort((a,b)=>(a.doneDate||a.date)<(b.doneDate||b.date)?1:-1);
     const tot=withM.reduce((a,j)=>a+jobCost(j),0),mo=withM.filter(j=>(j.doneDate||j.date).startsWith(ym)).reduce((a,j)=>a+jobCost(j),0);
     h+='<div class="sum"><div><b>'+tl(tot)+'</b><span>genel toplam</span></div><div><b>'+tl(mo)+'</b><span>bu ay</span></div><div><b>'+withM.length+'</b><span>iş</span></div></div>';
     h+=staffSummary();
     if(!withM.length)h+='<div class="empty">Malzeme kullanılan iş yok.<br>İşlerde malzeme seçince toplamı burada görünür.</div>';
     withM.forEach(j=>{
       const lines=Object.keys(j.mats).filter(k=>j.mats[k]>0).map(k=>esc((j.nm&&j.nm[k])||matName(k))+' × '+j.mats[k]+' = '+tl(j.mats[k]*priceOf(j,k))).join('<br>');
-      h+='<div class="item '+(j.status==='done'?'ok':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.doneDate||j.date)+' · '+(j.status==='done'?'Tamamlandı':'Devam ediyor')+staffTxt(j)+'<br>'+lines+'</small></div><span class="due" style="color:var(--ink)">'+tl(jobCost(j))+'</span></div>';
+      h+='<div class="item '+(j.status==='done'?'ok':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.doneDate||j.date)+' · '+(j.status==='done'?'Tamamlandı':'Devam ediyor')+staffTxt(j)+metaTxt(j)+'<br>'+lines+'</small></div><span class="due" style="color:var(--ink)">'+tl(jobCost(j))+'</span></div>';
     });
     if(S.logs.length){
       h+='<div class="sec">Diğer kayıtlar · '+tl(S.logs.reduce((a,l)=>a+(l.cost||0),0))+'</div>';
@@ -462,7 +692,7 @@ function render(){
         h+='<div class="item" data-edit-log="'+l.id+'">'+ck('l:'+l.id)+'<div class="t"><strong>'+esc(l.title)+'</strong><small>'+esc(eqName(l.eq))+' · '+esc(l.type)+' · '+fmt(l.date)+(l.desc?'<br>'+esc(l.desc):'')+'</small></div><span class="due">'+(l.cost?tl(l.cost):'')+'</span></div>';
       });
     }
-    h+='<p style="text-align:center"><button class="ghost" id="bk">Yedekle / geri yükle</button></p>';
+    h+='<p style="text-align:center"><button class="ghost" id="bk">Ayarlar · yedek · Excel</button></p>';
   }
   const bar=sel?'<div style="height:64px"></div><div class="selbar"><button id="sall">Hepsini seç</button><button class="danger" id="sdel">Seçilenleri sil ('+sel.size+')</button></div>':'';
   m.innerHTML=banner()+h+bar;fillImgs();badge();motion(m);
@@ -479,15 +709,18 @@ document.addEventListener('click',e=>{
   else if(x=g('[data-edit-mat]'))editMat(x.dataset.editMat);
   else if(g('#bk'))backup();
   else if(x=g('[data-job]'))wOpen(x.dataset.job);
+  else if(g('#fbt')){fopen=!fopen;render()}
+  else if(g('#fclr')){F={koy:'',staff:'',ay:'',st:'',type:''};render()}
+  else if(g('#tundo'))undo();
   else if(g('#selb')){sel=sel?null:new Set();render()}
-  else if(g('#sall')){const a=[];if(tab==='mat')S.mats.forEach(x=>a.push('m:'+x.id));else if(tab==='job')S.jobs.forEach(j=>a.push('j:'+j.id));else{S.jobs.filter(j=>Object.values(j.mats).some(q=>q>0)).forEach(j=>a.push('j:'+j.id));S.logs.forEach(l=>a.push('l:'+l.id))}sel=new Set(a);render()}
+  else if(g('#sall')){const a=[];if(tab==='mat')S.mats.forEach(x=>a.push('m:'+x.id));else if(tab==='job')fj().forEach(j=>a.push('j:'+j.id));else{fj().filter(j=>Object.values(j.mats).some(q=>q>0)).forEach(j=>a.push('j:'+j.id));S.logs.forEach(l=>a.push('l:'+l.id))}sel=new Set(a);render()}
   else if(g('#sdel')){const b=g('#sdel');if(!sel||!sel.size)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin? '+sel.size+' kayıt silinecek';return}
-    sel.forEach(k=>{const id=k.slice(2);if(k[0]==='j'){const j=S.jobs.find(q=>q.id===id);if(j)delJob(j)}else if(k[0]==='m')S.mats=S.mats.filter(q=>q.id!==id);else S.logs=S.logs.filter(l=>l.id!==id)});save();sel=null;render()}
+    snap();const cnt=sel.size;sel.forEach(k=>{const id=k.slice(2);if(k[0]==='j'){const j=S.jobs.find(q=>q.id===id);if(j)delJob(j)}else if(k[0]==='m')S.mats=S.mats.filter(q=>q.id!==id);else S.logs=S.logs.filter(l=>l.id!==id)});save();toast(cnt+' kayıt silindi.');sel=null;render()}
   else if(g('#add')){tab==='mat'?editMat():tab==='job'?wOpen():tab==='plan'?editTask():tab==='eq'?editEq():editLog()}
 });
 function intro(){
   const el=$('#intro');if(!el){dailyAlert();return}
-  const n=dueList().length;$('#istat').textContent=n?n+' iş uyarısı bekliyor':'Her şey yolunda';
+  const n=dueList().length+lowMats().length;$('#istat').textContent=n?n+' iş uyarısı bekliyor':'Her şey yolunda';
   let stop=()=>{};
   try{
     const cv=$('#ic'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
@@ -521,7 +754,8 @@ function intro(){
     raf=requestAnimationFrame(tick);
     stop=()=>{cancelAnimationFrame(raf);removeEventListener('pointermove',mv);removeEventListener('touchmove',mv);removeEventListener('resize',rs);R.dispose()};
   }catch(e){$('#ic').style.display='none'}
-  $('#igo').onclick=()=>{el.style.opacity=0;setTimeout(()=>{stop();el.remove();dailyAlert()},450)};
+  const enter=()=>{el.style.opacity=0;setTimeout(()=>{stop();el.remove();dailyAlert()},450)};
+  $('#igo').onclick=()=>{if(hasPin())askPin(enter);else enter()};
 }
 new MutationObserver(()=>{const m=$('#modal');if(!m.hidden){m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),420)}}).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});
 (function buildBg(){

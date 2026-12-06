@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bakım">
 <meta name="theme-color" content="#12222e">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -78,12 +79,59 @@ h3{font-size:15px;margin:12px 0 8px}
 .itxt p{margin:0 0 6px;color:#a9bfcd;font-size:17px}
 .itxt small{display:block;color:#e0a43a;font-weight:600;margin-bottom:22px}
 #igo{width:100%;padding:17px;font-size:18px;font-weight:700;border-radius:16px;background:#e0a43a;color:#1a1204}
+/* ---- görünüm ve hareket ---- */
+:root{--hd1:#27506b;--hd2:#12222e}
+html{background:linear-gradient(var(--hd1),var(--hd1)) no-repeat 0 0/100% env(safe-area-inset-top,0px),var(--bg)}
+header{padding:14px 16px 18px;margin-bottom:12px;background:linear-gradient(135deg,var(--hd1),var(--hd2));color:#fff;border-radius:0 0 24px 24px;box-shadow:0 8px 22px rgba(10,25,35,.25)}
+#ttl{color:#fff}
+header button{background:rgba(255,255,255,.16);color:#fff}
+header #add{background:#e0a43a;color:#1a1204;font-weight:700}
+.item,.sum div{box-shadow:0 1px 2px rgba(10,25,35,.07),0 6px 16px rgba(10,25,35,.06)}
+.sum b{font-size:22px;font-variant-numeric:tabular-nums}
+button,.item,.pick{transition:transform .12s ease,background-color .2s,box-shadow .2s}
+button:active,.item:active,.pick:active{transform:scale(.96)}
+main.anim>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) backwards}
+#modal.pop{animation:fadein .22s}
+#modal.pop .sheet{animation:sheetup .34s cubic-bezier(.2,.8,.2,1)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:8px 4px}
+nav i{font-style:normal;font-size:21px;filter:grayscale(1) opacity(.65);transition:transform .25s,filter .25s}
+nav button.on i{filter:none;transform:translateY(-2px) scale(1.12);animation:pop .38s}
+.item.late .due::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--late);margin-right:6px;animation:blink 1.3s ease-in-out infinite}
+.alert.late{animation:breathe 2.4s ease-in-out infinite}
+.empty::before{content:'🔧';display:block;font-size:44px;margin-bottom:6px;animation:float 3s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:translateY(-3px) scale(1.2)}100%{transform:translateY(-2px) scale(1.12)}}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.5)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* ---- arka plan ---- */
+body{background:transparent}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(64px);opacity:.22;will-change:transform}
+.o1{width:280px;height:280px;background:#3b7fa8;top:6%;left:-90px;animation:drift1 24s ease-in-out infinite alternate}
+.o2{width:220px;height:220px;background:#e0a43a;top:52%;right:-80px;animation:drift2 28s ease-in-out infinite alternate}
+.o3{width:240px;height:240px;background:#2b9a76;bottom:-70px;left:22%;animation:drift3 30s ease-in-out infinite alternate}
+.g{position:absolute;color:var(--steel);opacity:.08;will-change:transform}
+.g svg{display:block;width:100%;height:100%}
+.g1{width:300px;height:300px;top:12%;right:-110px;animation:spin 70s linear infinite}
+.g2{width:210px;height:210px;bottom:14%;left:-70px;animation:spin 52s linear infinite reverse}
+.b{position:absolute;bottom:-24px;border-radius:50%;border:1.5px solid var(--steel);opacity:0;animation:bub 16s linear infinite}
+@keyframes drift1{from{transform:translate(0,0)}to{transform:translate(90px,120px)}}
+@keyframes drift2{from{transform:translate(0,0)}to{transform:translate(-110px,-90px)}}
+@keyframes drift3{from{transform:translate(0,0)}to{transform:translate(120px,-70px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bub{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:.32}100%{transform:translate(26px,-112vh) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.b{display:none}}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="g g1"></div><div class="g g2"></div></div>
 <header><h1 id="ttl"></h1><div style="display:flex;gap:8px"><button id="selb">Seç</button><button class="pri" id="add">+ Ekle</button></div></header>
 <main id="main"></main>
-<nav><button data-tab="job">İşler</button><button data-tab="plan">Plan</button><button data-tab="mat">Malzeme</button><button data-tab="log">Kayıtlar</button></nav>
+<nav><button data-tab="job"><i>🛠</i>İşler</button><button data-tab="plan"><i>📅</i>Plan</button><button data-tab="mat"><i>📦</i>Malzeme</button><button data-tab="log"><i>🧾</i>Kayıtlar</button></nav>
 <div id="modal" hidden></div>
 <div id="intro"><canvas id="ic"></canvas><div class="itxt"><h1>Bakım Takip</h1><p>Hidrant arıza ve malzeme kaydı</p><small id="istat"></small><button id="igo">Giriş</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -166,7 +214,49 @@ function editLog(id){
     if(id)Object.assign(l,v);else S.logs.push({id:uid(),...v});save()},
     id?()=>{S.logs=S.logs.filter(x=>x.id!==id);save()}:null);
 }
+async function exportAll(st){
+  const ids=[];S.jobs.forEach(j=>(j.fault||[]).concat(j.done||[]).forEach(p=>ids.push(p)));
+  const raw=async k=>{if(pc.has(k))return pc.get(k);const d=await idb();return new Promise(res=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()})};
+  const parts=['{"v":2,"data":'+JSON.stringify(S)+',"photos":{'];
+  let first=true,n=0;
+  for(const id of ids){
+    let d;try{d=await raw(id)}catch(e){}
+    if(!d)continue;
+    parts.push((first?'':',')+JSON.stringify(id)+':'+JSON.stringify(d));first=false;n++;
+    if(n%10===0)st('Fotoğraflar toplanıyor '+n+'/'+ids.length);
+  }
+  parts.push('}}');
+  const name='bakim-yedek-'+today()+'.json',blob=new Blob(parts,{type:'application/json'});
+  const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:name});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+  return n;
+}
 function backup(){
+  const m=$('#modal'),n=S.jobs.reduce((a,j)=>a+(j.fault||[]).length+(j.done||[]).length,0);
+  m.innerHTML='<div class="sheet"><h2>Yedek</h2><p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
+  m.hidden=false;
+  const st=t=>{$('#bs').textContent=t};
+  $('#bc').onclick=()=>{m.hidden=true;m.innerHTML='';render()};
+  $('#bt').onclick=backupText;
+  $('#bx').onclick=async()=>{
+    st('Hazırlanıyor…');
+    try{const c=await exportAll(st);st('Yedek hazır ('+c+' fotoğraf).')}
+    catch(e){st(e&&e.name==='AbortError'?'İptal edildi.':'Yedek alınamadı: '+(e&&e.message||e))}
+  };
+  $('#bi').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      st('Okunuyor…');const o=JSON.parse(await f.text()),d=o.data||o;
+      if(!d.eq||!d.tasks||!d.logs)throw new Error('Geçersiz yedek dosyası');
+      const ph=o.photos||{},ids=Object.keys(ph);let i=0;
+      for(const id of ids){pc.set(id,ph[id]);try{await pPut(id,ph[id])}catch(x){}if(++i%20===0)st('Fotoğraflar yükleniyor '+i+'/'+ids.length)}
+      S=d;S.jobs=S.jobs||[];S.mats=S.mats||[];S.seed=S.seed||'h1';save();
+      st('Geri yüklendi: '+S.jobs.length+' iş, '+ids.length+' fotoğraf.');render();
+    }catch(x){st('Geri yüklenemedi: '+(x&&x.message||x))}
+  };
+}
+function backupText(){
   form('Yedek',[{k:'json',l:'Verinizi kopyalayıp saklayın. Geri yüklemek için yapıştırın.',t:'area',r:8}],{json:JSON.stringify(S)},v=>{
     try{const o=JSON.parse(v.json);if(!o.eq||!o.tasks||!o.logs)throw 0;S=o;save()}catch(e){alert&&0;$('[name=json]').classList.add('err');return false}},null,'Geri yükle');
 }
@@ -266,6 +356,22 @@ function editMat(id){
     const o={name:v.name,price:num(v.price),stock:num(v.stock)};if(id)Object.assign(x,o);else S.mats.push({id:uid(),...o});save()},
     id?()=>{S.mats=S.mats.filter(q=>q.id!==id);save()}:null);
 }
+let animNext=true;
+function countUp(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.sum b').forEach(b=>{
+    const t=b.textContent,money=t.includes('₺'),v=parseFloat(t.replace(/[^\d,]/g,'').replace(',','.'));
+    if(!(v>0))return;
+    const t0=performance.now();
+    const f=now=>{const k=Math.min(1,(now-t0)/700),x=v*(1-Math.pow(1-k,3));
+      if(k<1){b.textContent=money?Math.round(x).toLocaleString('tr-TR')+' ₺':Math.round(x);requestAnimationFrame(f)}else b.textContent=t};
+    requestAnimationFrame(f)});
+}
+function motion(m){
+  m.classList.toggle('anim',animNext);
+  if(animNext){[...m.children].forEach((c,i)=>c.style.animationDelay=Math.min(i,14)*40+'ms');countUp()}
+  animNext=false;
+}
 function dueList(){const t0=dn(today());return [...S.tasks.map(t=>({n:t.title+' · '+eqName(t.eq),next:t.next})),...S.jobs.filter(j=>j.status!=='done'&&j.planDate).map(j=>({n:'Devam eden iş · '+eqName(j.place),next:j.planDate}))].map(x=>({...x,d:dn(x.next)-t0})).filter(x=>x.d<=1).sort((a,b)=>a.d-b.d)}
 function banner(){const l=dueList();if(!l.length||tab==='plan')return '';const a=l.filter(x=>x.d<0).length,b=l.filter(x=>x.d===0).length,c=l.filter(x=>x.d===1).length,p=[];if(a)p.push(a+' gecikti');if(b)p.push(b+' bugün');if(c)p.push(c+' yarın');return '<div class="alert '+(a?'late':'soon')+'" data-tab="plan">⚠ '+p.join(', ')+' · Planı aç</div>'}
 function badge(){try{const n=dueList().filter(x=>x.d<=0).length;Promise.resolve(n?navigator.setAppBadge&&navigator.setAppBadge(n):navigator.clearAppBadge&&navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
@@ -329,13 +435,13 @@ function render(){
     h+='<p style="text-align:center"><button class="ghost" id="bk">Yedekle / geri yükle</button></p>';
   }
   const bar=sel?'<div style="height:64px"></div><div class="selbar"><button id="sall">Hepsini seç</button><button class="danger" id="sdel">Seçilenleri sil ('+sel.size+')</button></div>':'';
-  m.innerHTML=banner()+h+bar;fillImgs();badge();
+  m.innerHTML=banner()+h+bar;fillImgs();badge();motion(m);
 }
 document.addEventListener('click',e=>{
   const g=s=>e.target.closest(s);
   let x;
   if(sel&&(x=g('[data-job]')||g('[data-edit-log]')||g('[data-edit-mat]'))){const k=x.dataset.job?'j:'+x.dataset.job:x.dataset.editLog?'l:'+x.dataset.editLog:'m:'+x.dataset.editMat;sel.has(k)?sel.delete(k):sel.add(k);render();return}
-  if(x=g('[data-tab]')){tab=x.dataset.tab;sel=null;render();window.scrollTo(0,0)}
+  if(x=g('[data-tab]')){tab=x.dataset.tab;sel=null;animNext=true;render();window.scrollTo(0,0)}
   else if(x=g('[data-done]'))doneTask(x.dataset.done);
   else if(x=g('[data-edit-task]'))editTask(x.dataset.editTask);
   else if(x=g('[data-edit-eq]'))editEq(x.dataset.editEq);
@@ -387,6 +493,19 @@ function intro(){
   }catch(e){$('#ic').style.display='none'}
   $('#igo').onclick=()=>{el.style.opacity=0;setTimeout(()=>{stop();el.remove();dailyAlert()},450)};
 }
+new MutationObserver(()=>{const m=$('#modal');if(!m.hidden){m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),420)}}).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});
+(function buildBg(){
+  const gear=(r,t)=>{const n=t*4,pts=[];
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=i%4,rad=(k===1||k===2)?r*1.22:r;pts.push((Math.cos(a)*rad).toFixed(1)+' '+(Math.sin(a)*rad).toFixed(1))}
+    const hl=r*.38;
+    return '<svg viewBox="-150 -150 300 300"><path fill="currentColor" fill-rule="evenodd" d="M'+pts.join('L')+'ZM'+(-hl)+' 0a'+hl+' '+hl+' 0 1 0 '+(2*hl)+' 0a'+hl+' '+hl+' 0 1 0 '+(-2*hl)+' 0Z"/></svg>'};
+  document.querySelector('.g1').innerHTML=gear(100,14);
+  document.querySelector('.g2').innerHTML=gear(100,10);
+  const bg=$('#bg');
+  for(let i=0;i<9;i++){const b=document.createElement('i'),s=6+Math.random()*9;
+    b.className='b';b.style.cssText='left:'+(Math.random()*96)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(13+Math.random()*10)+'s;animation-delay:-'+(Math.random()*22)+'s';
+    bg.appendChild(b)}
+})();
 render();intro();
 </script>
 </body>

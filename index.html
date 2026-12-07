@@ -297,7 +297,7 @@ function fillImgs(){document.querySelectorAll('img[data-pid]').forEach(async i=>
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=u})}
 /* ---- iş sihirbazı ---- */
 let J=null,wst=1,wmsg='',wedit=null,pedit=null,sel=null,sedit=false,spid=null,vfilt='',fopen=false,F={koy:'',staff:'',ay:'',st:'',type:''},undoSnap='',trash=[],toastT=0,hiddenAt=0,wready=null,wbusy='';
-function wOpen(id){wedit=null;pedit=null;sedit=false;spid=null;vfilt='';wready=null;wbusy='';J=S.jobs.find(j=>j.id===id)||null;wst=!J?1:J.status==='done'?4:3;wmsg='';wz()}
+function wOpen(id){const jj=S.jobs.find(j=>j.id===id);if(jj&&!isMine(jj)){jobView(jj);return}wedit=null;pedit=null;sedit=false;spid=null;vfilt='';wready=null;wbusy='';J=S.jobs.find(j=>j.id===id)||null;wst=!J?1:J.status==='done'?4:3;wmsg='';wz()}
 function photos(k){return '<div class="ph">'+J[k].map(p=>'<div class="th"><img data-pid="'+p+'" alt=""><button data-w="rm" data-k="'+k+'" data-p="'+p+'">×</button></div>').join('')+'</div><label class="cam">📷 Fotoğraf çek<input type="file" accept="image/*" capture="environment" data-kind="'+k+'" hidden></label>'}
 function wz(){
   const m=$('#modal');
@@ -329,7 +329,7 @@ function wz(){
   h+='<div class="row"><button class="ghost" data-w="close">Kapat</button>'+(J&&canDel()?'<button class="danger" data-w="del">Sil</button>':'')+(wst>1?'<button data-w="go" data-n="'+(wst-1)+'">Geri</button>':'')+(wst<4&&J?'<button class="pri" data-w="go" data-n="'+(wst+1)+'">İleri</button>':'')+(wst===4?'<button data-w="pdf">PDF rapor</button><button class="pri" data-w="fin">Bitir</button>':'')+'</div></div>';
   m.innerHTML=h;m.hidden=false;fillImgs();
 }
-function pickPlace(id){if(!J){J={id:uid(),place:id,date:today(),status:'open',fault:[],done:[],mats:{},note:'',type:'',prio:'Normal',staff:[],sn:{},t0:Date.now()};S.jobs.push(J);const jj=J;getGeo(g=>{jj.geo=g;save()})}else J.place=id;save();wst=2;wmsg=''}
+function pickPlace(id){if(!J){J={id:uid(),place:id,date:today(),status:'open',fault:[],done:[],mats:{},note:'',type:'',prio:'Normal',staff:[],sn:{},t0:Date.now(),owner:myId()};S.jobs.push(J);const jj=J;getGeo(g=>{jj.geo=g;save()})}else J.place=id;save();wst=2;wmsg=''}
 $('#modal').addEventListener('click',e=>{
   const b=e.target.closest('[data-w]');if(!b)return;
   const a=b.dataset.w,id=b.dataset.id;
@@ -609,12 +609,37 @@ let session=null,needLogin=false,syncing=false,syncAgain=false,syncT=0,synState=
 try{session=JSON.parse(localStorage.getItem('bakim-auth')||'null')}catch(e){}
 let syncState={inited:false,last:'',shadow:{},photos:{}};
 try{const x=JSON.parse(localStorage.getItem('bakim-sync')||'null');if(x)syncState=Object.assign(syncState,x)}catch(e){}
+syncState.owners=syncState.owners||{};
 const slsave=()=>{try{localStorage.setItem('bakim-sync',JSON.stringify(syncState))}catch(e){}};
 const ssave=()=>{try{session?localStorage.setItem('bakim-auth',JSON.stringify(session)):localStorage.removeItem('bakim-auth')}catch(e){}};
 const isAdmin=()=>!!(session&&session.role==='admin');
 const canDel=()=>!cloudOn()||isAdmin();
-function resetSync(){syncState={inited:false,last:'',shadow:{},photos:syncState.photos||{}};slsave()}
-function setSession(j){const p=jwt(j.access_token);session={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(session&&session.email)||'',role:(p.app_metadata&&p.app_metadata.role)||''};ssave()}
+function resetSync(){syncState={inited:false,last:'',shadow:{},photos:syncState.photos||{},owners:syncState.owners||{}};slsave()}
+const myId=()=>session?(session.uid||jwt(session.at).sub||''):'';
+const isMine=j=>{if(!cloudOn()||!session||isAdmin())return true;const me=myId();return !!me&&(j.owner===me||(syncState.owners||{})[j.id]===me)};
+function jobView(j){
+  const m=$('#modal'),e=S.eq.find(q=>q.id===j.place)||{};
+  const mats=Object.keys(j.mats).filter(k=>j.mats[k]>0);
+  const ph=ids=>'<div class="ph">'+ids.map(p=>'<div class="th"><img data-pid="'+p+'" alt=""></div>').join('')+'</div>';
+  m.innerHTML='<div class="sheet tall"><h2>'+esc(e.name||eqName(j.place))+'</h2><p class="hint">'+esc(e.place||'')+(e.place?' · ':'')+(j.status==='done'?'Tamamlandı':'Devam ediyor')+metaTxt(j)+staffTxt(j)+'<br>Bu iş başka bir kullanıcıya ait. Sadece görüntüleyebilirsiniz.</p>'
+    +proofHTML(j)+(j.note?'<p>'+esc(j.note)+'</p>':'')
+    +((j.fault||[]).length?'<h3>Arıza fotoğrafları</h3>'+ph(j.fault):'')
+    +((j.done||[]).length?'<h3>Tamamlanan iş fotoğrafları</h3>'+ph(j.done):'')
+    +'<h3>Malzemeler</h3>'+(mats.length?mats.map(k=>'<div class="mat"><span>'+esc((j.nm&&j.nm[k])||matName(k))+'</span><b style="min-width:auto">'+j.mats[k]+' × '+tl(priceOf(j,k))+'</b></div>').join('')+'<p class="hint">Toplam: <b>'+tl(jobCost(j))+'</b></p>':'<p class="hint">Malzeme kullanılmamış.</p>')
+    +'<button class="pri" id="vp" style="width:100%;margin:8px 0">PDF rapor hazırla</button><button class="pri" id="vsh" style="width:100%;margin:0 0 8px" hidden>📄 Raporu paylaş / Dosyalara kaydet</button><p class="hint" id="vs"></p><div class="row"><button class="ghost" id="vc">Kapat</button></div></div>';
+  m.hidden=false;fillImgs();
+  $('#vc').onclick=()=>{m.hidden=true;m.innerHTML=''};
+  $('#vp').onclick=async()=>{
+    const s=$('#vs');s.textContent='Rapor hazırlanıyor…';
+    try{
+      const blob=await buildReport(j),sn=eqName(j.place).replace(/[^\p{L}\p{N}-]+/gu,'_'),b=$('#vsh');
+      b.hidden=false;b.onclick=()=>{shareBlob(blob,'is-raporu-'+sn+'-'+(j.doneDate||j.date)+'.pdf').catch(()=>{})};
+      s.textContent='Rapor hazır.';
+    }catch(x){s.textContent='Rapor oluşturulamadı: '+(x&&x.message||x)}
+  };
+}
+
+function setSession(j){const p=jwt(j.access_token);session={uid:p.sub||'',at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(session&&session.email)||'',role:(p.app_metadata&&p.app_metadata.role)||''};ssave()}
 async function token(){
   if(!session)return null;
   if(session.exp-60000>Date.now())return session.at;
@@ -658,7 +683,7 @@ function snapshot(){
   for(const kind in MAP)(S[MAP[kind]]||[]).forEach(it=>{if(it&&it.id!=null)cur[kind+':'+it.id]={kind,id:String(it.id),item:it,h:hs(cj(it))}});
   return cur;
 }
-const pendingCount=()=>{const c=snapshot();let n=Object.keys(c).filter(k=>syncState.shadow[k]!==c[k].h).length;if(isAdmin())n+=Object.keys(syncState.shadow).filter(k=>!c[k]).length;return n};
+const pendingCount=()=>{const c=snapshot();let n=Object.keys(c).filter(k=>syncState.shadow[k]!==c[k].h&&(c[k].kind!=='job'||isMine(c[k].item))).length;if(isAdmin())n+=Object.keys(syncState.shadow).filter(k=>!c[k]).length;return n};
 function synText(){
   const t=new Date(synAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
   return {busy:'⟳ Eşitleniyor…',ok:'☁ Eşitlendi '+t,off:'⚠ Çevrimdışı · '+pendingCount()+' bekliyor',login:'🔒 Giriş gerekli',err:'⚠ Eşitlenemedi'+(synErr?' ('+synErr+')':'')}[synState]||'';
@@ -666,6 +691,7 @@ function synText(){
 function setSyn(s,d){synState=s;if(s==='ok'){synAt=Date.now();synErr=''}if(s==='err')synErr=(d&&d.message)||'';const el=$('#syn');if(el)el.textContent=cloudOn()?synText():''}
 function applyRec(x,sw){
   const name=MAP[x.kind];if(!name)return false;
+  if(x.kind==='job'&&x.created_by)syncState.owners[x.id]=x.created_by;
   const arr=S[name]||(S[name]=[]),key=x.kind+':'+x.id,i=arr.findIndex(q=>String(q.id)===String(x.id));
   if(x.deleted){
     if(i>=0){
@@ -687,7 +713,7 @@ function applyRec(x,sw){
 async function pullAll(sw){
   let last=syncState.last||'1970-01-01T00:00:00+00:00',changed=false;
   for(;;){
-    const r=await api('/rest/v1/records?select=kind,id,data,deleted,updated_at&updated_at=gte.'+encodeURIComponent(last)+'&order=updated_at.asc,kind.asc,id.asc&limit=1000');
+    const r=await api('/rest/v1/records?select=kind,id,data,deleted,updated_at,created_by&updated_at=gte.'+encodeURIComponent(last)+'&order=updated_at.asc,kind.asc,id.asc&limit=1000');
     if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('Okuma '+r.status+errd(t))}
     const rows=await r.json();
     for(const x of rows)if(applyRec(x,sw))changed=true;
@@ -702,7 +728,7 @@ async function pullAll(sw){
 }
 async function pushAll(){
   const cur=snapshot(),up=[],dels=[];
-  for(const key in cur)if(syncState.shadow[key]!==cur[key].h)up.push({kind:cur[key].kind,id:cur[key].id,data:cur[key].item,deleted:false,_k:key,_h:cur[key].h});
+  for(const key in cur)if(syncState.shadow[key]!==cur[key].h&&(cur[key].kind!=='job'||isMine(cur[key].item)))up.push({kind:cur[key].kind,id:cur[key].id,data:cur[key].item,deleted:false,_k:key,_h:cur[key].h});
   if(isAdmin())for(const key in syncState.shadow)if(!cur[key]){const p=key.indexOf(':');dels.push({kind:key.slice(0,p),id:key.slice(p+1),data:{},deleted:true,_k:key})}
   const all=up.concat(dels);
   for(let i=0;i<all.length;i+=200){

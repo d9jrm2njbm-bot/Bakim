@@ -140,11 +140,16 @@ body{background:transparent}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c2630;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(30px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}
 #toast.on{transform:none;opacity:1;pointer-events:auto}#toast button{background:#e0a43a;color:#1a1204;font-weight:700}
 #off{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-90px);z-index:40;background:#c93a24;color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;transition:transform .3s}#off.on{transform:translate(-50%,0)}
+#syn{display:block;font-size:12px;color:#bcd2e0;margin-top:2px}
+#login{position:fixed;inset:0;z-index:61;background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);color:#fff;display:flex;align-items:center;justify-content:center}
+#login input{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);margin-bottom:10px;text-align:left}
+#login input::placeholder{color:#a9bfcd}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="g g1"></div><div class="g g2"></div></div>
-<header><h1 id="ttl"></h1><div style="display:flex;gap:8px"><button id="selb">Seç</button><button class="pri" id="add">+ Ekle</button></div></header>
+<header><div><h1 id="ttl"></h1><small id="syn"></small></div><div style="display:flex;gap:8px"><button id="selb">Seç</button><button class="pri" id="add">+ Ekle</button></div></header>
 <main id="main"></main>
 <nav><button data-tab="job"><i>🛠</i>İşler</button><button data-tab="plan"><i>📅</i>Plan</button><button data-tab="mat"><i>📦</i>Malzeme</button><button data-tab="log"><i>🧾</i>Kayıtlar</button></nav>
 <div id="modal" hidden></div>
@@ -157,7 +162,8 @@ try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}
 S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];
 const SEED=[["S0 · 26+089.60","CANOVA"],["S0 · 26+545.06","CANOVA"],["S0 · 26+958.37","CANOVA"],["S0 · 27+365.94","CANOVA"],["S0 · 27+815.75","CANOVA"],["S0-1 · 0+117.24","AHMETBAŞYURT"],["S0-1 · 0+372.83","AHMETBAŞYURT"],["S0-1 · 0+498.64","AHMETBAŞYURT"],["S0-1 · 0+748.08","AHMETBAŞYURT"],["S0-2 · 0+144.38","AHMETBAŞYURT"],["S0-2 · 0+471.38","AHMETBAŞYURT"],["S0-2 · 0+891.02","AHMETBAŞYURT"],["S0-2 · 1+253.50","AHMETBAŞYURT"],["S0-2 · 1+631.45","AHMETBAŞYURT"],["S0-2 · 1+943.36","AHMETBAŞYURT"],["S0-2 · 2+334.16","AHMETBAŞYURT"],["S0-2 · 2+567.39","AHMETBAŞYURT"],["S0-2-1 · 0+232.42","AHMETBAŞYURT"],["S0-3 · 0.332.73","AHMETBAŞYURT"],["S0-3 · 0+530.71","AHMETBAŞYURT"],["S0-3 · 0+862.51","AHMETBAŞYURT"],["S0-3 · 1+210.15","AHMETBAŞYURT"],["S0-3 · 1+382.01","AHMETBAŞYURT"],["S0-3 · 1+714.15","AHMETBAŞYURT"],["S0-4 · 0+379.98","AHMETBAŞYURT"],["S0-4 · 0+559.98","AHMETBAŞYURT"],["S0-4 · 0+792.86","EKİNLİ"],["S0-4 · 1+255.24","EKİNLİ"],["S0-4 · 1+457.24","EKİNLİ"],["S0-4 · 1+806.54","EKİNLİ"],["S0-4 · 2+107","EKİNLİ"],["S0-4 · 2+309.01","EKİNLİ"],["S0-4 · 2+501.29","EKİNLİ"],["S0-4 · 2+953.26","EKİNLİ"],["S0-4 · 3+370.25","EKİNLİ"],["S0-4-1 · 0+586.28","AHMETBAŞYURT"],["S0-4-1 · 0+770.42","AHMETBAŞYURT"],["S0-4-1-1 · 0+281.72","AHMETBAŞYURT"],["S0-4-1-1 · 0+495","AHMETBAŞYURT"],["S0-5 · 0+125.70","EKİNLİ"],["S0-5 · 0+322.88","AHMETBAŞYURT"],["S0-5 · 0+683.41","AHMETBAŞYURT"],["S0-5 · 0+943.57","AHMETBAŞYURT"],["S0-6 · 0+403.38","EKİNLİ"],["S0-6 · 0+685.47","EKİNLİ"],["S0-6-1 · 0+015","EKİNLİ"],["S0-6-1 · 0+432.68","EKİNLİ"],["S0-6-1 · 0+910.50","EKİNLİ"],["S0-7 · 0+747.63","EKİNLİ"],["S0-7-1 · 0+293.34","EKİNLİ"],["S0-7-2 · 0+654.11","EKİNLİ"],["S0-7-2-1 · 0+236.98","EKİNLİ"],["S0-7-2-2 · 0+120.70","EKİNLİ"],["S0-8 · 0+192.54","YARHİSAR"],["S0-8 · 0+507.83","YARHİSAR"],["S0-8 · 0+795.04","YARHİSAR"],["S0-8 · 1+071.08","YARHİSAR"],["S0-8 · 1+350.93","YARHİSAR"],["S0-8 · 1+675.58","YARHİSAR"],["S0-8 · 1+987.39","YARHİSAR"],["S0-9 · 2+680.08","YARHİSAR"],["S0-9-1 · 0+141.01","ÇİMENYENİCE"],["S0-9-1 · 0+536.77","ÇİMENYENİCE"],["S0-9-2 · 0+162.04","ÇİMENYENİCE"],["S0-9-2 · 0+341.78","ÇİMENYENİCE"],["S0-9-3 · 0+070.01","YARHİSAR"],["S0-9-3 · 0+291.93","YARHİSAR"],["S0-9-4 · 0+195.65","YARHİSAR"],["S0-9-5 · 0+073.93","YARHİSAR"],["S0-9-5 · 0+355.04","YARHİSAR"],["S0-9-5 · 0+686.79","YARHİSAR"],["S0-10 · 0+270.68","YARHİSAR"],["S0-10 · 0+664.43","YARHİSAR"],["S0-10 · 0+965.14","YARHİSAR"],["S0-10 · 1+199.24","YARHİSAR"],["S0-10 · 1+561.17","YARHİSAR"],["S0-10-1 · 0+223.08","YARHİSAR"],["S0-11 · 0+184.93","YARHİSAR"],["S0-11 · 0+478.94","YARHİSAR"],["S0-11 · 0+661.52","YARHİSAR"],["S0-11-1 · 0+106.60","YARHİSAR"],["S0-12 · 0+234.30","YARHİSAR"],["S0-12 · 0+545.48","YARHİSAR"],["S0-12 · 0+873.60","YARHİSAR"],["S0-13 · 0+237.77","YARHİSAR"],["S0-14 · 0+353.96","YARHİSAR"],["S0-14 · 0+444.58","YARHİSAR"],["S0-14 · 0+784.37","YARHİSAR"],["S0-14 · 1+106.18","YARHİSAR"],["S0-15 · 0+015","YARHİSAR"],["S0-15 · 0+213.33","YARHİSAR"],["S0-15 · 0+673.47","YARHİSAR"],["S0-15 · 0+916.07","YARHİSAR"],["S0-15 · 1+566.85","YARHİSAR"],["S0-15-1 · 0+136.82","YARHİSAR"],["S1 · 0+107.86","AHMETBAŞYURT"],["S1 · 0+394.69","KARŞIYAKA"],["S1 · 0+830.61","KARŞIYAKA"],["S1 · 1+163.55","KARŞIYAKA"],["S1 · 1+470.59","KARŞIYAKA"],["S1 · 2+726.47","ŞEYHMERZUBAN"],["S1 · 3+012.55","ŞEYHMERZUBAN"],["S1 · 3+458.88","ŞEYHMERZUBAN"],["S1 · 3+742.05","ŞEYHMERZUBAN"],["S1 · 4+347.83","KADRİYE"],["S1 · 4+911.31","KADRİYE"],["S1 · 5+363.38","KADRİYE"],["S1 · 5+847.74","EKİNLİ"],["S1 · 6+393.97","EKİNLİ"],["S1 · 7+047.20","EKİNLİ"],["S1 · 7+540.13","EKİNLİ"],["S1 · 8+172.28","EKİNLİ"],["S1 · 8+689.58","EKİNLİ"],["S1 · 9+130.40","EKİNLİ"],["S1 · 9+488.63","EKİNLİ"],["S1-1 · 0+169.32","KARŞIYAKA"],["S1-1 · 0+478.81","KARŞIYAKA"],["S1-2 · 0+122.58","ŞEYHMERZUBAN"],["S1-2 · 0+715.52","ŞEYHMERZUBAN"],["S1-2 · 1+046.19","ŞEYHMERZUBAN"],["S1-2 · 1+709.70","ŞEYHMERZUBAN"],["S1-2-1 · 0+468.53","ŞEYHMERZUBAN"],["S1-2-1-1 · 0+129.33","ŞEYHMERZUBAN"],["S1-2-1-2 · 0+078.87","ŞEYHMERZUBAN"],["S1-2-2 · 0+199.49","ŞEYHMERZUBAN"],["S1-2-3 · 0+232.36","ŞEYHMERZUBAN"],["S1-2-4 · 0+129.60","ŞEYHMERZUBAN"],["S1-3 · 0+295.29","ŞEYHMERZUBAN"],["S1-4 · 0+149.86","ŞEYHMERZUBAN"],["S1-4 · 0+401","ŞEYHMERZUBAN"],["S1-5 · 0+230.87","KADRİYE"],["S1-6 · 0+213.85","KADRİYE"],["S1-6 · 0+497.95","KADRİYE"],["S1-7 · 0+462.57","EKİNLİ"],["S1-7 · 0+712.58","EKİNLİ"],["S1-7 · 1+077.53","EKİNLİ"],["S1-7 · 1+468.68","EKİNLİ"],["S1-7-1 · 0+441.15","EKİNLİ"],["S1-7-1 · 0+797.22","EKİNLİ"],["S1-7-1-1 · 0+180.12","EKİNLİ"],["S1-7-1-1 · 0+399.61","EKİNLİ"],["S1-7-2 · 0+330.26","EKİNLİ"],["S1-7-3 · 0+254.62","EKİNLİ"],["S1-8 · 0+203.97","EKİNLİ"],["S1-8 · 0+714.17","EKİNLİ"],["S1-8 · 1+208.94","EKİNLİ"],["S1-8 · 1+848","EKİNLİ"],["S1-8 · 2+072.09","EKİNLİ"],["S1-8 · 2+207.35","EKİNLİ"],["S1-8 · 2+533.01","EKİNLİ"],["S1-8 · 2+843.96","EKİNLİ"],["S2 · 1+600","CANOVA"],["S2 · 4+000","CANOVA"],["S2 · 4+600","CANOVA"],["S2 · 9+000","YARHİSAR"],["S2 · 9+600","YARHİSAR"],["S2 · 12+500","YARHİSAR"],["S2 · 13+100","YARHİSAR"],["S2 · 14+750","YARHİSAR"],["S2 · 15+200","YARHİSAR"],["S2 · 17+200","DIŞKAPI"],["S2 · 17+700","DIŞKAPI"],["S2 · 18+200","DIŞKAPI"],["S2 · 19+200","DIŞKAPI"],["S2 · 19+600","DIŞKAPI"],["S2 · 20+200","DIŞKAPI"],["S2 · 20+700","DIŞKAPI"],["S2-1 · 0+140","CANOVA"],["S2-1 · 0+510","CANOVA"],["S2-1 · 0+700","CANOVA"],["S2-1 · 1+200","CANOVA"],["S2-1 · 2+052.99","CANOVA"],["S2-2 · 0+289.98","CANOVA"],["S2-2 · 0+600","CANOVA"],["S2-2 · 0+800","CANOVA"],["S2-2 · 1+031.24","CANOVA"],["S2-3 · 0+616.97","CANOVA"],["S2-4 · 0+800","CANOVA"],["S2-4 · 1+200","CANOVA"],["S2-4 · 1+600","CANOVA"],["S2-4 · 1+952.81","CANOVA"],["S2-4-1 · 0+200","CANOVA"],["S2-4-1 · 0+600","CANOVA"],["S2-4-1 · 0+734.94","CANOVA"],["S2-4-1-1 · 0+292.70","CANOVA"],["S2-4-2 · 0+400","CANOVA"],["S2-4-2 · 0+938.42","CANOVA"],["S2-4-3 · 0+355.09","CANOVA"],["S2-5 · 0+200","CANOVA"],["S2-5 · 0+563.63","CANOVA"],["S2-6 · 0+200","CANOVA"],["S2-6 · 0+788.44","CANOVA"],["S2-7 · 0+300","CANOVA"],["S2-7 · 0+800","CANOVA"],["S2-7 · 1+150","CANOVA"],["S2-7 · 1+500","CANOVA"],["S2-7 · 1+938.84","CANOVA"],["S2-8 · 0+200","ÇİMENYENİCE"],["S2-8 · 0+900","ÇİMENYENİCE"],["S2-8 · 1+300","ÇİMENYENİCE"],["S2-8 · 1+800","ÇİMENYENİCE"],["S2-8 · 2+325.20","ÇİMENYENİCE"],["S2-9 · 0+257.76","ÇİMENYENİCE"],["S2-9 · 0+800","ÇİMENYENİCE"],["S2-9 · 1+100","ÇİMENYENİCE"],["S2-9 · 1+700","ÇİMENYENİCE"],["S2-9 · 2+200","ÇİMENYENİCE"],["S2-9 · 2+700","ÇİMENYENİCE"],["S2-9 · 3+100","ÇİMENYENİCE"],["S2-9 · 3+600","ÇİMENYENİCE"],["S2-9 · 4+113.09","ÇİMENYENİCE"],["S2-10 · 0+139.27","ÇİMENYENİCE"],["S2-10 · 0+400","ÇİMENYENİCE"],["S2-10 · 0+700","ÇİMENYENİCE"],["S2-10 · 1+100","ÇİMENYENİCE"],["S2-10 · 1+600","ÇİMENYENİCE"],["S2-10 · 1+900","ÇİMENYENİCE"],["S2-10 · 2+400","YARHİSAR"],["S2-10 · 2+900","YARHİSAR"],["S2-10 · 3+500","YARHİSAR"],["S2-10 · 3+900","YARHİSAR"],["S2-10 · 4+300","YARHİSAR"],["S2-10 · 5+000","YARHİSAR"],["S2-10 · 5+500","YARHİSAR"],["S2-10 · 6+069.64","YARHİSAR"],["S2-11 · 0+300","ÇİMENYENİCE"],["S2-11 · 0+700","ÇİMENYENİCE"],["S2-11 · 1+245.77","ÇİMENYENİCE"],["S2-12 · 0+200","ÇİMENYENİCE"],["S2-12 · 0+600","ÇİMENYENİCE"],["S2-12 · 1+151.50","ÇİMENYENİCE"],["S2-13 · 0+100","ÇİMENYENİCE"],["S2-13 · 0+400","ÇİMENYENİCE"],["S2-13 · 0+700","ÇİMENYENİCE"],["S2-13 · 1+000","ÇİMENYENİCE"],["S2-13 · 1+400","ÇİMENYENİCE"],["S2-13 · 2+000","YARHİSAR"],["S2-13 · 2+487.48","YARHİSAR"],["S2-14 · 0+200","ÇİMENYENİCE"],["S2-14 · 0+700","ÇİMENYENİCE"],["S2-14 · 1+100","ÇİMENYENİCE"],["S2-14 · 1+500","ÇİMENYENİCE"],["S2-14 · 2+000","ÇİMENYENİCE"],["S2-14 · 2+413.17","ÇİMENYENİCE"],["S2-15 · 0+300","ÇİMENYENİCE"],["S2-15 · 1+000","ÇİMENYENİCE"],["S2-15 · 1+400","YARHİSAR"],["S2-15 · 1+800","YARHİSAR"],["S2-15 · 2+300","YARHİSAR"],["S2-15 · 2+742.71","YARHİSAR"],["S2-16 · 0+840","YARHİSAR"],["S2-16 · 1+400","YARHİSAR"],["S2-16 · 1+850","YARHİSAR"],["S2-16 · 2+433.73","YARHİSAR"],["S2-16-1 · 0+100","YARHİSAR"],["S2-16-1 · 0+485.50","YARHİSAR"],["S2-17 · 0+100","YARHİSAR"],["S2-17 · 0+600","YARHİSAR"],["S2-18 · 0+020.0","YARHİSAR"],["S2-18 · 0+440.0","YARHİSAR"],["S2-18 · 1+075","YARHİSAR"],["S2-18 · 1+500","YARHİSAR"],["S2-18 · 1+800","YARHİSAR"],["S2-18 · 2+300","YARHİSAR"],["S2-18 · 2+600","YARHİSAR"],["S2-18 · 2+777.74","YARHİSAR"],["S2-18-1 · 0+400","YARHİSAR"],["S2-18-1 · 0+800","YARHİSAR"],["S2-18-1 · 1+400","YARHİSAR"],["S2-18-1 · 1+877.99","YARHİSAR"],["S2-19 · 0+200","YARHİSAR"],["S2-19 · 0+750","YARHİSAR"],["S2-19 · 1+443.06","YARHİSAR"],["S2-19 · 2+029.72","YARHİSAR"],["S2-19 · 2+150.0","YARHİSAR"],["S2-19 · 2+500","YARHİSAR"],["S2-19 · 3+073.42","YARHİSAR"],["S2-19-1 · 0+459.47","YARHİSAR"],["S2-19-1 · 0+948.61","YARHİSAR"],["S2-19-1-1 · 0+300","YARHİSAR"],["S2-19-1-1 · 0+738.85","YARHİSAR"],["S2-20 · 0+200","YARHİSAR"],["S2-20 · 0+600","YARHİSAR"],["S2-20 · 1+100","YARHİSAR"],["S2-20 · 2+100","ALÇIÖREN"],["S2-20 · 2+600","TAVŞANLI"],["S2-20 · 3+700","TAVŞANLI"],["S2-20 · 4+700","TAVŞANLI"],["S2-20 · 5+700","TAVŞANLI"],["S2-20 · 6+300","TAVŞANLI"],["S2-20 · 6+850","TAVŞANLI"],["S2-20 · 7+300","TAVŞANLI"],["S2-20 · 7+767.76","DIŞKAPI"],["S2-20-1 · 0+150","YARHİSAR"],["S2-20-1 · 0+700","YARHİSAR"],["S2-20-1 · 1+100","DIŞKAPI"],["S2-20-1 · 1+564","DIŞKAPI"],["S2-20-2 · 0+450","YARHİSAR"],["S2-20-2 · 0+850","YARHİSAR"],["S2-20-2 · 1+200","YARHİSAR"],["S2-20-2 · 1+800","ALÇIÖREN"],["S2-20-2 · 2+250","ALÇIÖREN"],["S2-20-2 · 2+600","DIŞKAPI"],["S2-20-2 · 2+900","DIŞKAPI"],["S2-20-2 · 3+375.15","DIŞKAPI"],["S2-20-3 · 0+300","DIŞKAPI"],["S2-20-3 · 0+614.41","DIŞKAPI"],["S2-20-4 · 0+800","DIŞKAPI"],["S2-20-4 · 1+300","DIŞKAPI"],["S2-20-4 · 1+928.86","DIŞKAPI"],["S2-20-4-1 · 0+100","DIŞKAPI"],["S2-20-4-1 · 0+527.29","DIŞKAPI"],["S2-20-4-2 · 0+311.51","DIŞKAPI"],["S2-20-5 · 0+300","DIŞKAPI"],["S2-20-5 · 0+900","DIŞKAPI"],["S2-20-5 · 1+400","DIŞKAPI"],["S2-20-5 · 1+891.25","TAVŞANLI"],["S2-20-6 · 0+855.85","TAVŞANLI"],["S2-20-6-1 · 0+150","TAVŞANLI"],["S2-20-6-1 · 0+750","TAVŞANLI"],["S2-20-6-1 · 1+200","TAVŞANLI"],["S2-20-6-1 · 1+600","TAVŞANLI"],["S2-20-6-1 · 2+164.03","TAVŞANLI"],["S2-20-7 · 0+400","TAVŞANLI"],["S2-20-7 · 1+050","DIŞKAPI"],["S2-20-7 · 1+400","DIŞKAPI"],["S2-20-7 · 1+854.17","DIŞKAPI"],["S2-20-7-1 · 0+470.39","DIŞKAPI"],["S2-20-8 · 0+554.58","DIŞKAPI"],["S2-21 · 0+100","YARHİSAR"],["S2-21 · 0+500","YARHİSAR"],["S2-21 · 1+100","YARHİSAR"],["S2-21 · 1+700","DIŞKAPI"],["S2-21 · 2+400","DIŞKAPI"],["S2-21 · 3+100","DIŞKAPI"],["S2-21 · 3+500","DIŞKAPI"],["S2-21 · 4+100","DIŞKAPI"],["S2-21 · 4+500","DIŞKAPI"],["S2-21 · 5+000","DIŞKAPI"],["S2-21 · 5+400","DIŞKAPI"],["S2-21 · 5+800","DIŞKAPI"],["S2-21 · 6+700","DIŞKAPI"],["S2-21 · 7+300","DIŞKAPI"],["S2-21 · 7+900","DIŞKAPI"],["S2-21 · 8+500","DIŞKAPI"],["S2-21 · 9+150","DIŞKAPI"],["S2-21 · 9+550","DIŞKAPI"],["S2-21 · 10+000","DIŞKAPI"],["S2-21 · 10+500","DIŞKAPI"],["S2-21 · 11+000","DIŞKAPI"],["S2-21 · 11+516.92","DIŞKAPI"],["S2-21-1 · 0+300","DIŞKAPI"],["S2-21-1 · 0+600","DIŞKAPI"],["S2-21-1 · 1+211.76","YARHİSAR"],["S2-21-2 · 0+368.89","DIŞKAPI"],["S2-21-3 · 0+550","DIŞKAPI"],["S2-21-3 · 1+000","DIŞKAPI"],["S2-21-3 · 1+500","DIŞKAPI"],["S2-21-3 · 1+850","DIŞKAPI"],["S2-21-3 · 2+163.13","DIŞKAPI"],["S2-21-3 · 2+555.25","DIŞKAPI"],["S2-21-4 · 0+698.35","DIŞKAPI"],["S2-21-5 · 0+030.00","DIŞKAPI"],["S2-21-5 · 0+700","DIŞKAPI"],["S2-21-5 · 1+400","DIŞKAPI"],["S2-21-5 · 1+800","DIŞKAPI"],["S2-21-5 · 2+000","DIŞKAPI"],["S2-21-5 · 2+429.89","DIŞKAPI"],["S2-21-6 · 0+400","DIŞKAPI"],["S2-21-6 · 0+800","DIŞKAPI"],["S2-21-6 · 1+258.85","DIŞKAPI"],["S2-21-7 · 0+526.36","DIŞKAPI"],["S2-22 · 0+100","YARHİSAR"],["S2-22 · 0+600","YARHİSAR"],["S2-22 · 1+000","YARHİSAR"],["S2-22 · 1+500","YARHİSAR"],["S2-23 · 0+234.93","YARHİSAR"],["S2-23 · 0+800","YARHİSAR"],["S2-23 · 1+355.70","DIŞKAPI"],["S2-24 · 0+200","YARHİSAR"],["S2-24 · 0+550.87","YARHİSAR"],["S2-24 · 0+900","YARHİSAR"],["S2-24 · 1+468.43","YARHİSAR"],["S2-24-1 · 0+563.47","YARHİSAR"],["S2-25 · 0+150","DIŞKAPI"],["S2-25 · 0+500","DIŞKAPI"],["S2-25 · 0+900","YARHİSAR"],["S2-25 · 1+300","YARHİSAR"],["S2-25 · 1+704.38","YARHİSAR"],["S2-26 · 0+300","DIŞKAPI"],["S2-26 · 0+700","DIŞKAPI"],["S2-26 · 1+000","YARHİSAR"],["S2-26 · 1+400","YARHİSAR"],["S2-26 · 1+800","YARHİSAR"],["S2-26 · 2+074.22","YARHİSAR"],["S2-27 · 0+250","DIŞKAPI"],["S2-27 · 0+600","ÇAY"],["S2-27 · 0+950","ÇAY"],["S2-27 · 1+300","ÇAY"],["S2-27 · 2+000","DIŞKAPI"],["S2-27 · 2+450","DIŞKAPI"],["S2-27 · 2+600","DIŞKAPI"],["S2-27 · 3+066.36","DIŞKAPI"],["S2-28 · 0+279.96","ÇAY"],["S2-29 · 0+150","ÇAY"],["S2-29 · 0+725.88","ÇAY"],["S3 · 0+850.75","CANOVA"],["S3 · 1+900","CANOVA"],["S3 · 2+400","CANOVA"],["S3 · 2+900","CANOVA"],["S3 · 3+500","YARHİSAR"],["S3 · 4+500","YARHİSAR"],["S3 · 4+700","YARHİSAR"],["S3 · 5+250","YARHİSAR"],["S3 · 5+550","YARHİSAR"],["S3 · 6+565.29","YARHİSAR"],["S3 · 6+900","YARHİSAR"],["S3 · 7+739.42","YARHİSAR"],["S3 · 8+409.17","YARHİSAR"],["S3 · 8+900","YARHİSAR"],["S3 · 9+051.33","YARHİSAR"],["S3 · 9+700","YARHİSAR"],["S3 · 10+300","GÜNYAMAÇ"],["S3 · 10+850","GÜNYAMAÇ"],["S3 · 14+400","ÇAY"],["S3 · 14+743.72","ÇAY"],["S3 · 15+079.36","ÇAY"],["S3 · 15+503.03","ÇAY"],["S3-1 · 0+150","CANOVA"],["S3-1 · 0+400","CANOVA"],["S3-1 · 0+620.80","CANOVA"],["S3-2 · 0+156.76","CANOVA"],["S3-3 · 0+185.81","CANOVA"],["S3-4 · 0+158.40","CANOVA"],["S3-5 · 0+248.79","YARHİSAR"],["S3-6 · 0+400","YARHİSAR"],["S3-6 · 0+747.18","YARHİSAR"],["S3-6 · 0+918.03","YARHİSAR"],["S3-6-1 · 0+121.68","YARHİSAR"],["S3-6-2 · 0+147.06","YARHİSAR"],["S3-7 · 0+100","YARHİSAR"],["S3-7 · 0+300","YARHİSAR"],["S3-7 · 0+484.61","YARHİSAR"],["S3-8 · 0+400","YARHİSAR"],["S3-8 · 0+761.02","YARHİSAR"],["S3-9 · 0+200","YARHİSAR"],["S3-9 · 0+513.88","YARHİSAR"],["S3-10 · 0+216.47","YARHİSAR"],["S3-11 · 0+200","YARHİSAR"],["S3-11 · 0+406.57","YARHİSAR"],["S3-12 · 0+300","YARHİSAR"],["S3-12 · 0+400","YARHİSAR"],["S3-12 · 0+581.55","YARHİSAR"],["S3-13 · 0+100","YARHİSAR"],["S3-13 · 1+000","YARHİSAR"],["S3-13 · 1+400","YARHİSAR"],["S3-13 · 1+519.25","YARHİSAR"],["S3-13-1 · 0+200","YARHİSAR"],["S3-13-1 · 0+420.82","YARHİSAR"],["S3-13-2 · 0+183.13","YARHİSAR"],["S3-14 · 0+200","YARHİSAR"],["S3-14 · 0+500","YARHİSAR"],["S3-14 · 0+800","YARHİSAR"],["S3-14 · 1+000","YARHİSAR"],["S3-14 · 1+290.43","YARHİSAR"],["S3-15 · 0+100","YARHİSAR"],["S3-15 · 0+600","YARHİSAR"],["S3-15 · 0+823.91","YARHİSAR"],["S3-16 · 0+100","YARHİSAR"],["S3-16 · 0+345.61","YARHİSAR"],["S3-17 · 0+400","GÜNYAMAÇ"],["S3-17 · 0+650","GÜNYAMAÇ"],["S3-17 · 1+192.31","GÜNYAMAÇ"],["S3-18 · 0+776.22","GÜNYAMAÇ"],["S3-18-1 · 0+155.60","GÜNYAMAÇ"],["S3-18-2 · 0+100.00","GÜNYAMAÇ"],["S3-18-2 · 0+400.00","GÜNYAMAÇ"],["S3-18-2 · 0+745.56","GÜNYAMAÇ"],["S3-19 · 0+300.00","GÜNYAMAÇ"],["S3-19 · 1+411.83","GÜNYAMAÇ"],["S3-19-1 · 0+234.57","GÜNYAMAÇ"],["S3-19-2 · 0+270.00","GÜNYAMAÇ"],["S3-19-2 · 0+470.88","GÜNYAMAÇ"],["S3-20 · 0+200","GÜNYAMAÇ"],["S3-20 · 0+600","GÜNYAMAÇ"],["S3-20 · 1+210.57","GÜNYAMAÇ"],["S3-20 · 1+549.59","GÜNYAMAÇ"],["S3-20-1 · 0+229.10","GÜNYAMAÇ"],["S3-20-2 · 0+142.47","GÜNYAMAÇ"],["S3-21 · 0+200","GÜNYAMAÇ"],["S3-21 · 0+400","GÜNYAMAÇ"],["S3-21 · 0+906.46","GÜNYAMAÇ"],["S3-21-1 · 0+200","GÜNYAMAÇ"],["S3-21-1 · 1+000","GÜNYAMAÇ"],["S3-21-1 · 1+500","GÜNYAMAÇ"],["S3-21-1 · 1+699.85","GÜNYAMAÇ"],["S3-21-1-1 · 0+123.65","GÜNYAMAÇ"],["S3-21-1-2 · 0+200.00","GÜNYAMAÇ"],["S3-21-1-2 · 0+500","GÜNYAMAÇ"],["S3-21-1-2 · 0+927.34","GÜNYAMAÇ"],["S3-22 · 0+100","GÜNYAMAÇ"],["S3-22 · 0+600","GÜNYAMAÇ"],["S3-22 · 1+100","GÜNYAMAÇ"],["S3-22 · 1+700","GÜNYAMAÇ"],["S3-22 · 2+156.54","GÜNYAMAÇ"],["S3-23 · 0+100","GÜNYAMAÇ"],["S3-23 · 0+400","GÜNYAMAÇ"],["S3-23 · 0+800","GÜNYAMAÇ"],["S3-23 · 1+224.16","GÜNYAMAÇ"],["S3-24 · 0+200","GÜNYAMAÇ"],["S3-24 · 0+700","GÜNYAMAÇ"],["S3-24 · 1+200","ÇAY"],["S3-24 · 1+600","ÇAY"],["S3-24 · 1+900","ÇAY"],["S3-24 · 2+200","ÇAY"],["S3-24 · 2+600","ÇAY"],["S3-24 · 2+800","ÇAY"],["S3-24 · 2+900","ÇAY"],["S3-24 · 4+100","YARHİSAR"],["S3-24 · 4+700","YARHİSAR"],["S3-24 · 5+100","YARHİSAR"],["S3-24 · 5+600","YARHİSAR"],["S3-24 · 6+100","YARHİSAR"],["S3-24 · 6+500","YARHİSAR"],["S3-24 · 7+141.24","YARHİSAR"],["S3-24-1 · 0+100","ÇAY"],["S3-24-1 · 0+600","ÇAY"],["S3-24-1 · 1+000","ÇAY"],["S3-24-1 · 1+598.52","ÇAY"],["S3-24-1-1 · 0+126.36","ÇAY"],["S3-24-1-2 · 0+196.58","ÇAY"],["S3-24-1-2 · 0+531.18","ÇAY"],["S3-24-2 · 0+100","ÇAY"],["S3-24-2 · 0+218.80","ÇAY"],["S3-24-3 · 0+158.17","YARHİSAR"],["S3-24-4 · 0+300","YARHİSAR"],["S3-24-4 · 0+796","YARHİSAR"],["S3-24-5 · 0+200","YARHİSAR"],["S3-24-5 · 0+615.51","YARHİSAR"],["S3-25 · 0+100","ÇAY"],["S3-25 · 0+400","ÇAY"],["S3-25 · 0+700","ÇAY"],["S3-25 · 1+000","ÇAY"],["S3-25 · 1+400","ÇAY"],["S3-25 · 1+700","ÇAY"],["S3-25 · 2+113.40","ÇAY"],["S3-26 · 0+300","ÇAY"],["S3-26 · 0+900","ÇAY"],["S3-26 · 1+420.37","ÇAY"]];
 if(S.seed!=='h1'){SEED.forEach((x,i)=>S.eq.push({id:'h'+i,name:x[0],place:x[1],note:''}));S.seed='h1';try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const lsave=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{lsave();if(typeof schedSync==='function')schedSync()};
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const pad=n=>String(n).padStart(2,'0');
@@ -227,7 +233,7 @@ function editLog(id){
     {k:'title',l:'Yapılan iş',req:1},{k:'date',l:'Tarih',t:'date',req:1},{k:'cost',l:'Masraf (₺)',t:'number'},{k:'desc',l:'Not',t:'area'}],l,v=>{
     v.cost=parseFloat(String(v.cost).replace(',','.'))||0;
     if(id)Object.assign(l,v);else S.logs.push({id:uid(),...v});save()},
-    id?()=>{snap();S.logs=S.logs.filter(x=>x.id!==id);save();toast('Kayıt silindi.')}:null);
+    id&&canDel()?()=>{snap();S.logs=S.logs.filter(x=>x.id!==id);save();toast('Kayıt silindi.')}:null);
 }
 async function exportAll(st){
   const ids=[];S.jobs.forEach(j=>(j.fault||[]).concat(j.done||[]).forEach(p=>ids.push(p)));
@@ -246,11 +252,14 @@ async function exportAll(st){
 }
 function backup(){
   const m=$('#modal'),n=S.jobs.reduce((a,j)=>a+(j.fault||[]).length+(j.done||[]).length,0);
-  m.innerHTML='<div class="sheet"><h2>Ayarlar ve yedek</h2><p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><h3>Excel’e aktar</h3><button id="bj" style="width:100%;margin-bottom:8px">İş listesi (Excel)</button><button id="bm" style="width:100%;margin-bottom:8px">Malzeme stoğu (Excel)</button><p class="hint">İş listesi, İşler ve Kayıtlar sekmesindeki filtreye göre hazırlanır.</p><h3>Güvenlik</h3><button id="bp" style="width:100%">'+(hasPin()?'PIN kilidini kaldır':'PIN kilidi koy')+'</button><button class="pri" id="bshare" style="width:100%;margin:10px 0" hidden>Hazır dosyayı paylaş / Dosyalara kaydet</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
+  m.innerHTML='<div class="sheet"><h2>Ayarlar ve yedek</h2><p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><h3>Excel’e aktar</h3><button id="bj" style="width:100%;margin-bottom:8px">İş listesi (Excel)</button><button id="bm" style="width:100%;margin-bottom:8px">Malzeme stoğu (Excel)</button><p class="hint">İş listesi, İşler ve Kayıtlar sekmesindeki filtreye göre hazırlanır.</p>'+cloudHTML()+'<h3>Güvenlik</h3><button id="bp" style="width:100%">'+(hasPin()?'PIN kilidini kaldır':'PIN kilidi koy')+'</button><button class="pri" id="bshare" style="width:100%;margin:10px 0" hidden>Hazır dosyayı paylaş / Dosyalara kaydet</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
   m.hidden=false;
   const st=t=>{$('#bs').textContent=t};
   $('#bc').onclick=()=>{m.hidden=true;m.innerHTML='';render()};
   $('#bt').onclick=backupText;
+  if($('#cnow'))$('#cnow').onclick=async()=>{st('Eşitleniyor…');await doSync(true);const c=$('#cs');if(c&&session)c.innerHTML=esc(session.email)+' · '+(isAdmin()?'Yönetici':'Personel')+'<br>'+esc(synText());st(synState==='ok'?'Eşitlendi.':synText())};
+  if($('#cout'))$('#cout').onclick=()=>{session=null;ssave();needLogin=true;setSyn('login');m.hidden=true;m.innerHTML='';showLogin(()=>{})};
+  if($('#cin'))$('#cin').onclick=()=>{m.hidden=true;m.innerHTML='';showLogin(()=>{})};
   const shErr=e=>st(e&&e.name==='AbortError'?'İptal edildi.':'Hata: '+(e&&e.message||e));
   $('#bj').onclick=()=>{shareBlob(new Blob([csvText(csvJobs())],{type:'text/csv'}),'bakim-isler-'+today()+'.csv').then(()=>st('İş listesi hazır.')).catch(shErr)};
   $('#bm').onclick=()=>{shareBlob(new Blob([csvText(csvMats())],{type:'text/csv'}),'bakim-malzeme-'+today()+'.csv').then(()=>st('Malzeme listesi hazır.')).catch(shErr)};
@@ -267,21 +276,22 @@ function backup(){
       if(!d.eq||!d.tasks||!d.logs)throw new Error('Geçersiz yedek dosyası');
       const ph=o.photos||{},ids=Object.keys(ph);let i=0;
       for(const id of ids){pc.set(id,ph[id]);try{await pPut(id,ph[id])}catch(x){}if(++i%20===0)st('Fotoğraflar yükleniyor '+i+'/'+ids.length)}
-      S=d;S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];S.seed=S.seed||'h1';save();
+      S=d;S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];S.seed=S.seed||'h1';resetSync();save();
       st('Geri yüklendi: '+S.jobs.length+' iş, '+ids.length+' fotoğraf.');render();
     }catch(x){st('Geri yüklenemedi: '+(x&&x.message||x))}
   };
 }
 function backupText(){
   form('Yedek',[{k:'json',l:'Verinizi kopyalayıp saklayın. Geri yüklemek için yapıştırın.',t:'area',r:8}],{json:JSON.stringify(S)},v=>{
-    try{const o=JSON.parse(v.json);if(!o.eq||!o.tasks||!o.logs)throw 0;S=o;S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];save()}catch(e){alert&&0;$('[name=json]').classList.add('err');return false}},null,'Geri yükle');
+    try{const o=JSON.parse(v.json);if(!o.eq||!o.tasks||!o.logs)throw 0;S=o;S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];resetSync();save()}catch(e){alert&&0;$('[name=json]').classList.add('err');return false}},null,'Geri yükle');
 }
 
 /* ---- fotoğraf deposu ---- */
 const pc=new Map();let dbp;
 const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('bakim-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
 const pPut=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
-const pGet=async k=>{if(pc.has(k))return pc.get(k);try{const d=await idb();return await new Promise(res=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>{if(q.result)pc.set(k,q.result);res(q.result)};q.onerror=()=>res()})}catch(e){}};
+const pLocal=async k=>{if(pc.has(k))return pc.get(k);try{const d=await idb();return await new Promise(res=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>{if(q.result)pc.set(k,q.result);res(q.result)};q.onerror=()=>res()})}catch(e){}};
+const pGet=async k=>(await pLocal(k))||remotePhoto(k);
 function fillImgs(){document.querySelectorAll('img[data-pid]').forEach(async i=>{i.src=(await pGet(i.dataset.pid))||''})}
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=u})}
 /* ---- iş sihirbazı ---- */
@@ -292,7 +302,7 @@ function wz(){
   const m=$('#modal');
   let h='<div class="sheet tall"><div class="steps">'+['Yer','Arıza','Malzeme','Sonuç'].map((n,i)=>'<span class="st'+(i+1===wst?' on':i+1<wst?' dn':'')+'">'+n+'</span>').join('')+'</div>';
   if(wst===1){
-    h+='<h2>Nereye gidiyorsunuz?</h2><input id="q" placeholder="Ara: boru adı, km veya köy" autocomplete="off">'+vchips()+S.eq.filter(e=>!vfilt||(e.place||'')===vfilt||pedit===e.id).map(e=>pedit===e.id?'<div class="medit"><input id="pn" value="'+esc(e.name)+'" placeholder="Yer / boru adı"><input id="pk" value="'+esc(e.place||'')+'" placeholder="Köy / konum"><div class="row"><button class="danger" data-w="pdel" data-id="'+e.id+'">Sil</button><button class="ghost" data-w="pcx">Vazgeç</button><button class="pri" data-w="psv" data-id="'+e.id+'">Kaydet</button></div></div>':'<div class="prow"><button class="pick'+(J&&J.place===e.id?' sel':'')+'" data-w="pick" data-id="'+e.id+'">'+esc(e.name)+(e.place?'<small>'+esc(e.place)+'</small>':'')+'</button><button class="pe" data-w="pedit" data-id="'+e.id+'">✎</button></div>').join('')+'<h3>Yeni yer</h3><input id="np" placeholder="Yer / boru adı"><div class="inl" style="margin-top:8px"><input id="nk" placeholder="Köy / konum"><button class="pri" data-w="newplace">Ekle</button></div>';
+    h+='<h2>Nereye gidiyorsunuz?</h2><input id="q" placeholder="Ara: boru adı, km veya köy" autocomplete="off">'+vchips()+S.eq.filter(e=>!vfilt||(e.place||'')===vfilt||pedit===e.id).map(e=>pedit===e.id?'<div class="medit"><input id="pn" value="'+esc(e.name)+'" placeholder="Yer / boru adı"><input id="pk" value="'+esc(e.place||'')+'" placeholder="Köy / konum"><div class="row">'+(canDel()?'<button class="danger" data-w="pdel" data-id="'+e.id+'">Sil</button>':'')+'<button class="ghost" data-w="pcx">Vazgeç</button><button class="pri" data-w="psv" data-id="'+e.id+'">Kaydet</button></div></div>':'<div class="prow"><button class="pick'+(J&&J.place===e.id?' sel':'')+'" data-w="pick" data-id="'+e.id+'">'+esc(e.name)+(e.place?'<small>'+esc(e.place)+'</small>':'')+'</button><button class="pe" data-w="pedit" data-id="'+e.id+'">✎</button></div>').join('')+'<h3>Yeni yer</h3><input id="np" placeholder="Yer / boru adı"><div class="inl" style="margin-top:8px"><input id="nk" placeholder="Köy / konum"><button class="pri" data-w="newplace">Ekle</button></div>';
   }else{
     h+='<p class="where">'+esc(eqName(J.place))+'</p>';
     if(wst===2)h+='<h2>Arıza türü</h2><div class="chips">'+TYPES.map(t=>'<button class="chip'+(J.type===t?' on':'')+'" data-w="ty" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div><h3>Öncelik</h3><div class="chips">'+PRIOS.map(t=>'<button class="chip'+((J.prio||'Normal')===t?' on':'')+'" data-w="pr" data-v="'+t+'">'+t+'</button>').join('')+'</div><h2>Arızanın fotoğrafı</h2>'+photos('fault')+'<p class="hint">Fotoğraf çekemiyorsanız bu adımı geçebilirsiniz.</p>';
@@ -301,10 +311,10 @@ function wz(){
       if(!S.mats.length)h+='<p class="hint">Malzeme listesi boş. Aşağıdan fiyat ve stokla ekleyin.</p>';
       S.mats.forEach(x=>{
         const q=J.mats[x.id]||0;
-        if(wedit===x.id)h+='<div class="medit"><input id="en" value="'+esc(x.name)+'" placeholder="Ad"><div class="inl"><input id="ep" type="number" inputmode="decimal" value="'+(x.price||'')+'" placeholder="Birim fiyat ₺"><input id="es" type="number" inputmode="decimal" value="'+(x.stock??'')+'" placeholder="Stok"><input id="em" type="number" inputmode="decimal" value="'+(x.min||'')+'" placeholder="Uyarı limiti"></div><div class="row"><button class="danger" data-w="mdel" data-id="'+x.id+'">Sil</button><button class="ghost" data-w="mcx">Vazgeç</button><button class="pri" data-w="msv" data-id="'+x.id+'">Kaydet</button></div></div>';
+        if(wedit===x.id)h+='<div class="medit"><input id="en" value="'+esc(x.name)+'" placeholder="Ad"><div class="inl"><input id="ep" type="number" inputmode="decimal" value="'+(x.price||'')+'" placeholder="Birim fiyat ₺"><input id="es" type="number" inputmode="decimal" value="'+(x.stock??'')+'" placeholder="Stok"><input id="em" type="number" inputmode="decimal" value="'+(x.min||'')+'" placeholder="Uyarı limiti"></div><div class="row">'+(canDel()?'<button class="danger" data-w="mdel" data-id="'+x.id+'">Sil</button>':'')+'<button class="ghost" data-w="mcx">Vazgeç</button><button class="pri" data-w="msv" data-id="'+x.id+'">Kaydet</button></div></div>';
         else h+='<div class="mat'+(q?' used':'')+'"><span data-w="medit" data-id="'+x.id+'">'+esc(x.name)+'<small class="'+(isLow(x)||(x.stock||0)<=0?'low':'')+'">'+tl(x.price)+' · stok '+(x.stock||0)+' · düzenle</small></span><button data-w="mm" data-id="'+x.id+'">−</button><b>'+q+'</b><button data-w="mp" data-id="'+x.id+'">+</button></div>';
       });
-      h+='<h3>Yeni malzeme</h3><input id="nm" placeholder="Malzeme adı"><div class="inl" style="margin:8px 0"><input id="npr" type="number" inputmode="decimal" placeholder="Birim fiyat ₺"><input id="nst" type="number" inputmode="decimal" placeholder="Stok adedi"><input id="nmn" type="number" inputmode="decimal" placeholder="Uyarı limiti"></div><button class="pri" data-w="newmat" style="width:100%">Malzemeyi ekle</button><p class="hint">Bu işin malzeme tutarı: <b>'+tl(jobCost(J))+'</b></p><div class="row" style="justify-content:space-between"><button class="ghost" data-w="mclr">Bu işin malzemelerini temizle</button><button class="ghost" data-w="mall">Tüm listeyi sil</button></div>';
+      h+='<h3>Yeni malzeme</h3><input id="nm" placeholder="Malzeme adı"><div class="inl" style="margin:8px 0"><input id="npr" type="number" inputmode="decimal" placeholder="Birim fiyat ₺"><input id="nst" type="number" inputmode="decimal" placeholder="Stok adedi"><input id="nmn" type="number" inputmode="decimal" placeholder="Uyarı limiti"></div><button class="pri" data-w="newmat" style="width:100%">Malzemeyi ekle</button><p class="hint">Bu işin malzeme tutarı: <b>'+tl(jobCost(J))+'</b></p><div class="row" style="justify-content:space-between"><button class="ghost" data-w="mclr">Bu işin malzemelerini temizle</button>'+(canDel()?'<button class="ghost" data-w="mall">Tüm listeyi sil</button>':'')+'</div>';
     }
     if(wst===4){
       h+=staffUI();h+='<h2>İşin durumu</h2><div class="two"><button class="pick'+(J.status==='done'?' sel':'')+'" data-w="st" data-s="done">Tamamlandı</button><button class="pick'+(J.status!=='done'?' sel':'')+'" data-w="st" data-s="open">Devam ediyor</button></div>';
@@ -315,7 +325,7 @@ function wz(){
   if(wmsg)h+='<p class="err-t">'+esc(wmsg)+'</p>';
   if(wbusy)h+='<p class="hint">'+esc(wbusy)+'</p>';
   if(wready&&wst===4)h+='<button class="pri" data-w="pshare" style="width:100%;margin:8px 0">📄 Raporu paylaş / Dosyalara kaydet</button>';
-  h+='<div class="row"><button class="ghost" data-w="close">Kapat</button>'+(J?'<button class="danger" data-w="del">Sil</button>':'')+(wst>1?'<button data-w="go" data-n="'+(wst-1)+'">Geri</button>':'')+(wst<4&&J?'<button class="pri" data-w="go" data-n="'+(wst+1)+'">İleri</button>':'')+(wst===4?'<button data-w="pdf">PDF rapor</button><button class="pri" data-w="fin">Bitir</button>':'')+'</div></div>';
+  h+='<div class="row"><button class="ghost" data-w="close">Kapat</button>'+(J&&canDel()?'<button class="danger" data-w="del">Sil</button>':'')+(wst>1?'<button data-w="go" data-n="'+(wst-1)+'">Geri</button>':'')+(wst<4&&J?'<button class="pri" data-w="go" data-n="'+(wst+1)+'">İleri</button>':'')+(wst===4?'<button data-w="pdf">PDF rapor</button><button class="pri" data-w="fin">Bitir</button>':'')+'</div></div>';
   m.innerHTML=h;m.hidden=false;fillImgs();
 }
 function pickPlace(id){if(!J){J={id:uid(),place:id,date:today(),status:'open',fault:[],done:[],mats:{},note:'',type:'',prio:'Normal',staff:[],sn:{},t0:Date.now()};S.jobs.push(J);const jj=J;getGeo(g=>{jj.geo=g;save()})}else J.place=id;save();wst=2;wmsg=''}
@@ -382,13 +392,13 @@ const priceOf=(j,id)=>(j.pr&&j.pr[id]!=null)?j.pr[id]:((matById(id)||{}).price||
 const jobCost=j=>Object.keys(j.mats).reduce((a,k)=>a+(j.mats[k]||0)*priceOf(j,k),0);
 const num=s=>parseFloat(String(s).replace(',','.'))||0;
 const ck=k=>sel?'<span class="ck'+(sel.has(k)?' on':'')+'"></span>':'';
-const pDel=async k=>{pc.delete(k);try{const d=await idb();d.transaction('p','readwrite').objectStore('p').delete(k)}catch(e){}};
+const pDel=async k=>{pc.delete(k);try{if(cloudOn()&&isAdmin()&&navigator.onLine){delete (syncState.photos||{})[k];api('/storage/v1/object/photos/'+k+'.jpg',{method:'DELETE'}).catch(()=>{})}}catch(e){}try{const d=await idb();d.transaction('p','readwrite').objectStore('p').delete(k)}catch(e){}};
 function delJob(j){Object.keys(j.mats).forEach(k=>{const x=matById(k);if(x)x.stock=(x.stock||0)+(j.mats[k]||0)});trash.push(...(j.fault||[]),...(j.done||[]));S.jobs=S.jobs.filter(q=>q.id!==j.id)}
 function editMat(id){
   const x=S.mats.find(q=>q.id===id)||{};
   form(id?'Malzemeyi düzenle':'Yeni malzeme',[{k:'name',l:'Ad',req:1},{k:'price',l:'Birim fiyat (₺)',t:'number'},{k:'stock',l:'Stok adedi',t:'number'},{k:'min',l:'Uyarı limiti (stok bu sayıya düşünce uyarır)',t:'number'}],{name:x.name,price:x.price,stock:x.stock,min:x.min},v=>{
     const o={name:v.name,price:num(v.price),stock:num(v.stock),min:num(v.min)};if(id)Object.assign(x,o);else S.mats.push({id:uid(),...o});save()},
-    id?()=>{snap();S.mats=S.mats.filter(q=>q.id!==id);save();toast('Malzeme silindi.')}:null);
+    id&&canDel()?()=>{snap();S.mats=S.mats.filter(q=>q.id!==id);save();toast('Malzeme silindi.')}:null);
 }
 const TYPES=['Sızıntı','Kırık vana','Tıkanma','Kapak / menhol','Basınç sorunu','Diğer'],PRIOS=['Acil','Normal','Ertelenebilir'];
 const fmtDT=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -587,6 +597,174 @@ document.addEventListener('visibilitychange',()=>{
 (function(){const o=document.createElement('div');o.id='off';o.textContent='Çevrimdışı mod';document.body.appendChild(o);const up=()=>o.classList.toggle('on',!navigator.onLine);addEventListener('online',up);addEventListener('offline',up);up()})();
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 
+/* ---- bulut eşitleme (Supabase) ---- */
+const SUPA_URL='https://skkircwjdzktiypkgird.supabase.co',SUPA_KEY='sb_publishable_tX1da-UDCNgL11rhsAOjMw_DcDdAYI-';
+const cloudOn=()=>!!(SUPA_URL&&SUPA_KEY);
+const MAP={eq:'eq',mat:'mats',staff:'staff',job:'jobs',task:'tasks',log:'logs'};
+const hs=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const cj=o=>o===null||typeof o!=='object'?JSON.stringify(o):Array.isArray(o)?'['+o.map(cj).join(',')+']':'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+cj(o[k])).join(',')+'}';
+const jwt=t=>{try{let s=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');s=s.padEnd(Math.ceil(s.length/4)*4,'=');return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return {}}};
+let session=null,needLogin=false,syncing=false,syncAgain=false,syncT=0,synState='',synAt=0,synErr='';
+try{session=JSON.parse(localStorage.getItem('bakim-auth')||'null')}catch(e){}
+let syncState={inited:false,last:'',shadow:{},photos:{}};
+try{const x=JSON.parse(localStorage.getItem('bakim-sync')||'null');if(x)syncState=Object.assign(syncState,x)}catch(e){}
+const slsave=()=>{try{localStorage.setItem('bakim-sync',JSON.stringify(syncState))}catch(e){}};
+const ssave=()=>{try{session?localStorage.setItem('bakim-auth',JSON.stringify(session)):localStorage.removeItem('bakim-auth')}catch(e){}};
+const isAdmin=()=>!!(session&&session.role==='admin');
+const canDel=()=>!cloudOn()||isAdmin();
+function resetSync(){syncState={inited:false,last:'',shadow:{},photos:syncState.photos||{}};slsave()}
+function setSession(j){const p=jwt(j.access_token);session={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(session&&session.email)||'',role:(p.app_metadata&&p.app_metadata.role)||''};ssave()}
+async function token(){
+  if(!session)return null;
+  if(session.exp-60000>Date.now())return session.at;
+  if(!navigator.onLine)return null;
+  try{
+    const r=await fetch(SUPA_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.rt})});
+    if(r.status===400||r.status===401||r.status===403){session=null;ssave();needLogin=true;return null}
+    if(!r.ok)return null;
+    setSession(await r.json());return session.at;
+  }catch(e){return null}
+}
+async function api(path,o){
+  o=o||{};const t=await token();if(!t)throw new Error('Oturum yok');
+  const r=await fetch(SUPA_URL+path,Object.assign({},o,{headers:Object.assign({apikey:SUPA_KEY,Authorization:'Bearer '+t},o.headers||{})}));
+  if(r.status===401)needLogin=true;
+  return r;
+}
+async function login(email,pw){
+  const r=await fetch(SUPA_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===400?'E-posta veya şifre hatalı':(j.msg||j.error_description||'Giriş başarısız'));
+  setSession(j);needLogin=false;
+}
+function showLogin(cb){
+  let L=$('#login');if(L)L.remove();
+  L=document.createElement('div');L.id='login';
+  L.innerHTML='<div class="lk"><div class="lkt">Giriş</div><div class="lks" id="lerr">Hesabınızla giriş yapın</div><input id="lem" type="email" autocomplete="username" autocapitalize="none" placeholder="E-posta"><input id="lpw" type="password" autocomplete="current-password" placeholder="Şifre"><button class="pri" id="lgo" style="width:100%;padding:14px;margin-top:6px">Giriş yap</button></div>';
+  document.body.appendChild(L);
+  const go=async()=>{
+    const e=$('#lem').value.trim(),p=$('#lpw').value;
+    if(!e||!p){$('#lerr').textContent='E-posta ve şifre yazın';return}
+    if(!navigator.onLine){$('#lerr').textContent='İnternet bağlantısı gerekli';return}
+    $('#lgo').disabled=true;$('#lerr').textContent='Giriş yapılıyor…';
+    try{await login(e,p);L.remove();setSyn('busy');if(cb)cb();doSync(true)}
+    catch(x){$('#lerr').textContent=x.message||'Giriş başarısız';$('#lgo').disabled=false}
+  };
+  $('#lgo').onclick=go;$('#lpw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function snapshot(){
+  const cur={};
+  for(const kind in MAP)(S[MAP[kind]]||[]).forEach(it=>{if(it&&it.id!=null)cur[kind+':'+it.id]={kind,id:String(it.id),item:it,h:hs(cj(it))}});
+  return cur;
+}
+const pendingCount=()=>{const c=snapshot();let n=Object.keys(c).filter(k=>syncState.shadow[k]!==c[k].h).length;if(isAdmin())n+=Object.keys(syncState.shadow).filter(k=>!c[k]).length;return n};
+function synText(){
+  const t=new Date(synAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  return {busy:'⟳ Eşitleniyor…',ok:'☁ Eşitlendi '+t,off:'⚠ Çevrimdışı · '+pendingCount()+' bekliyor',login:'🔒 Giriş gerekli',err:'⚠ Eşitlenemedi'+(synErr?' ('+synErr+')':'')}[synState]||'';
+}
+function setSyn(s,d){synState=s;if(s==='ok'){synAt=Date.now();synErr=''}if(s==='err')synErr=(d&&d.message)||'';const el=$('#syn');if(el)el.textContent=cloudOn()?synText():''}
+function applyRec(x,sw){
+  const name=MAP[x.kind];if(!name)return false;
+  const arr=S[name]||(S[name]=[]),key=x.kind+':'+x.id,i=arr.findIndex(q=>String(q.id)===String(x.id));
+  if(x.deleted){
+    if(i>=0){
+      const sh=syncState.shadow[key];
+      if(!sw&&sh!==undefined&&hs(cj(arr[i]))!==sh)return false;
+      arr.splice(i,1);delete syncState.shadow[key];return true;
+    }
+    delete syncState.shadow[key];return false;
+  }
+  const h=hs(cj(x.data));
+  if(i>=0){
+    const lh=hs(cj(arr[i]));
+    if(lh===h){syncState.shadow[key]=h;return false}
+    if(!sw&&lh!==syncState.shadow[key])return false;
+    const it=arr[i];Object.keys(it).forEach(k=>delete it[k]);Object.assign(it,x.data);syncState.shadow[key]=h;return true;
+  }
+  arr.push(x.data);syncState.shadow[key]=h;return true;
+}
+async function pullAll(sw){
+  let last=syncState.last||'1970-01-01T00:00:00+00:00',changed=false;
+  for(;;){
+    const r=await api('/rest/v1/records?select=kind,id,data,deleted,updated_at&updated_at=gte.'+encodeURIComponent(last)+'&order=updated_at.asc,kind.asc,id.asc&limit=1000');
+    if(!r.ok)throw new Error('Okuma '+r.status);
+    const rows=await r.json();
+    for(const x of rows)if(applyRec(x,sw))changed=true;
+    if(!rows.length)break;
+    const mx=rows[rows.length-1].updated_at;
+    if(rows.length<1000){syncState.last=mx;break}
+    if(mx===last)break;
+    last=mx;syncState.last=mx;
+  }
+  slsave();
+  if(changed){lsave();if($('#modal').hidden)render()}
+}
+async function pushAll(){
+  const cur=snapshot(),up=[],dels=[];
+  for(const key in cur)if(syncState.shadow[key]!==cur[key].h)up.push({kind:cur[key].kind,id:cur[key].id,data:cur[key].item,deleted:false,_k:key,_h:cur[key].h});
+  if(isAdmin())for(const key in syncState.shadow)if(!cur[key]){const p=key.indexOf(':');dels.push({kind:key.slice(0,p),id:key.slice(p+1),data:{},deleted:true,_k:key})}
+  const all=up.concat(dels);
+  for(let i=0;i<all.length;i+=200){
+    const ch=all.slice(i,i+200);
+    const r=await api('/rest/v1/records',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(ch.map(x=>({kind:x.kind,id:x.id,data:x.data,deleted:x.deleted})))});
+    if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('Yazma '+r.status+(t?' '+t.slice(0,80):''))}
+    ch.forEach(x=>{if(x.deleted)delete syncState.shadow[x._k];else syncState.shadow[x._k]=x._h});
+    slsave();
+  }
+}
+async function pushPhotos(){
+  const up=syncState.photos||(syncState.photos={}),ids=[];
+  S.jobs.forEach(j=>[...(j.fault||[]),...(j.done||[])].forEach(p=>{if(!up[p])ids.push(p)}));
+  for(const id of ids){
+    const d=await pLocal(id);if(!d)continue;
+    const blob=await (await fetch(d)).blob();
+    const r=await api('/storage/v1/object/photos/'+id+'.jpg',{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+    if(r.ok){up[id]=1;slsave()}else if(r.status===401||r.status===403)throw new Error('Fotoğraf yükleme '+r.status);
+  }
+}
+const rp={};
+function remotePhoto(id){
+  if(!cloudOn()||!session||!navigator.onLine)return Promise.resolve();
+  if(rp[id])return rp[id];
+  rp[id]=(async()=>{
+    try{
+      const r=await api('/storage/v1/object/authenticated/photos/'+id+'.jpg');
+      if(!r.ok)return;
+      const b=await r.blob();
+      const d=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)});
+      pc.set(id,d);try{await pPut(id,d)}catch(e){}
+      (syncState.photos||(syncState.photos={}))[id]=1;slsave();return d;
+    }catch(e){}finally{delete rp[id]}
+  })();
+  return rp[id];
+}
+function schedSync(){if(!cloudOn()||!session)return;clearTimeout(syncT);syncT=setTimeout(()=>doSync(),1500)}
+async function doSync(manual){
+  if(!cloudOn())return;
+  if(!session){if(needLogin&&!$('#login')&&!$('#intro')){setSyn('login');showLogin(()=>{})}return}
+  if(syncing){syncAgain=true;return}
+  if(!navigator.onLine){setSyn('off');return}
+  syncing=true;setSyn('busy');
+  try{
+    const tk=await token();
+    if(!tk){if(needLogin){setSyn('login');if(!$('#login')&&!$('#intro'))showLogin(()=>{})}else setSyn('off');return}
+    const first=!syncState.inited;
+    if(first)await pullAll(true);
+    await pushAll();
+    if(!first)await pullAll(false);
+    await pushPhotos();
+    syncState.inited=true;slsave();setSyn('ok');
+  }catch(e){setSyn('err',e)}
+  finally{syncing=false;if(syncAgain){syncAgain=false;schedSync()}}
+}
+function cloudHTML(){
+  if(!cloudOn())return '';
+  return '<h3>Hesap ve eşitleme</h3><p class="hint" id="cs">'+(session?esc(session.email)+' · '+(isAdmin()?'Yönetici':'Personel')+'<br>'+esc(synText()):'Giriş yapılmadı')+'</p>'+(session?'<button id="cnow" style="width:100%;margin-bottom:8px">Şimdi eşitle</button><button class="ghost" id="cout" style="width:100%">Çıkış yap</button>':'<button class="pri" id="cin" style="width:100%">Giriş yap</button>');
+}
+setInterval(()=>{if(!document.hidden&&session)doSync()},30000);
+addEventListener('online',()=>doSync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)doSync()});
+
 let animNext=true;
 function countUp(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -611,7 +789,7 @@ function staffUI(){
   S.staff.forEach(x=>{h+='<button class="chip'+(J.staff.includes(x.id)?' on':'')+'" data-w="'+(sedit?'spe':'sp')+'" data-id="'+x.id+'">'+esc(x.name)+(sedit?' ✎':'')+'</button>'});
   h+='</div>';
   if(!S.staff.length)h+='<p class="hint">Henüz personel yok. Aşağıdan ekleyin.</p>';
-  if(sedit&&spid){const x=S.staff.find(q=>q.id===spid);if(x)h+='<div class="medit"><input id="sn" value="'+esc(x.name)+'"><div class="row"><button class="danger" data-w="sdel" data-id="'+x.id+'">Sil</button><button class="ghost" data-w="scx">Vazgeç</button><button class="pri" data-w="ssv" data-id="'+x.id+'">Kaydet</button></div></div>'}
+  if(sedit&&spid){const x=S.staff.find(q=>q.id===spid);if(x)h+='<div class="medit"><input id="sn" value="'+esc(x.name)+'"><div class="row">'+(canDel()?'<button class="danger" data-w="sdel" data-id="'+x.id+'">Sil</button>':'')+'<button class="ghost" data-w="scx">Vazgeç</button><button class="pri" data-w="ssv" data-id="'+x.id+'">Kaydet</button></div></div>'}
   h+='<div class="inl" style="margin:8px 0"><input id="ns" placeholder="Yeni personel adı"><button class="pri" data-w="sadd">Ekle</button></div><button class="ghost" data-w="sedt" style="padding:4px 0;margin-bottom:6px">'+(sedit?'Düzenlemeyi bitir':'Personeli düzenle')+'</button>';
   return h;
 }
@@ -641,7 +819,7 @@ function dailyAlert(){
 }
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  $('#ttl').textContent={job:'İşler',plan:'Plan',eq:'Yerler',mat:'Malzeme',log:'Kayıtlar'}[tab];$('#add').textContent=tab==='job'?'+ Yeni iş':'+ Ekle';$('#selb').style.display=(tab==='job'||tab==='log'||tab==='mat')?'':'none';$('#selb').textContent=sel?'Vazgeç':'Seç';
+  $('#ttl').textContent={job:'İşler',plan:'Plan',eq:'Yerler',mat:'Malzeme',log:'Kayıtlar'}[tab];$('#add').textContent=tab==='job'?'+ Yeni iş':'+ Ekle';$('#selb').style.display=((tab==='job'||tab==='log'||tab==='mat')&&canDel())?'':'none';$('#selb').textContent=sel?'Vazgeç':'Seç';
   const m=$('#main');let h='';
   if(tab==='job'){
     h+=filterUI();
@@ -754,8 +932,9 @@ function intro(){
     raf=requestAnimationFrame(tick);
     stop=()=>{cancelAnimationFrame(raf);removeEventListener('pointermove',mv);removeEventListener('touchmove',mv);removeEventListener('resize',rs);R.dispose()};
   }catch(e){$('#ic').style.display='none'}
-  const enter=()=>{el.style.opacity=0;setTimeout(()=>{stop();el.remove();dailyAlert()},450)};
-  $('#igo').onclick=()=>{if(hasPin())askPin(enter);else enter()};
+  const enter=()=>{el.style.opacity=0;setTimeout(()=>{stop();el.remove();dailyAlert();setTimeout(()=>doSync(),400)},450)};
+  const afterPin=()=>{if(cloudOn()&&!session)showLogin(enter);else enter()};
+  $('#igo').onclick=()=>{if(hasPin())askPin(afterPin);else afterPin()};
 }
 new MutationObserver(()=>{const m=$('#modal');if(!m.hidden){m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),420)}}).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});
 (function buildBg(){
@@ -770,7 +949,9 @@ new MutationObserver(()=>{const m=$('#modal');if(!m.hidden){m.classList.add('pop
     b.className='b';b.style.cssText='left:'+(Math.random()*96)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(13+Math.random()*10)+'s;animation-delay:-'+(Math.random()*22)+'s';
     bg.appendChild(b)}
 })();
+if(cloudOn())setSyn(session?(navigator.onLine?'busy':'off'):'login');
 render();intro();
+if(cloudOn()&&session)setTimeout(()=>doSync(),800);
 </script>
 </body>
 </html>

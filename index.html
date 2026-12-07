@@ -145,23 +145,32 @@ body{background:transparent}
 #login input{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);margin-bottom:10px;text-align:left}
 #login input::placeholder{color:#a9bfcd}
 [hidden]{display:none!important}
+#orgn{display:block;font-size:11px;letter-spacing:.5px;color:#e0a43a;font-weight:700;margin-bottom:2px}
+#orgsel{position:fixed;inset:0;z-index:62;background:rgba(5,12,18,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;justify-content:center;animation:fadein .2s}
+.orgcard{width:min(340px,88vw);background:#17303f;border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:22px 18px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:rise .3s cubic-bezier(.2,.8,.2,1)}
+.orgcard .lks{color:#bcd2e0;font-weight:500;margin-bottom:16px}
+.orgbtn small{display:block;font-size:11px;font-weight:600;color:#e0a43a;margin-top:3px}
+.orgbtn{display:block;width:100%;padding:20px 14px;margin-bottom:12px;font-size:17px;font-weight:700;background:rgba(255,255,255,.12);color:#fff;border-radius:16px;border:1px solid rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="g g1"></div><div class="g g2"></div></div>
-<header><div><h1 id="ttl"></h1><small id="syn"></small></div><div style="display:flex;gap:8px"><button id="acc" aria-label="Hesap ve ayarlar">👤</button><button id="selb">Seç</button><button class="pri" id="add">+ Ekle</button></div></header>
+<header><div><small id="orgn"></small><h1 id="ttl"></h1><small id="syn"></small></div><div style="display:flex;gap:8px"><button id="acc" aria-label="Hesap ve ayarlar">👤</button><button id="selb">Seç</button><button class="pri" id="add">+ Ekle</button></div></header>
 <main id="main"></main>
 <nav><button data-tab="job"><i>🛠</i>İşler</button><button data-tab="plan"><i>📅</i>Plan</button><button data-tab="mat"><i>📦</i>Malzeme</button><button data-tab="log"><i>🧾</i>Kayıtlar</button></nav>
 <div id="modal" hidden></div>
-<div id="intro"><canvas id="ic"></canvas><div class="itxt"><h1>Bakım Takip</h1><p>Hidrant arıza ve malzeme kaydı</p><small id="istat"></small><button id="igo">Giriş</button></div></div>
+<div id="intro"><canvas id="ic"></canvas><div class="itxt"><h1>Bakım Takip</h1><p>Hafik sulama birlikleri · arıza ve malzeme kaydı</p><small id="istat"></small><button id="igo">Giriş</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const K='bakim-takip-v1';
+const ORGS={zara:'HAFİK-ZARA SULAMA BİRLİĞİ',ozen:'HAFİK-ÖZEN SULAMA BİRLİĞİ'};
+let ORG='zara';try{const o=localStorage.getItem('bakim-org');if(ORGS[o])ORG=o}catch(e){}
+const K=ORG==='zara'?'bakim-takip-v1':'bakim-takip-v1-'+ORG;
+const SK=ORG==='zara'?'bakim-sync':'bakim-sync-'+ORG;
 let S={eq:[],tasks:[],logs:[],jobs:[],mats:[]},tab='job';
 try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}
 S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];
 const SEED=[["S0 · 26+089.60","CANOVA"],["S0 · 26+545.06","CANOVA"],["S0 · 26+958.37","CANOVA"],["S0 · 27+365.94","CANOVA"],["S0 · 27+815.75","CANOVA"],["S0-1 · 0+117.24","AHMETBAŞYURT"],["S0-1 · 0+372.83","AHMETBAŞYURT"],["S0-1 · 0+498.64","AHMETBAŞYURT"],["S0-1 · 0+748.08","AHMETBAŞYURT"],["S0-2 · 0+144.38","AHMETBAŞYURT"],["S0-2 · 0+471.38","AHMETBAŞYURT"],["S0-2 · 0+891.02","AHMETBAŞYURT"],["S0-2 · 1+253.50","AHMETBAŞYURT"],["S0-2 · 1+631.45","AHMETBAŞYURT"],["S0-2 · 1+943.36","AHMETBAŞYURT"],["S0-2 · 2+334.16","AHMETBAŞYURT"],["S0-2 · 2+567.39","AHMETBAŞYURT"],["S0-2-1 · 0+232.42","AHMETBAŞYURT"],["S0-3 · 0.332.73","AHMETBAŞYURT"],["S0-3 · 0+530.71","AHMETBAŞYURT"],["S0-3 · 0+862.51","AHMETBAŞYURT"],["S0-3 · 1+210.15","AHMETBAŞYURT"],["S0-3 · 1+382.01","AHMETBAŞYURT"],["S0-3 · 1+714.15","AHMETBAŞYURT"],["S0-4 · 0+379.98","AHMETBAŞYURT"],["S0-4 · 0+559.98","AHMETBAŞYURT"],["S0-4 · 0+792.86","EKİNLİ"],["S0-4 · 1+255.24","EKİNLİ"],["S0-4 · 1+457.24","EKİNLİ"],["S0-4 · 1+806.54","EKİNLİ"],["S0-4 · 2+107","EKİNLİ"],["S0-4 · 2+309.01","EKİNLİ"],["S0-4 · 2+501.29","EKİNLİ"],["S0-4 · 2+953.26","EKİNLİ"],["S0-4 · 3+370.25","EKİNLİ"],["S0-4-1 · 0+586.28","AHMETBAŞYURT"],["S0-4-1 · 0+770.42","AHMETBAŞYURT"],["S0-4-1-1 · 0+281.72","AHMETBAŞYURT"],["S0-4-1-1 · 0+495","AHMETBAŞYURT"],["S0-5 · 0+125.70","EKİNLİ"],["S0-5 · 0+322.88","AHMETBAŞYURT"],["S0-5 · 0+683.41","AHMETBAŞYURT"],["S0-5 · 0+943.57","AHMETBAŞYURT"],["S0-6 · 0+403.38","EKİNLİ"],["S0-6 · 0+685.47","EKİNLİ"],["S0-6-1 · 0+015","EKİNLİ"],["S0-6-1 · 0+432.68","EKİNLİ"],["S0-6-1 · 0+910.50","EKİNLİ"],["S0-7 · 0+747.63","EKİNLİ"],["S0-7-1 · 0+293.34","EKİNLİ"],["S0-7-2 · 0+654.11","EKİNLİ"],["S0-7-2-1 · 0+236.98","EKİNLİ"],["S0-7-2-2 · 0+120.70","EKİNLİ"],["S0-8 · 0+192.54","YARHİSAR"],["S0-8 · 0+507.83","YARHİSAR"],["S0-8 · 0+795.04","YARHİSAR"],["S0-8 · 1+071.08","YARHİSAR"],["S0-8 · 1+350.93","YARHİSAR"],["S0-8 · 1+675.58","YARHİSAR"],["S0-8 · 1+987.39","YARHİSAR"],["S0-9 · 2+680.08","YARHİSAR"],["S0-9-1 · 0+141.01","ÇİMENYENİCE"],["S0-9-1 · 0+536.77","ÇİMENYENİCE"],["S0-9-2 · 0+162.04","ÇİMENYENİCE"],["S0-9-2 · 0+341.78","ÇİMENYENİCE"],["S0-9-3 · 0+070.01","YARHİSAR"],["S0-9-3 · 0+291.93","YARHİSAR"],["S0-9-4 · 0+195.65","YARHİSAR"],["S0-9-5 · 0+073.93","YARHİSAR"],["S0-9-5 · 0+355.04","YARHİSAR"],["S0-9-5 · 0+686.79","YARHİSAR"],["S0-10 · 0+270.68","YARHİSAR"],["S0-10 · 0+664.43","YARHİSAR"],["S0-10 · 0+965.14","YARHİSAR"],["S0-10 · 1+199.24","YARHİSAR"],["S0-10 · 1+561.17","YARHİSAR"],["S0-10-1 · 0+223.08","YARHİSAR"],["S0-11 · 0+184.93","YARHİSAR"],["S0-11 · 0+478.94","YARHİSAR"],["S0-11 · 0+661.52","YARHİSAR"],["S0-11-1 · 0+106.60","YARHİSAR"],["S0-12 · 0+234.30","YARHİSAR"],["S0-12 · 0+545.48","YARHİSAR"],["S0-12 · 0+873.60","YARHİSAR"],["S0-13 · 0+237.77","YARHİSAR"],["S0-14 · 0+353.96","YARHİSAR"],["S0-14 · 0+444.58","YARHİSAR"],["S0-14 · 0+784.37","YARHİSAR"],["S0-14 · 1+106.18","YARHİSAR"],["S0-15 · 0+015","YARHİSAR"],["S0-15 · 0+213.33","YARHİSAR"],["S0-15 · 0+673.47","YARHİSAR"],["S0-15 · 0+916.07","YARHİSAR"],["S0-15 · 1+566.85","YARHİSAR"],["S0-15-1 · 0+136.82","YARHİSAR"],["S1 · 0+107.86","AHMETBAŞYURT"],["S1 · 0+394.69","KARŞIYAKA"],["S1 · 0+830.61","KARŞIYAKA"],["S1 · 1+163.55","KARŞIYAKA"],["S1 · 1+470.59","KARŞIYAKA"],["S1 · 2+726.47","ŞEYHMERZUBAN"],["S1 · 3+012.55","ŞEYHMERZUBAN"],["S1 · 3+458.88","ŞEYHMERZUBAN"],["S1 · 3+742.05","ŞEYHMERZUBAN"],["S1 · 4+347.83","KADRİYE"],["S1 · 4+911.31","KADRİYE"],["S1 · 5+363.38","KADRİYE"],["S1 · 5+847.74","EKİNLİ"],["S1 · 6+393.97","EKİNLİ"],["S1 · 7+047.20","EKİNLİ"],["S1 · 7+540.13","EKİNLİ"],["S1 · 8+172.28","EKİNLİ"],["S1 · 8+689.58","EKİNLİ"],["S1 · 9+130.40","EKİNLİ"],["S1 · 9+488.63","EKİNLİ"],["S1-1 · 0+169.32","KARŞIYAKA"],["S1-1 · 0+478.81","KARŞIYAKA"],["S1-2 · 0+122.58","ŞEYHMERZUBAN"],["S1-2 · 0+715.52","ŞEYHMERZUBAN"],["S1-2 · 1+046.19","ŞEYHMERZUBAN"],["S1-2 · 1+709.70","ŞEYHMERZUBAN"],["S1-2-1 · 0+468.53","ŞEYHMERZUBAN"],["S1-2-1-1 · 0+129.33","ŞEYHMERZUBAN"],["S1-2-1-2 · 0+078.87","ŞEYHMERZUBAN"],["S1-2-2 · 0+199.49","ŞEYHMERZUBAN"],["S1-2-3 · 0+232.36","ŞEYHMERZUBAN"],["S1-2-4 · 0+129.60","ŞEYHMERZUBAN"],["S1-3 · 0+295.29","ŞEYHMERZUBAN"],["S1-4 · 0+149.86","ŞEYHMERZUBAN"],["S1-4 · 0+401","ŞEYHMERZUBAN"],["S1-5 · 0+230.87","KADRİYE"],["S1-6 · 0+213.85","KADRİYE"],["S1-6 · 0+497.95","KADRİYE"],["S1-7 · 0+462.57","EKİNLİ"],["S1-7 · 0+712.58","EKİNLİ"],["S1-7 · 1+077.53","EKİNLİ"],["S1-7 · 1+468.68","EKİNLİ"],["S1-7-1 · 0+441.15","EKİNLİ"],["S1-7-1 · 0+797.22","EKİNLİ"],["S1-7-1-1 · 0+180.12","EKİNLİ"],["S1-7-1-1 · 0+399.61","EKİNLİ"],["S1-7-2 · 0+330.26","EKİNLİ"],["S1-7-3 · 0+254.62","EKİNLİ"],["S1-8 · 0+203.97","EKİNLİ"],["S1-8 · 0+714.17","EKİNLİ"],["S1-8 · 1+208.94","EKİNLİ"],["S1-8 · 1+848","EKİNLİ"],["S1-8 · 2+072.09","EKİNLİ"],["S1-8 · 2+207.35","EKİNLİ"],["S1-8 · 2+533.01","EKİNLİ"],["S1-8 · 2+843.96","EKİNLİ"],["S2 · 1+600","CANOVA"],["S2 · 4+000","CANOVA"],["S2 · 4+600","CANOVA"],["S2 · 9+000","YARHİSAR"],["S2 · 9+600","YARHİSAR"],["S2 · 12+500","YARHİSAR"],["S2 · 13+100","YARHİSAR"],["S2 · 14+750","YARHİSAR"],["S2 · 15+200","YARHİSAR"],["S2 · 17+200","DIŞKAPI"],["S2 · 17+700","DIŞKAPI"],["S2 · 18+200","DIŞKAPI"],["S2 · 19+200","DIŞKAPI"],["S2 · 19+600","DIŞKAPI"],["S2 · 20+200","DIŞKAPI"],["S2 · 20+700","DIŞKAPI"],["S2-1 · 0+140","CANOVA"],["S2-1 · 0+510","CANOVA"],["S2-1 · 0+700","CANOVA"],["S2-1 · 1+200","CANOVA"],["S2-1 · 2+052.99","CANOVA"],["S2-2 · 0+289.98","CANOVA"],["S2-2 · 0+600","CANOVA"],["S2-2 · 0+800","CANOVA"],["S2-2 · 1+031.24","CANOVA"],["S2-3 · 0+616.97","CANOVA"],["S2-4 · 0+800","CANOVA"],["S2-4 · 1+200","CANOVA"],["S2-4 · 1+600","CANOVA"],["S2-4 · 1+952.81","CANOVA"],["S2-4-1 · 0+200","CANOVA"],["S2-4-1 · 0+600","CANOVA"],["S2-4-1 · 0+734.94","CANOVA"],["S2-4-1-1 · 0+292.70","CANOVA"],["S2-4-2 · 0+400","CANOVA"],["S2-4-2 · 0+938.42","CANOVA"],["S2-4-3 · 0+355.09","CANOVA"],["S2-5 · 0+200","CANOVA"],["S2-5 · 0+563.63","CANOVA"],["S2-6 · 0+200","CANOVA"],["S2-6 · 0+788.44","CANOVA"],["S2-7 · 0+300","CANOVA"],["S2-7 · 0+800","CANOVA"],["S2-7 · 1+150","CANOVA"],["S2-7 · 1+500","CANOVA"],["S2-7 · 1+938.84","CANOVA"],["S2-8 · 0+200","ÇİMENYENİCE"],["S2-8 · 0+900","ÇİMENYENİCE"],["S2-8 · 1+300","ÇİMENYENİCE"],["S2-8 · 1+800","ÇİMENYENİCE"],["S2-8 · 2+325.20","ÇİMENYENİCE"],["S2-9 · 0+257.76","ÇİMENYENİCE"],["S2-9 · 0+800","ÇİMENYENİCE"],["S2-9 · 1+100","ÇİMENYENİCE"],["S2-9 · 1+700","ÇİMENYENİCE"],["S2-9 · 2+200","ÇİMENYENİCE"],["S2-9 · 2+700","ÇİMENYENİCE"],["S2-9 · 3+100","ÇİMENYENİCE"],["S2-9 · 3+600","ÇİMENYENİCE"],["S2-9 · 4+113.09","ÇİMENYENİCE"],["S2-10 · 0+139.27","ÇİMENYENİCE"],["S2-10 · 0+400","ÇİMENYENİCE"],["S2-10 · 0+700","ÇİMENYENİCE"],["S2-10 · 1+100","ÇİMENYENİCE"],["S2-10 · 1+600","ÇİMENYENİCE"],["S2-10 · 1+900","ÇİMENYENİCE"],["S2-10 · 2+400","YARHİSAR"],["S2-10 · 2+900","YARHİSAR"],["S2-10 · 3+500","YARHİSAR"],["S2-10 · 3+900","YARHİSAR"],["S2-10 · 4+300","YARHİSAR"],["S2-10 · 5+000","YARHİSAR"],["S2-10 · 5+500","YARHİSAR"],["S2-10 · 6+069.64","YARHİSAR"],["S2-11 · 0+300","ÇİMENYENİCE"],["S2-11 · 0+700","ÇİMENYENİCE"],["S2-11 · 1+245.77","ÇİMENYENİCE"],["S2-12 · 0+200","ÇİMENYENİCE"],["S2-12 · 0+600","ÇİMENYENİCE"],["S2-12 · 1+151.50","ÇİMENYENİCE"],["S2-13 · 0+100","ÇİMENYENİCE"],["S2-13 · 0+400","ÇİMENYENİCE"],["S2-13 · 0+700","ÇİMENYENİCE"],["S2-13 · 1+000","ÇİMENYENİCE"],["S2-13 · 1+400","ÇİMENYENİCE"],["S2-13 · 2+000","YARHİSAR"],["S2-13 · 2+487.48","YARHİSAR"],["S2-14 · 0+200","ÇİMENYENİCE"],["S2-14 · 0+700","ÇİMENYENİCE"],["S2-14 · 1+100","ÇİMENYENİCE"],["S2-14 · 1+500","ÇİMENYENİCE"],["S2-14 · 2+000","ÇİMENYENİCE"],["S2-14 · 2+413.17","ÇİMENYENİCE"],["S2-15 · 0+300","ÇİMENYENİCE"],["S2-15 · 1+000","ÇİMENYENİCE"],["S2-15 · 1+400","YARHİSAR"],["S2-15 · 1+800","YARHİSAR"],["S2-15 · 2+300","YARHİSAR"],["S2-15 · 2+742.71","YARHİSAR"],["S2-16 · 0+840","YARHİSAR"],["S2-16 · 1+400","YARHİSAR"],["S2-16 · 1+850","YARHİSAR"],["S2-16 · 2+433.73","YARHİSAR"],["S2-16-1 · 0+100","YARHİSAR"],["S2-16-1 · 0+485.50","YARHİSAR"],["S2-17 · 0+100","YARHİSAR"],["S2-17 · 0+600","YARHİSAR"],["S2-18 · 0+020.0","YARHİSAR"],["S2-18 · 0+440.0","YARHİSAR"],["S2-18 · 1+075","YARHİSAR"],["S2-18 · 1+500","YARHİSAR"],["S2-18 · 1+800","YARHİSAR"],["S2-18 · 2+300","YARHİSAR"],["S2-18 · 2+600","YARHİSAR"],["S2-18 · 2+777.74","YARHİSAR"],["S2-18-1 · 0+400","YARHİSAR"],["S2-18-1 · 0+800","YARHİSAR"],["S2-18-1 · 1+400","YARHİSAR"],["S2-18-1 · 1+877.99","YARHİSAR"],["S2-19 · 0+200","YARHİSAR"],["S2-19 · 0+750","YARHİSAR"],["S2-19 · 1+443.06","YARHİSAR"],["S2-19 · 2+029.72","YARHİSAR"],["S2-19 · 2+150.0","YARHİSAR"],["S2-19 · 2+500","YARHİSAR"],["S2-19 · 3+073.42","YARHİSAR"],["S2-19-1 · 0+459.47","YARHİSAR"],["S2-19-1 · 0+948.61","YARHİSAR"],["S2-19-1-1 · 0+300","YARHİSAR"],["S2-19-1-1 · 0+738.85","YARHİSAR"],["S2-20 · 0+200","YARHİSAR"],["S2-20 · 0+600","YARHİSAR"],["S2-20 · 1+100","YARHİSAR"],["S2-20 · 2+100","ALÇIÖREN"],["S2-20 · 2+600","TAVŞANLI"],["S2-20 · 3+700","TAVŞANLI"],["S2-20 · 4+700","TAVŞANLI"],["S2-20 · 5+700","TAVŞANLI"],["S2-20 · 6+300","TAVŞANLI"],["S2-20 · 6+850","TAVŞANLI"],["S2-20 · 7+300","TAVŞANLI"],["S2-20 · 7+767.76","DIŞKAPI"],["S2-20-1 · 0+150","YARHİSAR"],["S2-20-1 · 0+700","YARHİSAR"],["S2-20-1 · 1+100","DIŞKAPI"],["S2-20-1 · 1+564","DIŞKAPI"],["S2-20-2 · 0+450","YARHİSAR"],["S2-20-2 · 0+850","YARHİSAR"],["S2-20-2 · 1+200","YARHİSAR"],["S2-20-2 · 1+800","ALÇIÖREN"],["S2-20-2 · 2+250","ALÇIÖREN"],["S2-20-2 · 2+600","DIŞKAPI"],["S2-20-2 · 2+900","DIŞKAPI"],["S2-20-2 · 3+375.15","DIŞKAPI"],["S2-20-3 · 0+300","DIŞKAPI"],["S2-20-3 · 0+614.41","DIŞKAPI"],["S2-20-4 · 0+800","DIŞKAPI"],["S2-20-4 · 1+300","DIŞKAPI"],["S2-20-4 · 1+928.86","DIŞKAPI"],["S2-20-4-1 · 0+100","DIŞKAPI"],["S2-20-4-1 · 0+527.29","DIŞKAPI"],["S2-20-4-2 · 0+311.51","DIŞKAPI"],["S2-20-5 · 0+300","DIŞKAPI"],["S2-20-5 · 0+900","DIŞKAPI"],["S2-20-5 · 1+400","DIŞKAPI"],["S2-20-5 · 1+891.25","TAVŞANLI"],["S2-20-6 · 0+855.85","TAVŞANLI"],["S2-20-6-1 · 0+150","TAVŞANLI"],["S2-20-6-1 · 0+750","TAVŞANLI"],["S2-20-6-1 · 1+200","TAVŞANLI"],["S2-20-6-1 · 1+600","TAVŞANLI"],["S2-20-6-1 · 2+164.03","TAVŞANLI"],["S2-20-7 · 0+400","TAVŞANLI"],["S2-20-7 · 1+050","DIŞKAPI"],["S2-20-7 · 1+400","DIŞKAPI"],["S2-20-7 · 1+854.17","DIŞKAPI"],["S2-20-7-1 · 0+470.39","DIŞKAPI"],["S2-20-8 · 0+554.58","DIŞKAPI"],["S2-21 · 0+100","YARHİSAR"],["S2-21 · 0+500","YARHİSAR"],["S2-21 · 1+100","YARHİSAR"],["S2-21 · 1+700","DIŞKAPI"],["S2-21 · 2+400","DIŞKAPI"],["S2-21 · 3+100","DIŞKAPI"],["S2-21 · 3+500","DIŞKAPI"],["S2-21 · 4+100","DIŞKAPI"],["S2-21 · 4+500","DIŞKAPI"],["S2-21 · 5+000","DIŞKAPI"],["S2-21 · 5+400","DIŞKAPI"],["S2-21 · 5+800","DIŞKAPI"],["S2-21 · 6+700","DIŞKAPI"],["S2-21 · 7+300","DIŞKAPI"],["S2-21 · 7+900","DIŞKAPI"],["S2-21 · 8+500","DIŞKAPI"],["S2-21 · 9+150","DIŞKAPI"],["S2-21 · 9+550","DIŞKAPI"],["S2-21 · 10+000","DIŞKAPI"],["S2-21 · 10+500","DIŞKAPI"],["S2-21 · 11+000","DIŞKAPI"],["S2-21 · 11+516.92","DIŞKAPI"],["S2-21-1 · 0+300","DIŞKAPI"],["S2-21-1 · 0+600","DIŞKAPI"],["S2-21-1 · 1+211.76","YARHİSAR"],["S2-21-2 · 0+368.89","DIŞKAPI"],["S2-21-3 · 0+550","DIŞKAPI"],["S2-21-3 · 1+000","DIŞKAPI"],["S2-21-3 · 1+500","DIŞKAPI"],["S2-21-3 · 1+850","DIŞKAPI"],["S2-21-3 · 2+163.13","DIŞKAPI"],["S2-21-3 · 2+555.25","DIŞKAPI"],["S2-21-4 · 0+698.35","DIŞKAPI"],["S2-21-5 · 0+030.00","DIŞKAPI"],["S2-21-5 · 0+700","DIŞKAPI"],["S2-21-5 · 1+400","DIŞKAPI"],["S2-21-5 · 1+800","DIŞKAPI"],["S2-21-5 · 2+000","DIŞKAPI"],["S2-21-5 · 2+429.89","DIŞKAPI"],["S2-21-6 · 0+400","DIŞKAPI"],["S2-21-6 · 0+800","DIŞKAPI"],["S2-21-6 · 1+258.85","DIŞKAPI"],["S2-21-7 · 0+526.36","DIŞKAPI"],["S2-22 · 0+100","YARHİSAR"],["S2-22 · 0+600","YARHİSAR"],["S2-22 · 1+000","YARHİSAR"],["S2-22 · 1+500","YARHİSAR"],["S2-23 · 0+234.93","YARHİSAR"],["S2-23 · 0+800","YARHİSAR"],["S2-23 · 1+355.70","DIŞKAPI"],["S2-24 · 0+200","YARHİSAR"],["S2-24 · 0+550.87","YARHİSAR"],["S2-24 · 0+900","YARHİSAR"],["S2-24 · 1+468.43","YARHİSAR"],["S2-24-1 · 0+563.47","YARHİSAR"],["S2-25 · 0+150","DIŞKAPI"],["S2-25 · 0+500","DIŞKAPI"],["S2-25 · 0+900","YARHİSAR"],["S2-25 · 1+300","YARHİSAR"],["S2-25 · 1+704.38","YARHİSAR"],["S2-26 · 0+300","DIŞKAPI"],["S2-26 · 0+700","DIŞKAPI"],["S2-26 · 1+000","YARHİSAR"],["S2-26 · 1+400","YARHİSAR"],["S2-26 · 1+800","YARHİSAR"],["S2-26 · 2+074.22","YARHİSAR"],["S2-27 · 0+250","DIŞKAPI"],["S2-27 · 0+600","ÇAY"],["S2-27 · 0+950","ÇAY"],["S2-27 · 1+300","ÇAY"],["S2-27 · 2+000","DIŞKAPI"],["S2-27 · 2+450","DIŞKAPI"],["S2-27 · 2+600","DIŞKAPI"],["S2-27 · 3+066.36","DIŞKAPI"],["S2-28 · 0+279.96","ÇAY"],["S2-29 · 0+150","ÇAY"],["S2-29 · 0+725.88","ÇAY"],["S3 · 0+850.75","CANOVA"],["S3 · 1+900","CANOVA"],["S3 · 2+400","CANOVA"],["S3 · 2+900","CANOVA"],["S3 · 3+500","YARHİSAR"],["S3 · 4+500","YARHİSAR"],["S3 · 4+700","YARHİSAR"],["S3 · 5+250","YARHİSAR"],["S3 · 5+550","YARHİSAR"],["S3 · 6+565.29","YARHİSAR"],["S3 · 6+900","YARHİSAR"],["S3 · 7+739.42","YARHİSAR"],["S3 · 8+409.17","YARHİSAR"],["S3 · 8+900","YARHİSAR"],["S3 · 9+051.33","YARHİSAR"],["S3 · 9+700","YARHİSAR"],["S3 · 10+300","GÜNYAMAÇ"],["S3 · 10+850","GÜNYAMAÇ"],["S3 · 14+400","ÇAY"],["S3 · 14+743.72","ÇAY"],["S3 · 15+079.36","ÇAY"],["S3 · 15+503.03","ÇAY"],["S3-1 · 0+150","CANOVA"],["S3-1 · 0+400","CANOVA"],["S3-1 · 0+620.80","CANOVA"],["S3-2 · 0+156.76","CANOVA"],["S3-3 · 0+185.81","CANOVA"],["S3-4 · 0+158.40","CANOVA"],["S3-5 · 0+248.79","YARHİSAR"],["S3-6 · 0+400","YARHİSAR"],["S3-6 · 0+747.18","YARHİSAR"],["S3-6 · 0+918.03","YARHİSAR"],["S3-6-1 · 0+121.68","YARHİSAR"],["S3-6-2 · 0+147.06","YARHİSAR"],["S3-7 · 0+100","YARHİSAR"],["S3-7 · 0+300","YARHİSAR"],["S3-7 · 0+484.61","YARHİSAR"],["S3-8 · 0+400","YARHİSAR"],["S3-8 · 0+761.02","YARHİSAR"],["S3-9 · 0+200","YARHİSAR"],["S3-9 · 0+513.88","YARHİSAR"],["S3-10 · 0+216.47","YARHİSAR"],["S3-11 · 0+200","YARHİSAR"],["S3-11 · 0+406.57","YARHİSAR"],["S3-12 · 0+300","YARHİSAR"],["S3-12 · 0+400","YARHİSAR"],["S3-12 · 0+581.55","YARHİSAR"],["S3-13 · 0+100","YARHİSAR"],["S3-13 · 1+000","YARHİSAR"],["S3-13 · 1+400","YARHİSAR"],["S3-13 · 1+519.25","YARHİSAR"],["S3-13-1 · 0+200","YARHİSAR"],["S3-13-1 · 0+420.82","YARHİSAR"],["S3-13-2 · 0+183.13","YARHİSAR"],["S3-14 · 0+200","YARHİSAR"],["S3-14 · 0+500","YARHİSAR"],["S3-14 · 0+800","YARHİSAR"],["S3-14 · 1+000","YARHİSAR"],["S3-14 · 1+290.43","YARHİSAR"],["S3-15 · 0+100","YARHİSAR"],["S3-15 · 0+600","YARHİSAR"],["S3-15 · 0+823.91","YARHİSAR"],["S3-16 · 0+100","YARHİSAR"],["S3-16 · 0+345.61","YARHİSAR"],["S3-17 · 0+400","GÜNYAMAÇ"],["S3-17 · 0+650","GÜNYAMAÇ"],["S3-17 · 1+192.31","GÜNYAMAÇ"],["S3-18 · 0+776.22","GÜNYAMAÇ"],["S3-18-1 · 0+155.60","GÜNYAMAÇ"],["S3-18-2 · 0+100.00","GÜNYAMAÇ"],["S3-18-2 · 0+400.00","GÜNYAMAÇ"],["S3-18-2 · 0+745.56","GÜNYAMAÇ"],["S3-19 · 0+300.00","GÜNYAMAÇ"],["S3-19 · 1+411.83","GÜNYAMAÇ"],["S3-19-1 · 0+234.57","GÜNYAMAÇ"],["S3-19-2 · 0+270.00","GÜNYAMAÇ"],["S3-19-2 · 0+470.88","GÜNYAMAÇ"],["S3-20 · 0+200","GÜNYAMAÇ"],["S3-20 · 0+600","GÜNYAMAÇ"],["S3-20 · 1+210.57","GÜNYAMAÇ"],["S3-20 · 1+549.59","GÜNYAMAÇ"],["S3-20-1 · 0+229.10","GÜNYAMAÇ"],["S3-20-2 · 0+142.47","GÜNYAMAÇ"],["S3-21 · 0+200","GÜNYAMAÇ"],["S3-21 · 0+400","GÜNYAMAÇ"],["S3-21 · 0+906.46","GÜNYAMAÇ"],["S3-21-1 · 0+200","GÜNYAMAÇ"],["S3-21-1 · 1+000","GÜNYAMAÇ"],["S3-21-1 · 1+500","GÜNYAMAÇ"],["S3-21-1 · 1+699.85","GÜNYAMAÇ"],["S3-21-1-1 · 0+123.65","GÜNYAMAÇ"],["S3-21-1-2 · 0+200.00","GÜNYAMAÇ"],["S3-21-1-2 · 0+500","GÜNYAMAÇ"],["S3-21-1-2 · 0+927.34","GÜNYAMAÇ"],["S3-22 · 0+100","GÜNYAMAÇ"],["S3-22 · 0+600","GÜNYAMAÇ"],["S3-22 · 1+100","GÜNYAMAÇ"],["S3-22 · 1+700","GÜNYAMAÇ"],["S3-22 · 2+156.54","GÜNYAMAÇ"],["S3-23 · 0+100","GÜNYAMAÇ"],["S3-23 · 0+400","GÜNYAMAÇ"],["S3-23 · 0+800","GÜNYAMAÇ"],["S3-23 · 1+224.16","GÜNYAMAÇ"],["S3-24 · 0+200","GÜNYAMAÇ"],["S3-24 · 0+700","GÜNYAMAÇ"],["S3-24 · 1+200","ÇAY"],["S3-24 · 1+600","ÇAY"],["S3-24 · 1+900","ÇAY"],["S3-24 · 2+200","ÇAY"],["S3-24 · 2+600","ÇAY"],["S3-24 · 2+800","ÇAY"],["S3-24 · 2+900","ÇAY"],["S3-24 · 4+100","YARHİSAR"],["S3-24 · 4+700","YARHİSAR"],["S3-24 · 5+100","YARHİSAR"],["S3-24 · 5+600","YARHİSAR"],["S3-24 · 6+100","YARHİSAR"],["S3-24 · 6+500","YARHİSAR"],["S3-24 · 7+141.24","YARHİSAR"],["S3-24-1 · 0+100","ÇAY"],["S3-24-1 · 0+600","ÇAY"],["S3-24-1 · 1+000","ÇAY"],["S3-24-1 · 1+598.52","ÇAY"],["S3-24-1-1 · 0+126.36","ÇAY"],["S3-24-1-2 · 0+196.58","ÇAY"],["S3-24-1-2 · 0+531.18","ÇAY"],["S3-24-2 · 0+100","ÇAY"],["S3-24-2 · 0+218.80","ÇAY"],["S3-24-3 · 0+158.17","YARHİSAR"],["S3-24-4 · 0+300","YARHİSAR"],["S3-24-4 · 0+796","YARHİSAR"],["S3-24-5 · 0+200","YARHİSAR"],["S3-24-5 · 0+615.51","YARHİSAR"],["S3-25 · 0+100","ÇAY"],["S3-25 · 0+400","ÇAY"],["S3-25 · 0+700","ÇAY"],["S3-25 · 1+000","ÇAY"],["S3-25 · 1+400","ÇAY"],["S3-25 · 1+700","ÇAY"],["S3-25 · 2+113.40","ÇAY"],["S3-26 · 0+300","ÇAY"],["S3-26 · 0+900","ÇAY"],["S3-26 · 1+420.37","ÇAY"]];
-if(S.seed!=='h1'){SEED.forEach((x,i)=>S.eq.push({id:'h'+i,name:x[0],place:x[1],note:''}));S.seed='h1';try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+if(ORG==='zara'&&S.seed!=='h1'){SEED.forEach((x,i)=>S.eq.push({id:'h'+i,name:x[0],place:x[1],note:''}));S.seed='h1';try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 const lsave=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const save=()=>{lsave();if(typeof schedSync==='function')schedSync()};
 const $=s=>document.querySelector(s);
@@ -238,7 +247,7 @@ function editLog(id){
 async function exportAll(st){
   const ids=[];S.jobs.forEach(j=>(j.fault||[]).concat(j.done||[]).forEach(p=>ids.push(p)));
   const raw=async k=>{if(pc.has(k))return pc.get(k);const d=await idb();return new Promise(res=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()})};
-  const parts=['{"v":2,"data":'+JSON.stringify(S)+',"photos":{'];
+  const parts=['{"v":2,"org":"'+ORG+'","data":'+JSON.stringify(S)+',"photos":{'];
   let first=true,n=0;
   for(const id of ids){
     let d;try{d=await raw(id)}catch(e){}
@@ -247,7 +256,7 @@ async function exportAll(st){
     if(n%10===0)st('Fotoğraflar toplanıyor '+n+'/'+ids.length);
   }
   parts.push('}}');
-  const name='bakim-yedek-'+today()+'.json',blob=new Blob(parts,{type:'application/json'});
+  const name='bakim-yedek-'+ORG+'-'+today()+'.json',blob=new Blob(parts,{type:'application/json'});
   return {blob,name,n};
 }
 function backup(){
@@ -257,13 +266,14 @@ function backup(){
   const st=t=>{$('#bs').textContent=t};
   $('#bc').onclick=()=>{m.hidden=true;m.innerHTML='';render()};
   $('#bt').onclick=backupText;
-  if($('#cnow'))$('#cnow').onclick=async()=>{st('Eşitleniyor…');await doSync(true);const c=$('#cs');if(c&&session)c.innerHTML=esc(session.email)+' · '+(isAdmin()?'Yönetici':'Personel')+'<br>'+esc(synText());st(synState==='ok'?'Eşitlendi.':synText())};
+  if($('#cnow'))$('#cnow').onclick=async()=>{st('Eşitleniyor…');await doSync(true);const c=$('#cs');if(c&&session)c.innerHTML=acctLine();st(synState==='ok'?'Eşitlendi.':synText())};
   if($('#cdiag'))$('#cdiag').onclick=async()=>{const d=$('#dg');d.hidden=false;d.textContent='Sınanıyor…';d.textContent=await diag()};
+  if($('#corg'))$('#corg').onclick=()=>{m.hidden=true;m.innerHTML='';chooseOrg(o=>{if(o!==ORG)setOrg(o)},()=>{},Object.keys((session&&session.orgs)||{}))};
   if($('#cout'))$('#cout').onclick=()=>{session=null;ssave();needLogin=true;setSyn('login');m.hidden=true;m.innerHTML='';showLogin(()=>{})};
   if($('#cin'))$('#cin').onclick=()=>{m.hidden=true;m.innerHTML='';showLogin(()=>{})};
   const shErr=e=>st(e&&e.name==='AbortError'?'İptal edildi.':'Hata: '+(e&&e.message||e));
-  $('#bj').onclick=()=>{shareBlob(new Blob([csvText(csvJobs())],{type:'text/csv'}),'bakim-isler-'+today()+'.csv').then(()=>st('İş listesi hazır.')).catch(shErr)};
-  $('#bm').onclick=()=>{shareBlob(new Blob([csvText(csvMats())],{type:'text/csv'}),'bakim-malzeme-'+today()+'.csv').then(()=>st('Malzeme listesi hazır.')).catch(shErr)};
+  $('#bj').onclick=()=>{shareBlob(new Blob([csvText(csvJobs())],{type:'text/csv'}),'bakim-isler-'+ORG+'-'+today()+'.csv').then(()=>st('İş listesi hazır.')).catch(shErr)};
+  $('#bm').onclick=()=>{shareBlob(new Blob([csvText(csvMats())],{type:'text/csv'}),'bakim-malzeme-'+ORG+'-'+today()+'.csv').then(()=>st('Malzeme listesi hazır.')).catch(shErr)};
   $('#bp').onclick=()=>{m.hidden=true;m.innerHTML='';if(hasPin())askPin(()=>{try{localStorage.removeItem(PK)}catch(e){}backup()},()=>backup());else setPin(()=>backup())};
   $('#bx').onclick=async()=>{
     st('Hazırlanıyor…');
@@ -274,6 +284,7 @@ function backup(){
     const f=e.target.files[0];if(!f)return;
     try{
       st('Okunuyor…');const o=JSON.parse(await f.text()),d=o.data||o;
+      if(o.org&&o.org!==ORG)throw new Error('Bu yedek başka bir birliğe ait ('+(ORGS[o.org]||o.org)+')');
       if(!d.eq||!d.tasks||!d.logs)throw new Error('Geçersiz yedek dosyası');
       const ph=o.photos||{},ids=Object.keys(ph);let i=0;
       for(const id of ids){pc.set(id,ph[id]);try{await pPut(id,ph[id])}catch(x){}if(++i%20===0)st('Fotoğraflar yükleniyor '+i+'/'+ids.length)}
@@ -393,7 +404,7 @@ const priceOf=(j,id)=>(j.pr&&j.pr[id]!=null)?j.pr[id]:((matById(id)||{}).price||
 const jobCost=j=>Object.keys(j.mats).reduce((a,k)=>a+(j.mats[k]||0)*priceOf(j,k),0);
 const num=s=>parseFloat(String(s).replace(',','.'))||0;
 const ck=k=>sel?'<span class="ck'+(sel.has(k)?' on':'')+'"></span>':'';
-const pDel=async k=>{pc.delete(k);try{if(cloudOn()&&isAdmin()&&navigator.onLine){delete (syncState.photos||{})[k];api('/storage/v1/object/photos/'+k+'.jpg',{method:'DELETE'}).catch(()=>{})}}catch(e){}try{const d=await idb();d.transaction('p','readwrite').objectStore('p').delete(k)}catch(e){}};
+const pDel=async k=>{pc.delete(k);try{if(cloudOn()&&isAdmin()&&navigator.onLine){delete (syncState.photos||{})[k];api('/storage/v1/object/photos/'+ORG+'/'+k+'.jpg',{method:'DELETE'}).catch(()=>{});if(ORG==='zara')api('/storage/v1/object/photos/'+k+'.jpg',{method:'DELETE'}).catch(()=>{})}}catch(e){}try{const d=await idb();d.transaction('p','readwrite').objectStore('p').delete(k)}catch(e){}};
 function delJob(j){Object.keys(j.mats).forEach(k=>{const x=matById(k);if(x)x.stock=(x.stock||0)+(j.mats[k]||0)});trash.push(...(j.fault||[]),...(j.done||[]));S.jobs=S.jobs.filter(q=>q.id!==j.id)}
 function editMat(id){
   const x=S.mats.find(q=>q.id===id)||{};
@@ -483,7 +494,7 @@ async function buildReport(j){
   const W=1240,H=1754,M=72,FONT='-apple-system,Helvetica,Arial,sans-serif',pages=[];
   let c,x,y,pg=0;
   const np=()=>{c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(c);pg++;y=M;
-    if(pg===1){x.fillStyle='#1d3d54';x.fillRect(0,0,W,180);x.fillStyle='#fff';x.font='bold 56px '+FONT;x.fillText('İŞ RAPORU',M,105);x.fillStyle='#bcd2e0';x.font='28px '+FONT;x.fillText('Bakım Takip · '+fmt(today()),M,148);y=240}};
+    if(pg===1){x.fillStyle='#1d3d54';x.fillRect(0,0,W,180);x.fillStyle='#fff';x.font='bold 56px '+FONT;x.fillText('İŞ RAPORU',M,105);x.fillStyle='#bcd2e0';x.font='28px '+FONT;x.fillText(ORGS[ORG]+' · '+fmt(today()),M,148);y=240}};
   const need=n=>{if(y+n>H-M-20)np()};
   const wrap=(t,w)=>{const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(' ').forEach(wd=>{const tt=line?line+' '+wd:wd;if(x.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});out.push(line)});return out};
   const head=(t,ex)=>{need(110+(ex||0));y+=50;x.font='bold 34px '+FONT;x.fillStyle='#27506b';x.fillText(t,M,y);y+=14;x.fillStyle='#d5dbe0';x.fillRect(M,y,W-2*M,3);y+=18};
@@ -607,12 +618,13 @@ const cj=o=>o===null||typeof o!=='object'?JSON.stringify(o):Array.isArray(o)?'['
 const jwt=t=>{try{let s=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');s=s.padEnd(Math.ceil(s.length/4)*4,'=');return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return {}}};
 let session=null,needLogin=false,syncing=false,syncAgain=false,syncT=0,synState='',synAt=0,synErr='';
 try{session=JSON.parse(localStorage.getItem('bakim-auth')||'null')}catch(e){}
+if(session&&!(session.orgs&&Object.keys(session.orgs).length))session.exp=0;
 let syncState={inited:false,last:'',shadow:{},photos:{}};
-try{const x=JSON.parse(localStorage.getItem('bakim-sync')||'null');if(x)syncState=Object.assign(syncState,x)}catch(e){}
+try{const x=JSON.parse(localStorage.getItem(SK)||'null');if(x)syncState=Object.assign(syncState,x)}catch(e){}
 syncState.owners=syncState.owners||{};
-const slsave=()=>{try{localStorage.setItem('bakim-sync',JSON.stringify(syncState))}catch(e){}};
+const slsave=()=>{try{localStorage.setItem(SK,JSON.stringify(syncState))}catch(e){}};
 const ssave=()=>{try{session?localStorage.setItem('bakim-auth',JSON.stringify(session)):localStorage.removeItem('bakim-auth')}catch(e){}};
-const isAdmin=()=>!!(session&&session.role==='admin');
+const isAdmin=()=>!!(session&&session.orgs&&session.orgs[ORG]==='admin');
 const canDel=()=>!cloudOn()||isAdmin();
 function resetSync(){syncState={inited:false,last:'',shadow:{},photos:syncState.photos||{},owners:syncState.owners||{}};slsave()}
 const myId=()=>session?(session.uid||jwt(session.at).sub||''):'';
@@ -639,7 +651,7 @@ function jobView(j){
   };
 }
 
-function setSession(j){const p=jwt(j.access_token);session={uid:p.sub||'',at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(session&&session.email)||'',role:(p.app_metadata&&p.app_metadata.role)||''};ssave()}
+function setSession(j){const p=jwt(j.access_token);session={uid:p.sub||'',at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(session&&session.email)||'',orgs:(p.app_metadata&&p.app_metadata.orgs)||{}};ssave()}
 async function token(){
   if(!session)return null;
   if(session.exp-60000>Date.now())return session.at;
@@ -713,7 +725,7 @@ function applyRec(x,sw){
 async function pullAll(sw){
   let last=syncState.last||'1970-01-01T00:00:00+00:00',changed=false;
   for(;;){
-    const r=await api('/rest/v1/records?select=kind,id,data,deleted,updated_at,created_by&updated_at=gte.'+encodeURIComponent(last)+'&order=updated_at.asc,kind.asc,id.asc&limit=1000');
+    const r=await api('/rest/v1/records?select=kind,id,data,deleted,updated_at,created_by&org=eq.'+ORG+'&updated_at=gte.'+encodeURIComponent(last)+'&order=updated_at.asc,kind.asc,id.asc&limit=1000');
     if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('Okuma '+r.status+errd(t))}
     const rows=await r.json();
     for(const x of rows)if(applyRec(x,sw))changed=true;
@@ -733,7 +745,7 @@ async function pushAll(){
   const all=up.concat(dels);
   for(let i=0;i<all.length;i+=200){
     const ch=all.slice(i,i+200);
-    const r=await api('/rest/v1/records',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(ch.map(x=>({kind:x.kind,id:x.id,data:x.data,deleted:x.deleted})))});
+    const r=await api('/rest/v1/records',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(ch.map(x=>({org:ORG,kind:x.kind,id:x.id,data:x.data,deleted:x.deleted})))});
     if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('Yazma '+r.status+errd(t))}
     ch.forEach(x=>{if(x.deleted)delete syncState.shadow[x._k];else syncState.shadow[x._k]=x._h});
     slsave();
@@ -745,31 +757,42 @@ async function pushPhotos(){
   for(const id of ids){
     const d=await pLocal(id);if(!d)continue;
     const blob=await (await fetch(d)).blob();
-    const r=await api('/storage/v1/object/photos/'+id+'.jpg',{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+    const r=await api('/storage/v1/object/photos/'+ORG+'/'+id+'.jpg',{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
     if(r.ok){up[id]=1;slsave()}else if(r.status===401||r.status===403){const t=await r.text().catch(()=>'');throw new Error('Fotoğraf yükleme '+r.status+errd(t))}
   }
 }
-const APPV='v12';
+const APPV='v14';
 async function diag(){
-  const L=['Sürüm: '+APPV,'Çevrimiçi: '+navigator.onLine,'E-posta: '+(session&&session.email||'-'),'Rol: '+((session&&session.role)||'(yok)')];
+  const L=['Sürüm: '+APPV,'Çevrimiçi: '+navigator.onLine,'E-posta: '+(session&&session.email||'-'),'Birlik: '+ORG+' · rol: '+(isAdmin()?'yönetici':'personel')];
   try{
     const t=await token();L.push('Token: '+(t?'var':'yok'));
     if(t){
-      const jp=jwt(t);L.push('JWT rolü: '+jp.role+' · bitiş '+new Date((jp.exp||0)*1000).toLocaleString('tr-TR'));
+      const jp=jwt(t);L.push('JWT: '+JSON.stringify(jp.app_metadata||{})+' · bitiş '+new Date((jp.exp||0)*1000).toLocaleString('tr-TR'));
       let r=await fetch(SUPA_URL+'/auth/v1/user',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+t}});L.push('Giriş kontrolü: '+r.status);
-      r=await fetch(SUPA_URL+'/rest/v1/records?select=kind&limit=1',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+t}});L.push('Kayıt okuma: '+r.status+' '+(await r.text()).slice(0,220));
+      r=await fetch(SUPA_URL+'/rest/v1/records?select=kind&org=eq.'+ORG+'&limit=1',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+t}});L.push('Kayıt okuma: '+r.status+' '+(await r.text()).slice(0,220));
     }
   }catch(e){L.push('Hata: '+(e&&e.message||e))}
   return L.join('\n');
 }
 const errd=t=>{try{const j=JSON.parse(t);return ': '+String(j.message||j.msg||j.error||t).slice(0,140)+(j.hint?' · '+String(j.hint).slice(0,100):'')}catch(e){return t?': '+String(t).slice(0,140):''}};
+function setOrg(o,m){try{localStorage.setItem('bakim-org',o);sessionStorage.setItem('skipIntro',m||'1')}catch(e){}location.reload()}
+function chooseOrg(cb,cancel,list,note){
+  const os=(list||Object.keys(ORGS)).filter(k=>ORGS[k]);
+  let L=$('#orgsel');if(L)L.remove();
+  L=document.createElement('div');L.id='orgsel';
+  L.innerHTML='<div class="orgcard"><div class="lkt">Birlik seçin</div><div class="lks">'+esc(note||'Hangi birliğin kayıtlarıyla çalışacaksınız?')+'</div>'+os.map(k=>'<button class="orgbtn" data-o="'+k+'">'+esc(ORGS[k])+(k===ORG?'<small>son seçilen</small>':'')+'</button>').join('')+(cancel?'<button class="ghost lkc" id="osc">Vazgeç</button>':'')+'</div>';
+  document.body.appendChild(L);
+  L.onclick=e=>{const b=e.target.closest('[data-o]');if(b){L.remove();cb(b.dataset.o);return}if(e.target.id==='osc'||e.target===L){L.remove();cancel&&cancel()}};
+}
+const acctLine=()=>esc(session.email)+' · '+(isAdmin()?'Yönetici':'Personel')+'<br>'+esc(ORGS[ORG])+'<br>'+esc(synText());
 const rp={};
 function remotePhoto(id){
   if(!cloudOn()||!session||!navigator.onLine)return Promise.resolve();
   if(rp[id])return rp[id];
   rp[id]=(async()=>{
     try{
-      const r=await api('/storage/v1/object/authenticated/photos/'+id+'.jpg');
+      let r=await api('/storage/v1/object/authenticated/photos/'+ORG+'/'+id+'.jpg');
+      if(!r.ok&&ORG==='zara')r=await api('/storage/v1/object/authenticated/photos/'+id+'.jpg');
       if(!r.ok)return;
       const b=await r.blob();
       const d=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)});
@@ -800,7 +823,7 @@ async function doSync(manual){
 }
 function cloudHTML(){
   if(!cloudOn())return '';
-  return '<h3>Hesap ve eşitleme</h3><p class="hint" id="cs">'+(session?esc(session.email)+' · '+(isAdmin()?'Yönetici':'Personel')+'<br>'+esc(synText()):'Giriş yapılmadı')+'</p>'+(session?'<button id="cnow" style="width:100%;margin-bottom:8px">Şimdi eşitle</button><button id="cdiag" style="width:100%;margin-bottom:8px">Bağlantıyı sına</button><pre id="dg" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--bg);padding:10px;border-radius:10px;margin:0 0 8px"></pre><button class="ghost" id="cout" style="width:100%">Çıkış yap</button>':'<button class="pri" id="cin" style="width:100%">Giriş yap</button>');
+  return '<h3>Hesap ve eşitleme</h3><p class="hint" id="cs">'+(session?acctLine():'Giriş yapılmadı')+'</p>'+(session?'<button id="cnow" style="width:100%;margin-bottom:8px">Şimdi eşitle</button>'+(Object.keys((session&&session.orgs)||{}).length>1?'<button id="corg" style="width:100%;margin-bottom:8px">Birliği değiştir</button>':'')+'<button id="cdiag" style="width:100%;margin-bottom:8px">Bağlantıyı sına</button><pre id="dg" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--bg);padding:10px;border-radius:10px;margin:0 0 8px"></pre><button class="ghost" id="cout" style="width:100%">Çıkış yap</button>':'<button class="pri" id="cin" style="width:100%">Giriş yap</button>');
 }
 setInterval(()=>{if(!document.hidden&&session)doSync()},30000);
 addEventListener('online',()=>doSync());
@@ -850,9 +873,9 @@ function banner(){
 }
 function badge(){try{const n=dueList().filter(x=>x.d<=0).length;Promise.resolve(n?navigator.setAppBadge&&navigator.setAppBadge(n):navigator.clearAppBadge&&navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
 function dailyAlert(){
-  const l=dueList(),lw=lowMats();let last='';try{last=localStorage.getItem('bakim-alert')||''}catch(e){}
+  const l=dueList(),lw=lowMats();let last='';try{last=localStorage.getItem('bakim-alert-'+ORG)||''}catch(e){}
   if((!l.length&&!lw.length)||last===today())return;
-  try{localStorage.setItem('bakim-alert',today())}catch(e){}
+  try{localStorage.setItem('bakim-alert-'+ORG,today())}catch(e){}
   const lb=x=>x.d<0?(-x.d)+' gün gecikti':x.d===0?'Bugün':'Yarın';
   const m=$('#modal');
   m.innerHTML='<div class="sheet"><h2>Yaklaşan işler</h2>'+(l.length?l.map(x=>'<div class="mat"><span>'+esc(x.n)+'</span><b style="min-width:auto;white-space:nowrap">'+lb(x)+'</b></div>').join(''):'<p class="hint">Yaklaşan iş yok.</p>')+(lw.length?'<h3>Düşük stok</h3>'+lw.map(x=>'<div class="mat"><span>'+esc(x.name)+'</span><b style="min-width:auto;white-space:nowrap">'+(x.stock||0)+' adet</b></div>').join(''):'')+'<div class="row"><button class="ghost" data-w="close">Kapat</button><button class="pri" data-w="close" data-tab="'+(l.length?'plan':'mat')+'">'+(l.length?'Planı aç':'Malzemeyi aç')+'</button></div></div>';
@@ -940,9 +963,11 @@ document.addEventListener('click',e=>{
 });
 function intro(){
   const el=$('#intro');if(!el){dailyAlert();return}
+  let skip='';try{skip=sessionStorage.getItem('skipIntro')||'';sessionStorage.removeItem('skipIntro')}catch(e){}
+  if(skip==='1'){el.remove();dailyAlert();setTimeout(()=>doSync(),400);return}
   const n=dueList().length+lowMats().length;$('#istat').textContent=n?n+' iş uyarısı bekliyor':'Her şey yolunda';
   let stop=()=>{};
-  try{
+  if(skip!=='login')try{
     const cv=$('#ic'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
     R.setPixelRatio(Math.min(devicePixelRatio||1,2));
     const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50);cam.position.set(0,0,8);
@@ -975,8 +1000,22 @@ function intro(){
     stop=()=>{cancelAnimationFrame(raf);removeEventListener('pointermove',mv);removeEventListener('touchmove',mv);removeEventListener('resize',rs);R.dispose()};
   }catch(e){$('#ic').style.display='none'}
   const enter=()=>{el.style.opacity=0;setTimeout(()=>{stop();el.remove();dailyAlert();setTimeout(()=>doSync(),400)},450)};
-  const afterPin=()=>{if(cloudOn()&&!session)showLogin(enter);else enter()};
-  $('#igo').onclick=()=>{if(hasPin())askPin(afterPin);else afterPin()};
+  const afterLogin=async()=>{
+    if(!cloudOn()){enter();return}
+    if(session&&!(session.orgs&&Object.keys(session.orgs).length)&&navigator.onLine){session.exp=0;await token()}
+    if(!session){showLogin(afterLogin);return}
+    const os=session.orgs?Object.keys(session.orgs).filter(k=>ORGS[k]):[];
+    if(!os.length){
+      if(!navigator.onLine){enter();return}
+      session=null;ssave();showLogin(afterLogin);const e=$('#lerr');if(e)e.textContent='Bu hesaba birlik atanmamış. Yöneticinize başvurun.';return;
+    }
+    if(os.includes(ORG)){enter();return}
+    chooseOrg(o=>{if(o!==ORG)setOrg(o,'1');else enter()},null,os,'Bu hesap '+ORGS[ORG]+' için yetkili değil. Yetkili olduğunuz birlik:');
+  };
+  const afterUnion=()=>{if(cloudOn()&&!session)showLogin(afterLogin);else afterLogin()};
+  const pickUnion=()=>chooseOrg(o=>{if(o!==ORG)setOrg(o,'login');else afterUnion()},()=>{});
+  if(skip==='login'){afterUnion();return}
+  $('#igo').onclick=()=>{if(hasPin())askPin(pickUnion);else pickUnion()};
 }
 new MutationObserver(()=>{const m=$('#modal');if(!m.hidden){m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),420)}}).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});
 (function buildBg(){
@@ -991,6 +1030,7 @@ new MutationObserver(()=>{const m=$('#modal');if(!m.hidden){m.classList.add('pop
     b.className='b';b.style.cssText='left:'+(Math.random()*96)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(13+Math.random()*10)+'s;animation-delay:-'+(Math.random()*22)+'s';
     bg.appendChild(b)}
 })();
+$('#orgn').textContent=ORGS[ORG];
 if(cloudOn())setSyn(session?(navigator.onLine?'busy':'off'):'login');
 render();intro();
 if(cloudOn()&&session)setTimeout(()=>doSync(),800);

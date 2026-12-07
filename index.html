@@ -149,7 +149,7 @@ body{background:transparent}
 </head>
 <body>
 <div id="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="g g1"></div><div class="g g2"></div></div>
-<header><div><h1 id="ttl"></h1><small id="syn"></small></div><div style="display:flex;gap:8px"><button id="selb">Seç</button><button class="pri" id="add">+ Ekle</button></div></header>
+<header><div><h1 id="ttl"></h1><small id="syn"></small></div><div style="display:flex;gap:8px"><button id="acc" aria-label="Hesap ve ayarlar">👤</button><button id="selb">Seç</button><button class="pri" id="add">+ Ekle</button></div></header>
 <main id="main"></main>
 <nav><button data-tab="job"><i>🛠</i>İşler</button><button data-tab="plan"><i>📅</i>Plan</button><button data-tab="mat"><i>📦</i>Malzeme</button><button data-tab="log"><i>🧾</i>Kayıtlar</button></nav>
 <div id="modal" hidden></div>
@@ -252,7 +252,7 @@ async function exportAll(st){
 }
 function backup(){
   const m=$('#modal'),n=S.jobs.reduce((a,j)=>a+(j.fault||[]).length+(j.done||[]).length,0);
-  m.innerHTML='<div class="sheet"><h2>Ayarlar ve yedek</h2><p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><h3>Excel’e aktar</h3><button id="bj" style="width:100%;margin-bottom:8px">İş listesi (Excel)</button><button id="bm" style="width:100%;margin-bottom:8px">Malzeme stoğu (Excel)</button><p class="hint">İş listesi, İşler ve Kayıtlar sekmesindeki filtreye göre hazırlanır.</p>'+cloudHTML()+'<h3>Güvenlik</h3><button id="bp" style="width:100%">'+(hasPin()?'PIN kilidini kaldır':'PIN kilidi koy')+'</button><button class="pri" id="bshare" style="width:100%;margin:10px 0" hidden>Hazır dosyayı paylaş / Dosyalara kaydet</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
+  m.innerHTML='<div class="sheet"><h2>Ayarlar ve yedek</h2>'+cloudHTML()+'<p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><h3>Excel’e aktar</h3><button id="bj" style="width:100%;margin-bottom:8px">İş listesi (Excel)</button><button id="bm" style="width:100%;margin-bottom:8px">Malzeme stoğu (Excel)</button><p class="hint">İş listesi, İşler ve Kayıtlar sekmesindeki filtreye göre hazırlanır.</p><h3>Güvenlik</h3><button id="bp" style="width:100%">'+(hasPin()?'PIN kilidini kaldır':'PIN kilidi koy')+'</button><button class="pri" id="bshare" style="width:100%;margin:10px 0" hidden>Hazır dosyayı paylaş / Dosyalara kaydet</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
   m.hidden=false;
   const st=t=>{$('#bs').textContent=t};
   $('#bc').onclick=()=>{m.hidden=true;m.innerHTML='';render()};
@@ -890,6 +890,7 @@ document.addEventListener('click',e=>{
   else if(g('#fbt')){fopen=!fopen;render()}
   else if(g('#fclr')){F={koy:'',staff:'',ay:'',st:'',type:''};render()}
   else if(g('#tundo'))undo();
+  else if(g('#acc')){backup()}
   else if(g('#selb')){sel=sel?null:new Set();render()}
   else if(g('#sall')){const a=[];if(tab==='mat')S.mats.forEach(x=>a.push('m:'+x.id));else if(tab==='job')fj().forEach(j=>a.push('j:'+j.id));else{fj().filter(j=>Object.values(j.mats).some(q=>q>0)).forEach(j=>a.push('j:'+j.id));S.logs.forEach(l=>a.push('l:'+l.id))}sel=new Set(a);render()}
   else if(g('#sdel')){const b=g('#sdel');if(!sel||!sel.size)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin? '+sel.size+' kayıt silinecek';return}

@@ -140,7 +140,7 @@ body{background:transparent}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c2630;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(30px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}
 #toast.on{transform:none;opacity:1;pointer-events:auto}#toast button{background:#e0a43a;color:#1a1204;font-weight:700}
 #off{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-90px);z-index:40;background:#c93a24;color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;transition:transform .3s}#off.on{transform:translate(-50%,0)}
-#syn{display:block;font-size:12px;color:#bcd2e0;margin-top:2px}
+#syn{display:block;font-size:12px;color:#bcd2e0;margin-top:2px;max-width:62vw;overflow-wrap:anywhere}
 #login{position:fixed;inset:0;z-index:61;background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);color:#fff;display:flex;align-items:center;justify-content:center}
 #login input{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);margin-bottom:10px;text-align:left}
 #login input::placeholder{color:#a9bfcd}
@@ -258,6 +258,7 @@ function backup(){
   $('#bc').onclick=()=>{m.hidden=true;m.innerHTML='';render()};
   $('#bt').onclick=backupText;
   if($('#cnow'))$('#cnow').onclick=async()=>{st('Eşitleniyor…');await doSync(true);const c=$('#cs');if(c&&session)c.innerHTML=esc(session.email)+' · '+(isAdmin()?'Yönetici':'Personel')+'<br>'+esc(synText());st(synState==='ok'?'Eşitlendi.':synText())};
+  if($('#cdiag'))$('#cdiag').onclick=async()=>{const d=$('#dg');d.hidden=false;d.textContent='Sınanıyor…';d.textContent=await diag()};
   if($('#cout'))$('#cout').onclick=()=>{session=null;ssave();needLogin=true;setSyn('login');m.hidden=true;m.innerHTML='';showLogin(()=>{})};
   if($('#cin'))$('#cin').onclick=()=>{m.hidden=true;m.innerHTML='';showLogin(()=>{})};
   const shErr=e=>st(e&&e.name==='AbortError'?'İptal edildi.':'Hata: '+(e&&e.message||e));
@@ -687,7 +688,7 @@ async function pullAll(sw){
   let last=syncState.last||'1970-01-01T00:00:00+00:00',changed=false;
   for(;;){
     const r=await api('/rest/v1/records?select=kind,id,data,deleted,updated_at&updated_at=gte.'+encodeURIComponent(last)+'&order=updated_at.asc,kind.asc,id.asc&limit=1000');
-    if(!r.ok)throw new Error('Okuma '+r.status);
+    if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('Okuma '+r.status+errd(t))}
     const rows=await r.json();
     for(const x of rows)if(applyRec(x,sw))changed=true;
     if(!rows.length)break;
@@ -707,7 +708,7 @@ async function pushAll(){
   for(let i=0;i<all.length;i+=200){
     const ch=all.slice(i,i+200);
     const r=await api('/rest/v1/records',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(ch.map(x=>({kind:x.kind,id:x.id,data:x.data,deleted:x.deleted})))});
-    if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('Yazma '+r.status+(t?' '+t.slice(0,80):''))}
+    if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('Yazma '+r.status+errd(t))}
     ch.forEach(x=>{if(x.deleted)delete syncState.shadow[x._k];else syncState.shadow[x._k]=x._h});
     slsave();
   }
@@ -719,9 +720,23 @@ async function pushPhotos(){
     const d=await pLocal(id);if(!d)continue;
     const blob=await (await fetch(d)).blob();
     const r=await api('/storage/v1/object/photos/'+id+'.jpg',{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
-    if(r.ok){up[id]=1;slsave()}else if(r.status===401||r.status===403)throw new Error('Fotoğraf yükleme '+r.status);
+    if(r.ok){up[id]=1;slsave()}else if(r.status===401||r.status===403){const t=await r.text().catch(()=>'');throw new Error('Fotoğraf yükleme '+r.status+errd(t))}
   }
 }
+const APPV='v12';
+async function diag(){
+  const L=['Sürüm: '+APPV,'Çevrimiçi: '+navigator.onLine,'E-posta: '+(session&&session.email||'-'),'Rol: '+((session&&session.role)||'(yok)')];
+  try{
+    const t=await token();L.push('Token: '+(t?'var':'yok'));
+    if(t){
+      const jp=jwt(t);L.push('JWT rolü: '+jp.role+' · bitiş '+new Date((jp.exp||0)*1000).toLocaleString('tr-TR'));
+      let r=await fetch(SUPA_URL+'/auth/v1/user',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+t}});L.push('Giriş kontrolü: '+r.status);
+      r=await fetch(SUPA_URL+'/rest/v1/records?select=kind&limit=1',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+t}});L.push('Kayıt okuma: '+r.status+' '+(await r.text()).slice(0,220));
+    }
+  }catch(e){L.push('Hata: '+(e&&e.message||e))}
+  return L.join('\n');
+}
+const errd=t=>{try{const j=JSON.parse(t);return ': '+String(j.message||j.msg||j.error||t).slice(0,140)+(j.hint?' · '+String(j.hint).slice(0,100):'')}catch(e){return t?': '+String(t).slice(0,140):''}};
 const rp={};
 function remotePhoto(id){
   if(!cloudOn()||!session||!navigator.onLine)return Promise.resolve();
@@ -759,7 +774,7 @@ async function doSync(manual){
 }
 function cloudHTML(){
   if(!cloudOn())return '';
-  return '<h3>Hesap ve eşitleme</h3><p class="hint" id="cs">'+(session?esc(session.email)+' · '+(isAdmin()?'Yönetici':'Personel')+'<br>'+esc(synText()):'Giriş yapılmadı')+'</p>'+(session?'<button id="cnow" style="width:100%;margin-bottom:8px">Şimdi eşitle</button><button class="ghost" id="cout" style="width:100%">Çıkış yap</button>':'<button class="pri" id="cin" style="width:100%">Giriş yap</button>');
+  return '<h3>Hesap ve eşitleme</h3><p class="hint" id="cs">'+(session?esc(session.email)+' · '+(isAdmin()?'Yönetici':'Personel')+'<br>'+esc(synText()):'Giriş yapılmadı')+'</p>'+(session?'<button id="cnow" style="width:100%;margin-bottom:8px">Şimdi eşitle</button><button id="cdiag" style="width:100%;margin-bottom:8px">Bağlantıyı sına</button><pre id="dg" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--bg);padding:10px;border-radius:10px;margin:0 0 8px"></pre><button class="ghost" id="cout" style="width:100%">Çıkış yap</button>':'<button class="pri" id="cin" style="width:100%">Giriş yap</button>');
 }
 setInterval(()=>{if(!document.hidden&&session)doSync()},30000);
 addEventListener('online',()=>doSync());

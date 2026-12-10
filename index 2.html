@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bakım">
+<meta name="theme-color" content="#12222e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Bakım Takip</title>
+<style>
+:root{--bg:#eceff1;--card:#fff;--ink:#1c2630;--mute:#66737f;--line:#d5dbe0;--steel:#2d5a78;--steel-ink:#fff;--late:#c93a24;--soon:#b87a0a;--ok:#2b7a56;--tint-late:#fbe6e1;--tint-soon:#faf0d9;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181e;--card:#1c242c;--ink:#e8edf1;--mute:#8d9aa6;--line:#2c3742;--steel:#6aa6cc;--steel-ink:#0f1a22;--late:#ef7a66;--soon:#e0a43a;--ok:#5cbf90;--tint-late:#3a2420;--tint-soon:#37301a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12181e;--card:#1c242c;--ink:#e8edf1;--mute:#8d9aa6;--line:#2c3742;--steel:#6aa6cc;--steel-ink:#0f1a22;--late:#ef7a66;--soon:#e0a43a;--ok:#5cbf90;--tint-late:#3a2420;--tint-soon:#37301a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:84px;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 16px 8px}
+h1{font-size:26px;margin:0;letter-spacing:-.4px}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--line);color:var(--ink);cursor:pointer}
+button.pri{background:var(--steel);color:var(--steel-ink);font-weight:600}
+button.danger{background:var(--tint-late);color:var(--late)}
+button.ghost{background:transparent;color:var(--mute)}
+main{padding:0 14px}
+.sum{display:flex;gap:10px;margin:6px 0 12px}
+.sum div{flex:1;background:var(--card);border-radius:12px;padding:10px 12px}
+.sum b{display:block;font-size:20px}
+.sum span{color:var(--mute);font-size:13px}
+.item{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;border-left:5px solid var(--line)}
+.item.late{border-left-color:var(--late)}.item.soon{border-left-color:var(--soon)}.item.ok{border-left-color:var(--ok)}
+.item .t{flex:1;min-width:0}
+.item .t strong{display:block;overflow-wrap:anywhere}
+.item .t small{color:var(--mute)}
+.due{font-size:13px;font-weight:600;white-space:nowrap}
+.late .due{color:var(--late)}.soon .due{color:var(--soon)}.ok .due{color:var(--ok)}
+.empty{text-align:center;color:var(--mute);padding:40px 20px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border-radius:0;padding:14px 4px;color:var(--mute);font-size:15px}
+nav button.on{color:var(--steel);font-weight:700;box-shadow:inset 0 3px 0 var(--steel)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:20}
+#modal[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input.err,select.err{border-color:var(--late)}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.sheet.tall{min-height:72%}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.st{flex:1;text-align:center;font-size:13px;padding:6px 0;border-bottom:3px solid var(--line);color:var(--mute)}
+.st.on{border-color:var(--steel);color:var(--steel);font-weight:700}.st.dn{border-color:var(--ok)}
+.pick{display:block;width:100%;text-align:left;background:var(--bg);margin-bottom:8px;padding:14px;font-size:17px;border:2px solid transparent}
+.pick small{display:block;color:var(--mute);font-size:13px}.pick.sel{border-color:var(--steel)}
+.inl{display:flex;gap:8px;margin-top:6px}.inl input{margin:0}
+.ph{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.th{position:relative}
+.th img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:var(--line)}
+.th button{position:absolute;top:3px;right:3px;padding:0 9px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff}
+.cam{display:block;text-align:center;background:var(--steel);color:var(--steel-ink);font-weight:600;border-radius:12px;padding:16px;font-size:17px;margin:0 0 10px}
+.mat{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.mat span{flex:1}.mat b{min-width:24px;text-align:center}.mat.used span{font-weight:700}.mat button{width:44px;padding:9px 0}
+.two{display:flex;gap:8px}.two .pick{text-align:center}
+.hint{color:var(--mute);font-size:14px}.where{font-weight:700;margin:0 0 4px;color:var(--steel)}.err-t{color:var(--late);font-size:14px}
+.thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--line)}.sec{margin:14px 2px 6px;font-size:14px;color:var(--mute)}
+.alert{border-radius:12px;padding:11px 14px;margin:0 0 10px;font-weight:600;cursor:pointer}
+.alert.late{background:var(--tint-late);color:var(--late)}.alert.soon{background:var(--tint-soon);color:var(--soon)}
+h3{font-size:15px;margin:12px 0 8px}
+.mat span{cursor:pointer}.mat span small{display:block;color:var(--mute);font-size:12px;font-weight:400}.mat span small.low{color:var(--late)}
+.medit{padding:8px 0;border-bottom:1px solid var(--line)}.medit input{margin:0 0 8px}.medit .inl input{margin:0 0 8px}
+.ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);flex:none}.ck.on{background:var(--steel);border-color:var(--steel)}
+.selbar{position:fixed;left:12px;right:12px;bottom:calc(62px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:5}
+.selbar button{flex:1;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.25)}.selbar button.danger{background:var(--late);color:#fff}
+.row{flex-wrap:wrap}
+.prow{display:flex;gap:6px;margin-bottom:8px}.prow .pick{margin:0;flex:1;width:auto}.pe{width:46px;padding:0;background:var(--bg);color:var(--mute)}
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);color:#fff;transition:opacity .45s;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#ic{position:absolute;top:0;left:0;width:100%;height:62%}
+.itxt{position:relative;padding:0 28px calc(34px + env(safe-area-inset-bottom,0px))}
+.itxt h1{font-size:40px;letter-spacing:-1.2px;margin:0 0 4px}
+.itxt p{margin:0 0 6px;color:#a9bfcd;font-size:17px}
+.itxt small{display:block;color:#e0a43a;font-weight:600;margin-bottom:22px}
+#igo{width:100%;padding:17px;font-size:18px;font-weight:700;border-radius:16px;background:#e0a43a;color:#1a1204}
+/* ---- görünüm ve hareket ---- */
+:root{--hd1:#27506b;--hd2:#12222e}
+html{background:linear-gradient(var(--hd1),var(--hd1)) no-repeat 0 0/100% env(safe-area-inset-top,0px),var(--bg)}
+header{padding:14px 16px 18px;margin-bottom:12px;background:linear-gradient(135deg,var(--hd1),var(--hd2));color:#fff;border-radius:0 0 24px 24px;box-shadow:0 8px 22px rgba(10,25,35,.25)}
+#ttl{color:#fff}
+header button{background:rgba(255,255,255,.16);color:#fff}
+header #add{background:#e0a43a;color:#1a1204;font-weight:700}
+.item,.sum div{box-shadow:0 1px 2px rgba(10,25,35,.07),0 6px 16px rgba(10,25,35,.06)}
+.sum b{font-size:22px;font-variant-numeric:tabular-nums}
+button,.item,.pick{transition:transform .12s ease,background-color .2s,box-shadow .2s}
+button:active,.item:active,.pick:active{transform:scale(.96)}
+main.anim>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) backwards}
+#modal.pop{animation:fadein .22s}
+#modal.pop .sheet{animation:sheetup .34s cubic-bezier(.2,.8,.2,1)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:8px 4px}
+nav i{font-style:normal;font-size:21px;filter:grayscale(1) opacity(.65);transition:transform .25s,filter .25s}
+nav button.on i{filter:none;transform:translateY(-2px) scale(1.12);animation:pop .38s}
+.item.late .due::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--late);margin-right:6px;animation:blink 1.3s ease-in-out infinite}
+.alert.late{animation:breathe 2.4s ease-in-out infinite}
+.empty::before{content:'🔧';display:block;font-size:44px;margin-bottom:6px;animation:float 3s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:translateY(-3px) scale(1.2)}100%{transform:translateY(-2px) scale(1.12)}}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.5)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* ---- arka plan ---- */
+body{background:transparent}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(64px);opacity:.22;will-change:transform}
+.o1{width:280px;height:280px;background:#3b7fa8;top:6%;left:-90px;animation:drift1 24s ease-in-out infinite alternate}
+.o2{width:220px;height:220px;background:#e0a43a;top:52%;right:-80px;animation:drift2 28s ease-in-out infinite alternate}
+.o3{width:240px;height:240px;background:#2b9a76;bottom:-70px;left:22%;animation:drift3 30s ease-in-out infinite alternate}
+.g{position:absolute;color:var(--steel);opacity:.08;will-change:transform}
+.g svg{display:block;width:100%;height:100%}
+.g1{width:300px;height:300px;top:12%;right:-110px;animation:spin 70s linear infinite}
+.g2{width:210px;height:210px;bottom:14%;left:-70px;animation:spin 52s linear infinite reverse}
+.b{position:absolute;bottom:-24px;border-radius:50%;border:1.5px solid var(--steel);opacity:0;animation:bub 16s linear infinite}
+@keyframes drift1{from{transform:translate(0,0)}to{transform:translate(90px,120px)}}
+@keyframes drift2{from{transform:translate(0,0)}to{transform:translate(-110px,-90px)}}
+@keyframes drift3{from{transform:translate(0,0)}to{transform:translate(120px,-70px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bub{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:.32}100%{transform:translate(26px,-112vh) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.b{display:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{padding:10px 16px;border-radius:99px;background:var(--bg);border:2px solid var(--line);font-size:16px}
+.chip.on{background:var(--steel);color:var(--steel-ink);border-color:var(--steel);font-weight:600}
+.vchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}.vchips .chip{white-space:nowrap;flex:none;padding:8px 14px}.chip small{opacity:.7}
+.fbar{display:flex;gap:8px;margin:0 0 8px}.fbar button{padding:7px 12px;background:var(--card)}
+.fpanel{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.fpanel label{margin-bottom:8px}
+#lock{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);color:#fff;display:flex;align-items:center;justify-content:center}
+.lk{width:min(320px,86vw);text-align:center}.lkt{font-size:26px;font-weight:700;margin-bottom:6px}.lks{color:#e0a43a;min-height:22px;margin-bottom:18px;font-weight:600}
+.dots{display:flex;justify-content:center;gap:14px;margin-bottom:26px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #a9bfcd}.dots i.on{background:#e0a43a;border-color:#e0a43a}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.keys button{height:68px;border-radius:50%;font-size:26px;background:rgba(255,255,255,.12);color:#fff}.keys span{display:block}
+.lkc{margin-top:16px;color:#a9bfcd}#lock.shake .lk{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c2630;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(30px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}
+#toast.on{transform:none;opacity:1;pointer-events:auto}#toast button{background:#e0a43a;color:#1a1204;font-weight:700}
+#off{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-90px);z-index:40;background:#c93a24;color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;transition:transform .3s}#off.on{transform:translate(-50%,0)}
+#syn{display:block;font-size:12px;color:#bcd2e0;margin-top:2px;max-width:62vw;overflow-wrap:anywhere}
+#login{position:fixed;inset:0;z-index:61;background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);color:#fff;display:flex;align-items:center;justify-content:center}
+#login input{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);margin-bottom:10px;text-align:left}
+#login input::placeholder{color:#a9bfcd}
+[hidden]{display:none!important}
+#orgn{display:block;font-size:11px;letter-spacing:.5px;color:#e0a43a;font-weight:700;margin-bottom:2px}
+#orgsel{position:fixed;inset:0;z-index:62;background:rgba(5,12,18,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;justify-content:center;animation:fadein .2s}
+.orgcard{width:min(340px,88vw);background:#17303f;border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:22px 18px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:rise .3s cubic-bezier(.2,.8,.2,1)}
+.orgcard .lks{color:#bcd2e0;font-weight:500;margin-bottom:16px}
+.orgbtn small{display:block;font-size:11px;font-weight:600;color:#e0a43a;margin-top:3px}
+.orgbtn{display:block;width:100%;padding:20px 14px;margin-bottom:12px;font-size:17px;font-weight:700;background:rgba(255,255,255,.12);color:#fff;border-radius:16px;border:1px solid rgba(255,255,255,.2)}
+#orgsel.solid{background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="g g1"></div><div class="g g2"></div></div>
+<header><div><small id="orgn"></small><h1 id="ttl"></h1><small id="syn"></small></div><div style="display:flex;gap:8px"><button id="acc" aria-label="Hesap ve ayarlar">👤</button><button id="selb">Seç</button><button class="pri" id="add">+ Ekle</button></div></header>
+<main id="main"></main>
+<nav><button data-tab="job"><i>🛠</i>İşler</button><button data-tab="plan"><i>📅</i>Plan</button><button data-tab="mat"><i>📦</i>Malzeme</button><button data-tab="log"><i>🧾</i>Kayıtlar</button></nav>
+<div id="modal" hidden></div>
+<div id="intro"><canvas id="ic"></canvas><div class="itxt"><h1>Bakım Takip</h1><p>Hafik sulama birlikleri · arıza ve malzeme kaydı</p><small id="istat"></small><button id="igo">Giriş</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const ORGS={zara:'HAFİK-ZARA SULAMA BİRLİĞİ',ozen:'HAFİK-ÖZEN SULAMA BİRLİĞİ'};
+let ORG='zara';try{const o=localStorage.getItem('bakim-org');if(ORGS[o])ORG=o}catch(e){}
+const K=ORG==='zara'?'bakim-takip-v1':'bakim-takip-v1-'+ORG;
+const SK=ORG==='zara'?'bakim-sync':'bakim-sync-'+ORG;
+let wiping=false;
+let S={eq:[],tasks:[],logs:[],jobs:[],mats:[]},tab='job';
+try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}
+S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];
+const SEED=[["S0 · 26+089.60","CANOVA"],["S0 · 26+545.06","CANOVA"],["S0 · 26+958.37","CANOVA"],["S0 · 27+365.94","CANOVA"],["S0 · 27+815.75","CANOVA"],["S0-1 · 0+117.24","AHMETBAŞYURT"],["S0-1 · 0+372.83","AHMETBAŞYURT"],["S0-1 · 0+498.64","AHMETBAŞYURT"],["S0-1 · 0+748.08","AHMETBAŞYURT"],["S0-2 · 0+144.38","AHMETBAŞYURT"],["S0-2 · 0+471.38","AHMETBAŞYURT"],["S0-2 · 0+891.02","AHMETBAŞYURT"],["S0-2 · 1+253.50","AHMETBAŞYURT"],["S0-2 · 1+631.45","AHMETBAŞYURT"],["S0-2 · 1+943.36","AHMETBAŞYURT"],["S0-2 · 2+334.16","AHMETBAŞYURT"],["S0-2 · 2+567.39","AHMETBAŞYURT"],["S0-2-1 · 0+232.42","AHMETBAŞYURT"],["S0-3 · 0.332.73","AHMETBAŞYURT"],["S0-3 · 0+530.71","AHMETBAŞYURT"],["S0-3 · 0+862.51","AHMETBAŞYURT"],["S0-3 · 1+210.15","AHMETBAŞYURT"],["S0-3 · 1+382.01","AHMETBAŞYURT"],["S0-3 · 1+714.15","AHMETBAŞYURT"],["S0-4 · 0+379.98","AHMETBAŞYURT"],["S0-4 · 0+559.98","AHMETBAŞYURT"],["S0-4 · 0+792.86","EKİNLİ"],["S0-4 · 1+255.24","EKİNLİ"],["S0-4 · 1+457.24","EKİNLİ"],["S0-4 · 1+806.54","EKİNLİ"],["S0-4 · 2+107","EKİNLİ"],["S0-4 · 2+309.01","EKİNLİ"],["S0-4 · 2+501.29","EKİNLİ"],["S0-4 · 2+953.26","EKİNLİ"],["S0-4 · 3+370.25","EKİNLİ"],["S0-4-1 · 0+586.28","AHMETBAŞYURT"],["S0-4-1 · 0+770.42","AHMETBAŞYURT"],["S0-4-1-1 · 0+281.72","AHMETBAŞYURT"],["S0-4-1-1 · 0+495","AHMETBAŞYURT"],["S0-5 · 0+125.70","EKİNLİ"],["S0-5 · 0+322.88","AHMETBAŞYURT"],["S0-5 · 0+683.41","AHMETBAŞYURT"],["S0-5 · 0+943.57","AHMETBAŞYURT"],["S0-6 · 0+403.38","EKİNLİ"],["S0-6 · 0+685.47","EKİNLİ"],["S0-6-1 · 0+015","EKİNLİ"],["S0-6-1 · 0+432.68","EKİNLİ"],["S0-6-1 · 0+910.50","EKİNLİ"],["S0-7 · 0+747.63","EKİNLİ"],["S0-7-1 · 0+293.34","EKİNLİ"],["S0-7-2 · 0+654.11","EKİNLİ"],["S0-7-2-1 · 0+236.98","EKİNLİ"],["S0-7-2-2 · 0+120.70","EKİNLİ"],["S0-8 · 0+192.54","YARHİSAR"],["S0-8 · 0+507.83","YARHİSAR"],["S0-8 · 0+795.04","YARHİSAR"],["S0-8 · 1+071.08","YARHİSAR"],["S0-8 · 1+350.93","YARHİSAR"],["S0-8 · 1+675.58","YARHİSAR"],["S0-8 · 1+987.39","YARHİSAR"],["S0-9 · 2+680.08","YARHİSAR"],["S0-9-1 · 0+141.01","ÇİMENYENİCE"],["S0-9-1 · 0+536.77","ÇİMENYENİCE"],["S0-9-2 · 0+162.04","ÇİMENYENİCE"],["S0-9-2 · 0+341.78","ÇİMENYENİCE"],["S0-9-3 · 0+070.01","YARHİSAR"],["S0-9-3 · 0+291.93","YARHİSAR"],["S0-9-4 · 0+195.65","YARHİSAR"],["S0-9-5 · 0+073.93","YARHİSAR"],["S0-9-5 · 0+355.04","YARHİSAR"],["S0-9-5 · 0+686.79","YARHİSAR"],["S0-10 · 0+270.68","YARHİSAR"],["S0-10 · 0+664.43","YARHİSAR"],["S0-10 · 0+965.14","YARHİSAR"],["S0-10 · 1+199.24","YARHİSAR"],["S0-10 · 1+561.17","YARHİSAR"],["S0-10-1 · 0+223.08","YARHİSAR"],["S0-11 · 0+184.93","YARHİSAR"],["S0-11 · 0+478.94","YARHİSAR"],["S0-11 · 0+661.52","YARHİSAR"],["S0-11-1 · 0+106.60","YARHİSAR"],["S0-12 · 0+234.30","YARHİSAR"],["S0-12 · 0+545.48","YARHİSAR"],["S0-12 · 0+873.60","YARHİSAR"],["S0-13 · 0+237.77","YARHİSAR"],["S0-14 · 0+353.96","YARHİSAR"],["S0-14 · 0+444.58","YARHİSAR"],["S0-14 · 0+784.37","YARHİSAR"],["S0-14 · 1+106.18","YARHİSAR"],["S0-15 · 0+015","YARHİSAR"],["S0-15 · 0+213.33","YARHİSAR"],["S0-15 · 0+673.47","YARHİSAR"],["S0-15 · 0+916.07","YARHİSAR"],["S0-15 · 1+566.85","YARHİSAR"],["S0-15-1 · 0+136.82","YARHİSAR"],["S1 · 0+107.86","AHMETBAŞYURT"],["S1 · 0+394.69","KARŞIYAKA"],["S1 · 0+830.61","KARŞIYAKA"],["S1 · 1+163.55","KARŞIYAKA"],["S1 · 1+470.59","KARŞIYAKA"],["S1 · 2+726.47","ŞEYHMERZUBAN"],["S1 · 3+012.55","ŞEYHMERZUBAN"],["S1 · 3+458.88","ŞEYHMERZUBAN"],["S1 · 3+742.05","ŞEYHMERZUBAN"],["S1 · 4+347.83","KADRİYE"],["S1 · 4+911.31","KADRİYE"],["S1 · 5+363.38","KADRİYE"],["S1 · 5+847.74","EKİNLİ"],["S1 · 6+393.97","EKİNLİ"],["S1 · 7+047.20","EKİNLİ"],["S1 · 7+540.13","EKİNLİ"],["S1 · 8+172.28","EKİNLİ"],["S1 · 8+689.58","EKİNLİ"],["S1 · 9+130.40","EKİNLİ"],["S1 · 9+488.63","EKİNLİ"],["S1-1 · 0+169.32","KARŞIYAKA"],["S1-1 · 0+478.81","KARŞIYAKA"],["S1-2 · 0+122.58","ŞEYHMERZUBAN"],["S1-2 · 0+715.52","ŞEYHMERZUBAN"],["S1-2 · 1+046.19","ŞEYHMERZUBAN"],["S1-2 · 1+709.70","ŞEYHMERZUBAN"],["S1-2-1 · 0+468.53","ŞEYHMERZUBAN"],["S1-2-1-1 · 0+129.33","ŞEYHMERZUBAN"],["S1-2-1-2 · 0+078.87","ŞEYHMERZUBAN"],["S1-2-2 · 0+199.49","ŞEYHMERZUBAN"],["S1-2-3 · 0+232.36","ŞEYHMERZUBAN"],["S1-2-4 · 0+129.60","ŞEYHMERZUBAN"],["S1-3 · 0+295.29","ŞEYHMERZUBAN"],["S1-4 · 0+149.86","ŞEYHMERZUBAN"],["S1-4 · 0+401","ŞEYHMERZUBAN"],["S1-5 · 0+230.87","KADRİYE"],["S1-6 · 0+213.85","KADRİYE"],["S1-6 · 0+497.95","KADRİYE"],["S1-7 · 0+462.57","EKİNLİ"],["S1-7 · 0+712.58","EKİNLİ"],["S1-7 · 1+077.53","EKİNLİ"],["S1-7 · 1+468.68","EKİNLİ"],["S1-7-1 · 0+441.15","EKİNLİ"],["S1-7-1 · 0+797.22","EKİNLİ"],["S1-7-1-1 · 0+180.12","EKİNLİ"],["S1-7-1-1 · 0+399.61","EKİNLİ"],["S1-7-2 · 0+330.26","EKİNLİ"],["S1-7-3 · 0+254.62","EKİNLİ"],["S1-8 · 0+203.97","EKİNLİ"],["S1-8 · 0+714.17","EKİNLİ"],["S1-8 · 1+208.94","EKİNLİ"],["S1-8 · 1+848","EKİNLİ"],["S1-8 · 2+072.09","EKİNLİ"],["S1-8 · 2+207.35","EKİNLİ"],["S1-8 · 2+533.01","EKİNLİ"],["S1-8 · 2+843.96","EKİNLİ"],["S2 · 1+600","CANOVA"],["S2 · 4+000","CANOVA"],["S2 · 4+600","CANOVA"],["S2 · 9+000","YARHİSAR"],["S2 · 9+600","YARHİSAR"],["S2 · 12+500","YARHİSAR"],["S2 · 13+100","YARHİSAR"],["S2 · 14+750","YARHİSAR"],["S2 · 15+200","YARHİSAR"],["S2 · 17+200","DIŞKAPI"],["S2 · 17+700","DIŞKAPI"],["S2 · 18+200","DIŞKAPI"],["S2 · 19+200","DIŞKAPI"],["S2 · 19+600","DIŞKAPI"],["S2 · 20+200","DIŞKAPI"],["S2 · 20+700","DIŞKAPI"],["S2-1 · 0+140","CANOVA"],["S2-1 · 0+510","CANOVA"],["S2-1 · 0+700","CANOVA"],["S2-1 · 1+200","CANOVA"],["S2-1 · 2+052.99","CANOVA"],["S2-2 · 0+289.98","CANOVA"],["S2-2 · 0+600","CANOVA"],["S2-2 · 0+800","CANOVA"],["S2-2 · 1+031.24","CANOVA"],["S2-3 · 0+616.97","CANOVA"],["S2-4 · 0+800","CANOVA"],["S2-4 · 1+200","CANOVA"],["S2-4 · 1+600","CANOVA"],["S2-4 · 1+952.81","CANOVA"],["S2-4-1 · 0+200","CANOVA"],["S2-4-1 · 0+600","CANOVA"],["S2-4-1 · 0+734.94","CANOVA"],["S2-4-1-1 · 0+292.70","CANOVA"],["S2-4-2 · 0+400","CANOVA"],["S2-4-2 · 0+938.42","CANOVA"],["S2-4-3 · 0+355.09","CANOVA"],["S2-5 · 0+200","CANOVA"],["S2-5 · 0+563.63","CANOVA"],["S2-6 · 0+200","CANOVA"],["S2-6 · 0+788.44","CANOVA"],["S2-7 · 0+300","CANOVA"],["S2-7 · 0+800","CANOVA"],["S2-7 · 1+150","CANOVA"],["S2-7 · 1+500","CANOVA"],["S2-7 · 1+938.84","CANOVA"],["S2-8 · 0+200","ÇİMENYENİCE"],["S2-8 · 0+900","ÇİMENYENİCE"],["S2-8 · 1+300","ÇİMENYENİCE"],["S2-8 · 1+800","ÇİMENYENİCE"],["S2-8 · 2+325.20","ÇİMENYENİCE"],["S2-9 · 0+257.76","ÇİMENYENİCE"],["S2-9 · 0+800","ÇİMENYENİCE"],["S2-9 · 1+100","ÇİMENYENİCE"],["S2-9 · 1+700","ÇİMENYENİCE"],["S2-9 · 2+200","ÇİMENYENİCE"],["S2-9 · 2+700","ÇİMENYENİCE"],["S2-9 · 3+100","ÇİMENYENİCE"],["S2-9 · 3+600","ÇİMENYENİCE"],["S2-9 · 4+113.09","ÇİMENYENİCE"],["S2-10 · 0+139.27","ÇİMENYENİCE"],["S2-10 · 0+400","ÇİMENYENİCE"],["S2-10 · 0+700","ÇİMENYENİCE"],["S2-10 · 1+100","ÇİMENYENİCE"],["S2-10 · 1+600","ÇİMENYENİCE"],["S2-10 · 1+900","ÇİMENYENİCE"],["S2-10 · 2+400","YARHİSAR"],["S2-10 · 2+900","YARHİSAR"],["S2-10 · 3+500","YARHİSAR"],["S2-10 · 3+900","YARHİSAR"],["S2-10 · 4+300","YARHİSAR"],["S2-10 · 5+000","YARHİSAR"],["S2-10 · 5+500","YARHİSAR"],["S2-10 · 6+069.64","YARHİSAR"],["S2-11 · 0+300","ÇİMENYENİCE"],["S2-11 · 0+700","ÇİMENYENİCE"],["S2-11 · 1+245.77","ÇİMENYENİCE"],["S2-12 · 0+200","ÇİMENYENİCE"],["S2-12 · 0+600","ÇİMENYENİCE"],["S2-12 · 1+151.50","ÇİMENYENİCE"],["S2-13 · 0+100","ÇİMENYENİCE"],["S2-13 · 0+400","ÇİMENYENİCE"],["S2-13 · 0+700","ÇİMENYENİCE"],["S2-13 · 1+000","ÇİMENYENİCE"],["S2-13 · 1+400","ÇİMENYENİCE"],["S2-13 · 2+000","YARHİSAR"],["S2-13 · 2+487.48","YARHİSAR"],["S2-14 · 0+200","ÇİMENYENİCE"],["S2-14 · 0+700","ÇİMENYENİCE"],["S2-14 · 1+100","ÇİMENYENİCE"],["S2-14 · 1+500","ÇİMENYENİCE"],["S2-14 · 2+000","ÇİMENYENİCE"],["S2-14 · 2+413.17","ÇİMENYENİCE"],["S2-15 · 0+300","ÇİMENYENİCE"],["S2-15 · 1+000","ÇİMENYENİCE"],["S2-15 · 1+400","YARHİSAR"],["S2-15 · 1+800","YARHİSAR"],["S2-15 · 2+300","YARHİSAR"],["S2-15 · 2+742.71","YARHİSAR"],["S2-16 · 0+840","YARHİSAR"],["S2-16 · 1+400","YARHİSAR"],["S2-16 · 1+850","YARHİSAR"],["S2-16 · 2+433.73","YARHİSAR"],["S2-16-1 · 0+100","YARHİSAR"],["S2-16-1 · 0+485.50","YARHİSAR"],["S2-17 · 0+100","YARHİSAR"],["S2-17 · 0+600","YARHİSAR"],["S2-18 · 0+020.0","YARHİSAR"],["S2-18 · 0+440.0","YARHİSAR"],["S2-18 · 1+075","YARHİSAR"],["S2-18 · 1+500","YARHİSAR"],["S2-18 · 1+800","YARHİSAR"],["S2-18 · 2+300","YARHİSAR"],["S2-18 · 2+600","YARHİSAR"],["S2-18 · 2+777.74","YARHİSAR"],["S2-18-1 · 0+400","YARHİSAR"],["S2-18-1 · 0+800","YARHİSAR"],["S2-18-1 · 1+400","YARHİSAR"],["S2-18-1 · 1+877.99","YARHİSAR"],["S2-19 · 0+200","YARHİSAR"],["S2-19 · 0+750","YARHİSAR"],["S2-19 · 1+443.06","YARHİSAR"],["S2-19 · 2+029.72","YARHİSAR"],["S2-19 · 2+150.0","YARHİSAR"],["S2-19 · 2+500","YARHİSAR"],["S2-19 · 3+073.42","YARHİSAR"],["S2-19-1 · 0+459.47","YARHİSAR"],["S2-19-1 · 0+948.61","YARHİSAR"],["S2-19-1-1 · 0+300","YARHİSAR"],["S2-19-1-1 · 0+738.85","YARHİSAR"],["S2-20 · 0+200","YARHİSAR"],["S2-20 · 0+600","YARHİSAR"],["S2-20 · 1+100","YARHİSAR"],["S2-20 · 2+100","ALÇIÖREN"],["S2-20 · 2+600","TAVŞANLI"],["S2-20 · 3+700","TAVŞANLI"],["S2-20 · 4+700","TAVŞANLI"],["S2-20 · 5+700","TAVŞANLI"],["S2-20 · 6+300","TAVŞANLI"],["S2-20 · 6+850","TAVŞANLI"],["S2-20 · 7+300","TAVŞANLI"],["S2-20 · 7+767.76","DIŞKAPI"],["S2-20-1 · 0+150","YARHİSAR"],["S2-20-1 · 0+700","YARHİSAR"],["S2-20-1 · 1+100","DIŞKAPI"],["S2-20-1 · 1+564","DIŞKAPI"],["S2-20-2 · 0+450","YARHİSAR"],["S2-20-2 · 0+850","YARHİSAR"],["S2-20-2 · 1+200","YARHİSAR"],["S2-20-2 · 1+800","ALÇIÖREN"],["S2-20-2 · 2+250","ALÇIÖREN"],["S2-20-2 · 2+600","DIŞKAPI"],["S2-20-2 · 2+900","DIŞKAPI"],["S2-20-2 · 3+375.15","DIŞKAPI"],["S2-20-3 · 0+300","DIŞKAPI"],["S2-20-3 · 0+614.41","DIŞKAPI"],["S2-20-4 · 0+800","DIŞKAPI"],["S2-20-4 · 1+300","DIŞKAPI"],["S2-20-4 · 1+928.86","DIŞKAPI"],["S2-20-4-1 · 0+100","DIŞKAPI"],["S2-20-4-1 · 0+527.29","DIŞKAPI"],["S2-20-4-2 · 0+311.51","DIŞKAPI"],["S2-20-5 · 0+300","DIŞKAPI"],["S2-20-5 · 0+900","DIŞKAPI"],["S2-20-5 · 1+400","DIŞKAPI"],["S2-20-5 · 1+891.25","TAVŞANLI"],["S2-20-6 · 0+855.85","TAVŞANLI"],["S2-20-6-1 · 0+150","TAVŞANLI"],["S2-20-6-1 · 0+750","TAVŞANLI"],["S2-20-6-1 · 1+200","TAVŞANLI"],["S2-20-6-1 · 1+600","TAVŞANLI"],["S2-20-6-1 · 2+164.03","TAVŞANLI"],["S2-20-7 · 0+400","TAVŞANLI"],["S2-20-7 · 1+050","DIŞKAPI"],["S2-20-7 · 1+400","DIŞKAPI"],["S2-20-7 · 1+854.17","DIŞKAPI"],["S2-20-7-1 · 0+470.39","DIŞKAPI"],["S2-20-8 · 0+554.58","DIŞKAPI"],["S2-21 · 0+100","YARHİSAR"],["S2-21 · 0+500","YARHİSAR"],["S2-21 · 1+100","YARHİSAR"],["S2-21 · 1+700","DIŞKAPI"],["S2-21 · 2+400","DIŞKAPI"],["S2-21 · 3+100","DIŞKAPI"],["S2-21 · 3+500","DIŞKAPI"],["S2-21 · 4+100","DIŞKAPI"],["S2-21 · 4+500","DIŞKAPI"],["S2-21 · 5+000","DIŞKAPI"],["S2-21 · 5+400","DIŞKAPI"],["S2-21 · 5+800","DIŞKAPI"],["S2-21 · 6+700","DIŞKAPI"],["S2-21 · 7+300","DIŞKAPI"],["S2-21 · 7+900","DIŞKAPI"],["S2-21 · 8+500","DIŞKAPI"],["S2-21 · 9+150","DIŞKAPI"],["S2-21 · 9+550","DIŞKAPI"],["S2-21 · 10+000","DIŞKAPI"],["S2-21 · 10+500","DIŞKAPI"],["S2-21 · 11+000","DIŞKAPI"],["S2-21 · 11+516.92","DIŞKAPI"],["S2-21-1 · 0+300","DIŞKAPI"],["S2-21-1 · 0+600","DIŞKAPI"],["S2-21-1 · 1+211.76","YARHİSAR"],["S2-21-2 · 0+368.89","DIŞKAPI"],["S2-21-3 · 0+550","DIŞKAPI"],["S2-21-3 · 1+000","DIŞKAPI"],["S2-21-3 · 1+500","DIŞKAPI"],["S2-21-3 · 1+850","DIŞKAPI"],["S2-21-3 · 2+163.13","DIŞKAPI"],["S2-21-3 · 2+555.25","DIŞKAPI"],["S2-21-4 · 0+698.35","DIŞKAPI"],["S2-21-5 · 0+030.00","DIŞKAPI"],["S2-21-5 · 0+700","DIŞKAPI"],["S2-21-5 · 1+400","DIŞKAPI"],["S2-21-5 · 1+800","DIŞKAPI"],["S2-21-5 · 2+000","DIŞKAPI"],["S2-21-5 · 2+429.89","DIŞKAPI"],["S2-21-6 · 0+400","DIŞKAPI"],["S2-21-6 · 0+800","DIŞKAPI"],["S2-21-6 · 1+258.85","DIŞKAPI"],["S2-21-7 · 0+526.36","DIŞKAPI"],["S2-22 · 0+100","YARHİSAR"],["S2-22 · 0+600","YARHİSAR"],["S2-22 · 1+000","YARHİSAR"],["S2-22 · 1+500","YARHİSAR"],["S2-23 · 0+234.93","YARHİSAR"],["S2-23 · 0+800","YARHİSAR"],["S2-23 · 1+355.70","DIŞKAPI"],["S2-24 · 0+200","YARHİSAR"],["S2-24 · 0+550.87","YARHİSAR"],["S2-24 · 0+900","YARHİSAR"],["S2-24 · 1+468.43","YARHİSAR"],["S2-24-1 · 0+563.47","YARHİSAR"],["S2-25 · 0+150","DIŞKAPI"],["S2-25 · 0+500","DIŞKAPI"],["S2-25 · 0+900","YARHİSAR"],["S2-25 · 1+300","YARHİSAR"],["S2-25 · 1+704.38","YARHİSAR"],["S2-26 · 0+300","DIŞKAPI"],["S2-26 · 0+700","DIŞKAPI"],["S2-26 · 1+000","YARHİSAR"],["S2-26 · 1+400","YARHİSAR"],["S2-26 · 1+800","YARHİSAR"],["S2-26 · 2+074.22","YARHİSAR"],["S2-27 · 0+250","DIŞKAPI"],["S2-27 · 0+600","ÇAY"],["S2-27 · 0+950","ÇAY"],["S2-27 · 1+300","ÇAY"],["S2-27 · 2+000","DIŞKAPI"],["S2-27 · 2+450","DIŞKAPI"],["S2-27 · 2+600","DIŞKAPI"],["S2-27 · 3+066.36","DIŞKAPI"],["S2-28 · 0+279.96","ÇAY"],["S2-29 · 0+150","ÇAY"],["S2-29 · 0+725.88","ÇAY"],["S3 · 0+850.75","CANOVA"],["S3 · 1+900","CANOVA"],["S3 · 2+400","CANOVA"],["S3 · 2+900","CANOVA"],["S3 · 3+500","YARHİSAR"],["S3 · 4+500","YARHİSAR"],["S3 · 4+700","YARHİSAR"],["S3 · 5+250","YARHİSAR"],["S3 · 5+550","YARHİSAR"],["S3 · 6+565.29","YARHİSAR"],["S3 · 6+900","YARHİSAR"],["S3 · 7+739.42","YARHİSAR"],["S3 · 8+409.17","YARHİSAR"],["S3 · 8+900","YARHİSAR"],["S3 · 9+051.33","YARHİSAR"],["S3 · 9+700","YARHİSAR"],["S3 · 10+300","GÜNYAMAÇ"],["S3 · 10+850","GÜNYAMAÇ"],["S3 · 14+400","ÇAY"],["S3 · 14+743.72","ÇAY"],["S3 · 15+079.36","ÇAY"],["S3 · 15+503.03","ÇAY"],["S3-1 · 0+150","CANOVA"],["S3-1 · 0+400","CANOVA"],["S3-1 · 0+620.80","CANOVA"],["S3-2 · 0+156.76","CANOVA"],["S3-3 · 0+185.81","CANOVA"],["S3-4 · 0+158.40","CANOVA"],["S3-5 · 0+248.79","YARHİSAR"],["S3-6 · 0+400","YARHİSAR"],["S3-6 · 0+747.18","YARHİSAR"],["S3-6 · 0+918.03","YARHİSAR"],["S3-6-1 · 0+121.68","YARHİSAR"],["S3-6-2 · 0+147.06","YARHİSAR"],["S3-7 · 0+100","YARHİSAR"],["S3-7 · 0+300","YARHİSAR"],["S3-7 · 0+484.61","YARHİSAR"],["S3-8 · 0+400","YARHİSAR"],["S3-8 · 0+761.02","YARHİSAR"],["S3-9 · 0+200","YARHİSAR"],["S3-9 · 0+513.88","YARHİSAR"],["S3-10 · 0+216.47","YARHİSAR"],["S3-11 · 0+200","YARHİSAR"],["S3-11 · 0+406.57","YARHİSAR"],["S3-12 · 0+300","YARHİSAR"],["S3-12 · 0+400","YARHİSAR"],["S3-12 · 0+581.55","YARHİSAR"],["S3-13 · 0+100","YARHİSAR"],["S3-13 · 1+000","YARHİSAR"],["S3-13 · 1+400","YARHİSAR"],["S3-13 · 1+519.25","YARHİSAR"],["S3-13-1 · 0+200","YARHİSAR"],["S3-13-1 · 0+420.82","YARHİSAR"],["S3-13-2 · 0+183.13","YARHİSAR"],["S3-14 · 0+200","YARHİSAR"],["S3-14 · 0+500","YARHİSAR"],["S3-14 · 0+800","YARHİSAR"],["S3-14 · 1+000","YARHİSAR"],["S3-14 · 1+290.43","YARHİSAR"],["S3-15 · 0+100","YARHİSAR"],["S3-15 · 0+600","YARHİSAR"],["S3-15 · 0+823.91","YARHİSAR"],["S3-16 · 0+100","YARHİSAR"],["S3-16 · 0+345.61","YARHİSAR"],["S3-17 · 0+400","GÜNYAMAÇ"],["S3-17 · 0+650","GÜNYAMAÇ"],["S3-17 · 1+192.31","GÜNYAMAÇ"],["S3-18 · 0+776.22","GÜNYAMAÇ"],["S3-18-1 · 0+155.60","GÜNYAMAÇ"],["S3-18-2 · 0+100.00","GÜNYAMAÇ"],["S3-18-2 · 0+400.00","GÜNYAMAÇ"],["S3-18-2 · 0+745.56","GÜNYAMAÇ"],["S3-19 · 0+300.00","GÜNYAMAÇ"],["S3-19 · 1+411.83","GÜNYAMAÇ"],["S3-19-1 · 0+234.57","GÜNYAMAÇ"],["S3-19-2 · 0+270.00","GÜNYAMAÇ"],["S3-19-2 · 0+470.88","GÜNYAMAÇ"],["S3-20 · 0+200","GÜNYAMAÇ"],["S3-20 · 0+600","GÜNYAMAÇ"],["S3-20 · 1+210.57","GÜNYAMAÇ"],["S3-20 · 1+549.59","GÜNYAMAÇ"],["S3-20-1 · 0+229.10","GÜNYAMAÇ"],["S3-20-2 · 0+142.47","GÜNYAMAÇ"],["S3-21 · 0+200","GÜNYAMAÇ"],["S3-21 · 0+400","GÜNYAMAÇ"],["S3-21 · 0+906.46","GÜNYAMAÇ"],["S3-21-1 · 0+200","GÜNYAMAÇ"],["S3-21-1 · 1+000","GÜNYAMAÇ"],["S3-21-1 · 1+500","GÜNYAMAÇ"],["S3-21-1 · 1+699.85","GÜNYAMAÇ"],["S3-21-1-1 · 0+123.65","GÜNYAMAÇ"],["S3-21-1-2 · 0+200.00","GÜNYAMAÇ"],["S3-21-1-2 · 0+500","GÜNYAMAÇ"],["S3-21-1-2 · 0+927.34","GÜNYAMAÇ"],["S3-22 · 0+100","GÜNYAMAÇ"],["S3-22 · 0+600","GÜNYAMAÇ"],["S3-22 · 1+100","GÜNYAMAÇ"],["S3-22 · 1+700","GÜNYAMAÇ"],["S3-22 · 2+156.54","GÜNYAMAÇ"],["S3-23 · 0+100","GÜNYAMAÇ"],["S3-23 · 0+400","GÜNYAMAÇ"],["S3-23 · 0+800","GÜNYAMAÇ"],["S3-23 · 1+224.16","GÜNYAMAÇ"],["S3-24 · 0+200","GÜNYAMAÇ"],["S3-24 · 0+700","GÜNYAMAÇ"],["S3-24 · 1+200","ÇAY"],["S3-24 · 1+600","ÇAY"],["S3-24 · 1+900","ÇAY"],["S3-24 · 2+200","ÇAY"],["S3-24 · 2+600","ÇAY"],["S3-24 · 2+800","ÇAY"],["S3-24 · 2+900","ÇAY"],["S3-24 · 4+100","YARHİSAR"],["S3-24 · 4+700","YARHİSAR"],["S3-24 · 5+100","YARHİSAR"],["S3-24 · 5+600","YARHİSAR"],["S3-24 · 6+100","YARHİSAR"],["S3-24 · 6+500","YARHİSAR"],["S3-24 · 7+141.24","YARHİSAR"],["S3-24-1 · 0+100","ÇAY"],["S3-24-1 · 0+600","ÇAY"],["S3-24-1 · 1+000","ÇAY"],["S3-24-1 · 1+598.52","ÇAY"],["S3-24-1-1 · 0+126.36","ÇAY"],["S3-24-1-2 · 0+196.58","ÇAY"],["S3-24-1-2 · 0+531.18","ÇAY"],["S3-24-2 · 0+100","ÇAY"],["S3-24-2 · 0+218.80","ÇAY"],["S3-24-3 · 0+158.17","YARHİSAR"],["S3-24-4 · 0+300","YARHİSAR"],["S3-24-4 · 0+796","YARHİSAR"],["S3-24-5 · 0+200","YARHİSAR"],["S3-24-5 · 0+615.51","YARHİSAR"],["S3-25 · 0+100","ÇAY"],["S3-25 · 0+400","ÇAY"],["S3-25 · 0+700","ÇAY"],["S3-25 · 1+000","ÇAY"],["S3-25 · 1+400","ÇAY"],["S3-25 · 1+700","ÇAY"],["S3-25 · 2+113.40","ÇAY"],["S3-26 · 0+300","ÇAY"],["S3-26 · 0+900","ÇAY"],["S3-26 · 1+420.37","ÇAY"]];
+const SEED_O=[["YO · 17+200","TUZHİSAR"],["YO · 23+400","KÜPECİK"],["YO · 23+700","KÜPECİK"],["Y0-1 · 0+345.87","ÖZEN"],["Y0-2 · 0+074.71","ÖZEN"],["Y0-2 · 0+542.20","ÖZEN"],["Y0-3 · 0+081.00","ÖZEN"],["Y0-3 · 0+551.51","ÖZEN"],["Y0-4 · 0+264.0","ÖZEN"],["Y0-5 · 0+030.67","KOŞUTDERE"],["Y0-5 · 0+212.73","KOŞUTDERE"],["Y0-5 · 0+497.61","KOŞUTDERE"],["Y0-5 · 0+783.32","KOŞUTDERE"],["Y0-5 · 1+238.70","KOŞUTDERE"],["Y0-5 · 1+608.99","KOŞUTDERE"],["Y0-6 · 0+246.95","KOŞUTDERE"],["Y1 · 0+056.00","KOŞUTDERE"],["Y1 · 0+352.80","KOŞUTDERE"],["Y1 · 0+900","KOŞUTDERE"],["Y1 · 1+200","KOŞUTDERE"],["Y1 · 2+757.78","KOŞUTDERE"],["Y1-1 · 0+292.68","KOŞUTDERE"],["Y1-1 · 0+605.68","KOŞUTDERE"],["Y1-2 · 0+000","KOŞUTDERE"],["Y1-2 · 0+313.00","KOŞUTDERE"],["Y1-2 · 0+502.00","KOŞUTDERE"],["Y1-3 · 0+000","KOŞUTDERE"],["Y1-3 · 0+313","KOŞUTDERE"],["Y1-3 · 0+554.70","KOŞUTDERE"],["Y2 · 0+168.00","ÇAY MAHALLESİ"],["Y2 · 0+370.36","ÇAY MAHALLESİ"],["Y2 · 2+201.00","ÇAY MAHALLESİ"],["Y2 · 2+602.37","ÇAY MAHALLESİ"],["Y2-1 · 0+313","ÇAY MAHALLESİ"],["Y2-1 · 0+571.03","ÇAY MAHALLESİ"],["Y2-2 · 0+000","ÇAY MAHALLESİ"],["Y2-2 · 1+000","ÇAY MAHALLESİ"],["Y2-2 · 1+465.17","ÇAY MAHALLESİ"],["Y2-2-1 · 0+271.21","ÇAY MAHALLESİ"],["Y2-2-2 · 0+000","ÇAY MAHALLESİ"],["Y2-2-2 · 0+208.60","ÇAY MAHALLESİ"],["Y2-3 · 0+000","ÇAY MAHALLESİ"],["Y2-3 · 0+313","ÇAY MAHALLESİ"],["Y2-3 · 0+462.97","ÇAY MAHALLESİ"],["Y2-4 · 0+278.38","ÇAY MAHALLESİ"],["Y2-5 · 0+000","ÇAY MAHALLESİ"],["Y2-5 · 0+156.50","ÇAY MAHALLESİ"],["Y2-6 · 0+156.50","ÇAY MAHALLESİ"],["Y3 · 0+029","ÇAY MAHALLESİ"],["Y3 · 0+522.78","ÇAY MAHALLESİ"],["Y3 · 0+662.79","ÇAY MAHALLESİ"],["Y3 · 1+173.28","ÇAY MAHALLESİ"],["Y3 · 1+673.28","ÇAY MAHALLESİ"],["Y3 · 2+187.28","ÇAY MAHALLESİ"],["Y3 · 2+773.28","KOÇ MAHALLESİ"],["Y3 · 3+273.28","KOÇ MAHALLESİ"],["Y3 · 3+794.14","KOÇ MAHALLESİ"],["Y3-1 · 0+236.73","ÇAY MAHALLESİ"],["Y3-1 · 0+500","ÇAY MAHALLESİ"],["Y3-1 · 1+150.01","KOÇ MAHALLESİ"],["Y3-1 · 1+484.34","KOÇ MAHALLESİ"],["Y3-1 · 1+797.34","KOÇ MAHALLESİ"],["Y3-1 · 2+110.34","KOÇ MAHALLESİ"],["Y3-1 · 2+423.34","KOÇ MAHALLESİ"],["Y3-1 · 2+736.34","KOÇ MAHALLESİ"],["Y3-1 · 3+049.34","KOÇ MAHALLESİ"],["Y3-1 · 3+331.93","KOÇ MAHALLESİ"],["Y3-1 · 3+700","KOÇ MAHALLESİ"],["Y3-1 · 4+013","KOÇ MAHALLESİ"],["Y3-1 · 4+326","KOÇ MAHALLESİ"],["Y3-1 · 4+639","KOÇ MAHALLESİ"],["Y3-1 · 4+984","KOÇ MAHALLESİ"],["Y3-1 · 5+279.87","KOÇ MAHALLESİ"],["Y3-1-1 · 0+000","ÇAY MAHALLESİ"],["Y3-1-1 · 0+182.85","ÇAY MAHALLESİ"],["Y3-1-2 · 0+258.93","KOÇ MAHALLESİ"],["Y3-1-3 · 0+371.97","YENİ MAHALLE"],["Y3-1-3 · 0+684.97","YENİ MAHALLE"],["Y3-1-3 · 0+997.97","YENİ MAHALLE"],["Y3-1-3 · 1+263.0","YENİ MAHALLE"],["Y4 · 0+633.84","YENİ MAHALLE"],["Y4 · 0+988","YENİ MAHALLE"],["Y4 · 1+681.79","YENİ MAHALLE"],["Y4-1 · 0+313","YENİ MAHALLE"],["Y4-1 · 0+569.96","YENİ MAHALLE"],["Y4-2 · 0+565.74","YENİ MAHALLE"],["Y5 · 3+700","EMRE"],["Y5 · 3+900","EMRE"],["Y5 · 4+300","EMRE"],["Y5 · 4+583","EMRE"],["Y5 · 4+896","EMRE"],["Y5 · 5+209","EMRE"],["Y5 · 5+522","EMRE"],["Y5 · 5+835","EMRE"],["Y5 · 6+100","EMRE"],["Y5 · 6+600","GÖYDÜN"],["Y5 · 6+900","GÖYDÜN"],["Y5 · 7+400","EMRE"],["Y5 · 7+687.64","EMRE"],["Y5 · 8+000","GÖYDÜN"],["Y5 · 8+313.00","GÖYDÜN"],["Y5 · 8+963.08","GÖYDÜN"],["Y5 · 9+505","GÖYDÜN"],["Y5 · 9+900","GÖYDÜN"],["Y5 · 10+165.60","GÖYDÜN"],["Y5 · 10+500","GÖYDÜN"],["Y5 · 10+791.66","GÖYDÜN"],["Y5 · 11+104.66","GÖYDÜN"],["Y5 · 11+417.66","GÖYDÜN"],["Y5 · 11+730.66","GÖYDÜN"],["Y5 · 12+043.66","GÖYDÜN"],["Y5 · 12+356.66","GÖYDÜN"],["Y5 · 12+700","GÖYDÜN"],["Y5 · 13+200","GÖYDÜN"],["Y5 · 13+500","GÖYDÜN"],["Y5 · 14+000","GÖYDÜN"],["Y5 · 14+500","GÖYDÜN"],["Y5 · 15+059.59","GÖYDÜN"],["Y5 · 15+372","GÖYDÜN"],["Y5 · 15+700","ÇUKURBELEN"],["Y5 · 15+900","ÇUKURBELEN"],["Y5 · 16+300","ÇUKURBELEN"],["Y5 · 16+624.59","ÇUKURBELEN"],["Y5 · 16+937.59","ÇUKURBELEN"],["Y5 · 17+200","ÇUKURBELEN"],["Y5 · 17+500","ÇUKURBELEN"],["Y5 · 17+700","ÇUKURBELEN"],["Y5 · 18+200","ÇUKURBELEN"],["Y5 · 21+325.13","ÇUKURBELEN"],["Y5 · 21+638.13","ÇUKURBELEN"],["Y5 · 21+951.13","ÇUKURBELEN"],["Y5 · 22+107.63","ÇUKURBELEN"],["Y5-1 · 0+300","EMRE"],["Y5-1 · 0+600","EMRE"],["Y5-1 · 0+960.79","EMRE"],["Y5-1 · 1+550","EMRE"],["Y5-1 · 2+100","EMRE"],["Y5-1 · 2+700","EMRE"],["Y5-1 · 2+977.69","EMRE"],["Y5-1-1 · 0+368.48","EMRE"],["Y5-1-2 · 0+250","EMRE"],["Y5-1-2 · 0+559.34","EMRE"],["Y5-1-3 · 0+250","EMRE"],["Y5-1-3 · 0+650","EMRE"],["Y5-1-3 · 1+086.7","EMRE"],["Y5-1-3-1 · 0+229.55","EMRE"],["Y5-1-4 · 0+400","EMRE"],["Y5-1-4 · 0+806.15","EMRE"],["Y5-2 · 0+500","EMRE"],["Y5-2 · 0+842.42","EMRE"],["Y5-2 · 1+155.42","EMRE"],["Y5-2 · 1+400","GÖYDÜN"],["Y5-2 · 1+700","GÖYDÜN"],["Y5-2 · 2+000","GÖYDÜN"],["Y5-2 · 2+300","EMRE"],["Y5-3 · 0+256.55","GÖYDÜN"],["Y5-4 · 0+500","GÖYDÜN"],["Y5-4 · 1+548.36","GÖYDÜN"],["Y5-4-1 · 0+172.14","GÖYDÜN"],["Y5-4-1 · 0+490.14","GÖYDÜN"],["Y5-4-1 · 0+642.3","GÖYDÜN"],["Y5-4-2 · 0+041.9","GÖYDÜN"],["Y5-4-2 · 0+354.9","GÖYDÜN"],["Y5-4-2 · 0+595.00","GÖYDÜN"],["Y5-5 · 0+156.5","GÖYDÜN"],["Y5-5 · 0+313.02","GÖYDÜN"],["Y5-6 · 0+156.50","GÖYDÜN"],["Y5-6 · 0+469.50","GÖYDÜN"],["Y5-6 · 0+782.50","GÖYDÜN"],["Y5-6 · 1+085.50","GÖYDÜN"],["Y5-6 · 1+600","GÖYDÜN"],["Y5-6 · 2+158.84","GÖYDÜN"],["Y5-6 · 2+565.89","GÖYDÜN"],["Y5-6-1 · 0+358.47","GÖYDÜN"],["Y5-6-2 · 0+274.63","GÖYDÜN"],["Y5-6-2 · 0+587.63","GÖYDÜN"],["Y5-6-2 · 0+900.63","GÖYDÜN"],["Y5-6-3 · 0+140.19","GÖYDÜN"],["Y5-6-3 · 0+453.19","GÖYDÜN"],["Y5-6-3 · 0+766.21","GÖYDÜN"],["Y5-7 · 0+353.58","GÖYDÜN"],["Y5-7 · 0+764.97","GÖYDÜN"],["Y5-8 · 0+313.00","GÖYDÜN"],["Y5-8 · 0+626","GÖYDÜN"],["Y5-9 · 0+313","GÖYDÜN"],["Y5-10 · 0+310.69","GÖYDÜN"],["Y5-10 · 0+623.69","GÖYDÜN"],["Y5-10 · 0+936.69","GÖYDÜN"],["Y5-10 · 1+100.00","GÖYDÜN"],["Y5-10 · 1+600.00","GÖYDÜN"],["Y5-10 · 2+075.70","GÖYDÜN"],["Y5-10 · 2+388.70","GÖYDÜN"],["Y5-10 · 2+701.69","GÖYDÜN"],["Y5-10-1 · 0+260","GÖYDÜN"],["Y5-10-1 · 0+800","GÖYDÜN"],["Y5-10-1 · 1+106.10","GÖYDÜN"],["Y5-11 · 0+200","GÖYDÜN"],["Y5-11 · 0+500","GÖYDÜN"],["Y5-11 · 0+850","GÖYDÜN"],["Y5-11 · 1+150","GÖYDÜN"],["Y5-11 · 1+500","GÖYDÜN"],["Y5-11 · 1+800","GÖYDÜN"],["Y5-11 · 2+113","GÖYDÜN"],["Y5-11 · 2+426","GÖYDÜN"],["Y5-11 · 2+700","GÖYDÜN"],["Y5-12 · 0+348.94","GÖYDÜN"],["Y5-13 · 0+500","GÖYDÜN"],["Y5-13 · 0+759.95","GÖYDÜN"],["Y5-13 · 1+072.95","GÖYDÜN"],["Y5-13 · 1+385.99","GÖYDÜN"],["Y5-14 · 0+313","GÖYDÜN"],["Y5-14 · 0+626","GÖYDÜN"],["Y5-14 · 0+939.","GÖYDÜN"],["Y5-14 · 1+200","GÖYDÜN"],["Y5-15 · 0+444.17","ÇUKURBELEN"],["Y5-15 · 1+108.58","GÖYDÜN"],["Y5-15 · 1+621.61","GÖYDÜN"],["Y5-15 · 2+181.29","GÖYDÜN"],["Y5-15 · 2+529.30","GÖYDÜN"],["Y5-15 · 2+632.00","PROJEDE YOK"],["Y5-15-1 · 0+119.15","ÇUKURBELEN"],["Y5-15-1 · 0+432.15","ÇUKURBELEN"],["Y5-15-1 · 0+752.15","ÇUKURBELEN"],["Y5-15-1 · 1+000","ÇUKURBELEN"],["Y5-15-2 · 0+300","GÖYDÜN"],["Y5-15-3 · 0+313","GÖYDÜN"],["Y5-15-3 · 0+626","GÖYDÜN"],["Y5-15-3 · 0+939","GÖYDÜN"],["Y5-15-3 · 1+259.49","GÖYDÜN"],["Y5-15-4 · 0+200","GÖYDÜN"],["Y5-15-4 · 0+500","GÖYDÜN"],["Y5-15-4 · 0+712.35","GÖYDÜN"],["Y5-16 · 0+313","ÇUKURBELEN"],["Y5-16 · 0+626","ÇUKURBELEN"],["Y5-16 · 0+939","ÇUKURBELEN"],["Y5-16 · 1+200","ÇUKURBELEN"],["Y5-16 · 1+568.42","ÇUKURBELEN"],["Y5-16-1 · 0+200","ÇUKURBELEN"],["Y5-16-1 · 0+500","ÇUKURBELEN"],["Y5-17 · 0+315","ÇUKURBELEN"],["Y5-17 · 0+680","ÇUKURBELEN"],["Y5-17 · 1+031.61","ÇUKURBELEN"],["Y5-18 · 0+162.97","ÇUKURBELEN"],["Y5-18 · 0+475.97","ÇUKURBELEN"],["Y5-18 · 0+719.08","ÇUKURBELEN"],["Y5-18 · 0+986.21","ÇUKURBELEN"],["Y5-18 · 1+138.63","ÇUKURBELEN"],["Y5-18-1 · 0+512.03","ÇUKURBELEN"],["Y5-19 · 0+105.88","ÇUKURBELEN"],["Y5-19 · 0+418.88","ÇUKURBELEN"],["Y5-19 · 0+660.52","ÇUKURBELEN"],["Y5-20 · 0+122.94","ÇUKURBELEN"],["Y5-20 · 0+435.94","ÇUKURBELEN"],["Y5-20 · 0+748.94","ÇUKURBELEN"],["Y5-20 · 1+061.94","ÇUKURBELEN"],["Y5-20 · 1+218.42","ÇUKURBELEN"],["Y5-21 · 0+200","ÇUKURBELEN"],["Y5-21 · 0+500","ÇUKURBELEN"],["Y5-21 · 0+800","ÇUKURBELEN"],["Y5-21 · 1+101.46","ÇUKURBELEN"],["Y5-22 · 0+138.85","ÇUKURBELEN"],["Y5-22 · 0+451.85","ÇUKURBELEN"],["Y5-22 · 0+764.85","ÇUKURBELEN"],["Y5-22 · 1+077.85","ÇUKURBELEN"],["Y5-22 · 1+390.24","ÇUKURBELEN"],["Y5-23 · 0+100","ÇUKURBELEN"],["Y5-23 · 0+393.2","ÇUKURBELEN"],["Y5-23 · 0+706.2","ÇUKURBELEN"],["Y5-23 · 1+019.2","ÇUKURBELEN"],["Y5-23 · 1+352.2","ÇUKURBELEN"],["Y5-23 · 1+488.72","ÇUKURBELEN"],["Y6 · 0+020","DURULMUŞ"],["Y6 · 0+233.55","DURULMUŞ"],["Y7 · 0+156.92","DURULMUŞ"],["Y7 · 0+469.92","DURULMUŞ"],["Y7 · 0+782.93","DURULMUŞ"],["Y8 · 0+020","DURULMUŞ"],["Y8 · 0+288.02","DURULMUŞ"],["Y8 · 0+600","DURULMUŞ"],["Y8 · 0+913","DURULMUŞ"],["Y8 · 1+226","DURULMUŞ"],["Y8 · 1+539","DURULMUŞ"],["Y8 · 1+852","DURULMUŞ"],["Y8 · 2+166.02","DURULMUŞ"],["Y8 · 2+479.02","DURULMUŞ"],["Y8 · 2+792.02","KÜPECİK"],["Y8 · 3+105.02","KÜPECİK"],["Y8 · 3+418.02","ÇAYGÖREN"],["Y8 · 3+731.02","ÇAYGÖREN"],["Y8 · 4+050","ÇAYGÖREN"],["Y8 · 4+500","ÇAYGÖREN"],["Y8 · 4+900","ÇAYGÖREN"],["Y8 · 5+350","ÇAYGÖREN"],["Y8 · 5+682.90","ÇAYGÖREN"],["Y8 · 5+995.90","ÇAYGÖREN"],["Y8 · 6+259.14","ÇAYGÖREN"],["Y8-1 · 0+400","DURULMUŞ"],["Y8-1 · 0+548.52","DURULMUŞ"],["Y8-1 · 0+861.52","DURULMUŞ"],["Y8-1 · 1+040","DURULMUŞ"],["Y8-2 · 0+270","DURULMUŞ"],["Y8-2 · 0+900","KÜPECİK"],["Y8-2 · 1+150.42","KÜPECİK"],["Y8-2 · 1+463.42","KÜPECİK"],["Y8-2 · 1+776.42","ÇAYGÖREN"],["Y8-2 · 2+089.42","ÇAYGÖREN"],["Y8-2 · 2+402.42","ÇAYGÖREN"],["Y8-2 · 2+715.42","ÇAYGÖREN"],["Y8-2 · 3+028.42","ÇAYGÖREN"],["Y8-2 · 3+341.42","ÇAYGÖREN"],["Y8-2 · 3+654.42","ÇAYGÖREN"],["Y8-2 · 3+967.42","ÇAYGÖREN"],["Y8-2 · 4+272.92","ÇAYGÖREN"],["Y9 · 0+156.50","TUZHİSAR"],["Y9 · 0+469.50","TUZHİSAR"],["Y9 · 0+782.50","TUZHİSAR"],["Y9 · 1+095.50","TUZHİSAR"],["Y9 · 1+408.50","TUZHİSAR"],["Y9 · 1+721.50","TUZHİSAR"],["Y9 · 2+050","TUZHİSAR"],["Y9 · 2+400","TUZHİSAR"],["Y9 · 2+700","KÜPECİK"],["Y9 · 3+000","KÜPECİK"],["Y9 · 3+340","KÜPECİK"],["Y9 · 3+680","KÜPECİK"],["Y9 · 4+020","KÜPECİK"],["Y9 · 4+350.65","KÜPECİK"],["Y9 · 4+663.63","KÜPECİK"],["Y9 · 4+976.63","ÇAYGÖREN"],["Y9 · 5+289.63","ÇAYGÖREN"],["Y9 · 5+602.63","ÇAYGÖREN"],["Y9 · 5+915.65","ÇAYGÖREN"],["Y9 · 6+228.65","ÇAYGÖREN"],["Y9 · 6+541.65","ÇAYGÖREN"],["Y9 · 6+854.65","ÇAYGÖREN"],["Y9 · 7+167.65","ÇAYGÖREN"],["Y9 · 7+480.63","ÇAYGÖREN"],["Y9 · 7+793.65","ÇAYGÖREN"],["Y9-1 · 0+321.24","KÜPECİK"],["Y9-2 · 0+400","ÇAYGÖREN"],["Y9-2 · 0+700","ÇAYGÖREN"],["Y9-2 · 1+040","ÇAYGÖREN"],["Y9-2 · 1+400","ÇAYGÖREN"],["Y9-2 · 1+717.07","ÇAYGÖREN"],["Y9-2 · 2+030.07","ÇAYGÖREN"],["Y9-2 · 2+343.07","ÇAYGÖREN"],["Y9-2 · 2+656.07","ÇAYGÖREN"],["Y9-2 · 2+923.66","ÇAYGÖREN"],["Y10 · 0+156.50","TUZHİSAR"],["Y10 · 0+469.50","TUZHİSAR"],["Y10 · 0+782.50","TUZHİSAR"],["Y10 · 1+095.50","TUZHİSAR"],["Y10 · 1+408.50","TUZHİSAR"],["Y10 · 1+721.50","TUZHİSAR"],["Y10 · 2+034.50","TUZHİSAR"],["Y11 · 1+950","TAVŞANLI"],["Y11 · 2+700","TAVŞANLI"],["Y11 · 3+000","TAVŞANLI"],["Y11 · 3+250","TAVŞANLI"],["Y11 · 3+600","TAVŞANLI"],["Y11 · 3+880","TAVŞANLI"],["Y11 · 4+400","TAVŞANLI"],["Y11 · 4+905.38","TAVŞANLI"],["Y11-1 · 0+113","TUZHİSAR"],["Y11-1 · 0+676.78","TUZHİSAR"],["Y11-2 · 0+113","TUZHİSAR"],["Y11-2 · 0+676.78","TAVŞANLI"],["Y11-3 · 0+113","TAVŞANLI"],["Y11-3 · 0+676.78","TAVŞANLI"],["Y11-4 · 0+113","TAVŞANLI"],["Y11-4 · 0+639","TAVŞANLI"],["Y11-4 · 0+902.14","TAVŞANLI"],["Y11-5 · 0+113","TAVŞANLI"],["Y11-5 · 0+603.28","TAVŞANLI"],["Y11-6 · 0+113","TAVŞANLI"],["Y11-6 · 0+513","TAVŞANLI"],["Y11-7 · 0+100","TAVŞANLI"],["Y11-7 · 0+600","TAVŞANLI"],["Y11-7 · 0+945","TAVŞANLI"],["Y11-7 · 1+250","TAVŞANLI"],["Y11-7 · 1+600","TAVŞANLI"],["Y11-7 · 1+922.22","TAVŞANLI"],["Y11-8 · 0+450","TAVŞANLI"],["Y11-8 · 0+800","TAVŞANLI"],["Y11-8 · 1+163.30","TAVŞANLI"],["Y12 · 1+800","TAVŞANLI"],["Y12 · 2+100","TAVŞANLI"],["Y12 · 2+750","TAVŞANLI"],["Y12 · 3+050","TAVŞANLI"],["Y12 · 3+350","TAVŞANLI"],["Y12 · 5+752.22","TAVŞANLI"],["Y12 · 5+973.62","TAVŞANLI"],["Y12 · 6+282.62","TAVŞANLI"],["Y12 · 6+950","TAVŞANLI"],["Y12 · 7+374.28","TAVŞANLI"],["Y12 · 7+687.28","TAVŞANLI"],["Y12 · 8+000","TAVŞANLI"],["Y12 · 8+200","TAVŞANLI"],["Y12 · 8+591","TAVŞANLI"],["Y12-1 · 0+000","TUZHİSAR"],["Y12-1 · 0+313","TUZHİSAR"],["Y12-1 · 0+626","TUZHİSAR"],["Y12-1 · 0+939","TUZHİSAR"],["Y12-1 · 1+252","TUZHİSAR"],["Y12-1 · 1+565","TUZHİSAR"],["Y12-1 · 1+878","TUZHİSAR"],["Y12-1 · 2+191","TUZHİSAR"],["Y12-1 · 2+504","TUZHİSAR"],["Y12-1 · 2+817","TUZHİSAR"],["Y12-1 · 3+130","TUZHİSAR"],["Y12-1 · 3+400","TUZHİSAR"],["Y12-1-1 · 0+400","TUZHİSAR"],["Y12-1-1 · 0+826","TUZHİSAR"],["Y12-1-1 · 1+139","TUZHİSAR"],["Y12-1-1 · 1+452","TUZHİSAR"],["Y12-1-1 · 1+799.83","TUZHİSAR"],["Y12-1-2 · 0+288.20","TUZHİSAR"],["Y12-2 · 0+000","TAVŞANLI"],["Y12-2 · 0+313","TAVŞANLI"],["Y12-2 · 0+626","TAVŞANLI"],["Y12-2 · 0+939","TAVŞANLI"],["Y12-2 · 1+228.58","TAVŞANLI"],["Y12-3 · 0+000","TAVŞANLI"],["Y12-3 · 0+313","TAVŞANLI"],["Y12-3 · 0+626","TAVŞANLI"],["Y12-3 · 0+939","TAVŞANLI"],["Y12-3 · 1+252","TAVŞANLI"],["Y12-3 · 1+565","TAVŞANLI"],["Y12-3 · 1+878","TAVŞANLI"],["Y12-3 · 2+190","TAVŞANLI"],["Y12-3 · 2+504","TAVŞANLI"],["Y12-3 · 2+817","TAVŞANLI"],["Y12-3 · 3+130","TAVŞANLI"],["Y12-3 · 3+643","TAVŞANLI"],["Y12-4 · 0+000","TAVŞANLI"],["Y12-4 · 0+313","TAVŞANLI"],["Y12-4 · 0+626","TAVŞANLI"],["Y12-4 · 0+939","TAVŞANLI"],["Y12-4 · 1+252","TAVŞANLI"],["Y12-4 · 1+565","TAVŞANLI"],["Y12-4 · 1+878","TAVŞANLI"],["Y12-4 · 2+191","TAVŞANLI"],["Y12-4 · 2+504","TAVŞANLI"],["Y12-4-1 · 0+371.55","TAVŞANLI"],["Y12-4-1 · 0+929.51","TAVŞANLI"],["Y12-4-1 · 1+172.27","TAVŞANLI"],["Y12-4-1 · 1+485.27","TAVŞANLI"],["Y12-4-1 · 1+798.27","TAVŞANLI"],["Y12-4-1 · 2+111.27","TAVŞANLI"],["Y12-5 · 0+000","TAVŞANLI"],["Y12-5 · 0+313","TAVŞANLI"],["Y12-5 · 0+626","TAVŞANLI"],["Y12-5 · 0+939","TAVŞANLI"],["Y12-5 · 1+252","TAVŞANLI"],["Y12-5 · 1+565","TAVŞANLI"],["Y12-5 · 1+878","TAVŞANLI"],["Y12-5 · 2+191","TAVŞANLI"],["Y12-6 · 0+399.46","TAVŞANLI"],["Y12-6 · 0+658.35","TAVŞANLI"],["Y12-6 · 0+914.85","TAVŞANLI"],["Y12-7 · 0+000","TAVŞANLI"],["Y12-7 · 0+313","TAVŞANLI"],["Y12-7 · 0+626","TAVŞANLI"],["Y12-7 · 0+939","TAVŞANLI"],["Y12-7 · 1+252","TAVŞANLI"],["Y12-7 · 1+565","TAVŞANLI"],["Y12-7 · 1+878","TAVŞANLI"],["Y12-7 · 2+191","TAVŞANLI"],["Y12-7 · 2+461","TAVŞANLI"],["Y12-8 · 0+000","TAVŞANLI"],["Y12-8 · 0+313","TAVŞANLI"],["Y12-8 · 0+626","TAVŞANLI"],["Y12-8 · 0+939","TAVŞANLI"],["Y12-8 · 1+252","TAVŞANLI"],["Y12-8 · 1+600","TAVŞANLI"],["Y12-8 · 1+851.67","TAVŞANLI"],["Y12-9 · 0+000","TAVŞANLI"],["Y12-9 · 0+313","TAVŞANLI"],["Y12-9 · 0+626","TAVŞANLI"],["Y12-9 · 0+939","TAVŞANLI"],["Y12-9 · 1+252","TAVŞANLI"],["Y12-9 · 1+565","TAVŞANLI"],["Y12-9 · 1+878","TAVŞANLI"],["Y12-9 · 2+191","TAVŞANLI"],["Y12-9 · 2+420","TAVŞANLI"],["Y12-10 · 0+000","TAVŞANLI"],["Y12-10 · 0+313","TAVŞANLI"],["Y12-10 · 0+626","TAVŞANLI"],["Y12-10 · 0+939","TAVŞANLI"],["Y13 · 0+156.50","TUZHİSAR"],["Y13 · 0+469.50","TUZHİSAR"],["Y13 · 0+782.50","TUZHİSAR"],["Y13 · 1+095.50","TUZHİSAR"],["Y13 · 1+408.50","TUZHİSAR"],["Y13 · 1+721.50","TUZHİSAR"],["Y13 · 2+034.50","TUZHİSAR"],["Y13 · 2+347.50","TUZHİSAR"],["Y13 · 2+700","KÜPECİK"],["Y13 · 3+000","KÜPECİK"],["Y13 · 3+300","KÜPECİK"],["Y13 · 3+552.72","KÜPECİK"],["Y14 · 0+000","TUZHİSAR"],["Y14 · 0+230.37","TUZHİSAR"],["Y15 · 0+000","TUZHİSAR"],["Y15 · 0+313","TUZHİSAR"],["Y15 · 0+626","TUZHİSAR"],["Y15 · 0+939","TUZHİSAR"],["Y15 · 1+253","TUZHİSAR"],["Y15 · 1+565","TUZHİSAR"],["Y15 · 1+878","TUZHİSAR"],["Y15 · 2+191","TUZHİSAR"],["Y15 · 2+504","TUZHİSAR"],["Y15 · 2+817","TUZHİSAR"],["Y15 · 3+130","TUZHİSAR"],["Y15-1 · 0+513","TUZHİSAR"],["Y15-1 · 0+826","TUZHİSAR"],["Y15-1 · 1+139","TUZHİSAR"],["Y15-1 · 1+452","TUZHİSAR"],["Y15-1 · 1+765","TUZHİSAR"],["Y15-1 · 2+078","TUZHİSAR"],["Y15-1 · 2+391","TUZHİSAR"],["Y15-1 · 2+632.61","TUZHİSAR"],["Y16 · 0+000","TUZHİSAR"],["Y16 · 0+313","TUZHİSAR"],["Y16 · 0+626","TUZHİSAR"],["Y16 · 0+939","TUZHİSAR"],["Y16 · 1+252","TUZHİSAR"],["Y16 · 1+565","TUZHİSAR"],["Y16 · 1+878","TUZHİSAR"],["Y16 · 2+191","TUZHİSAR"],["Y16 · 2+504","TUZHİSAR"],["Y16 · 2+817","TUZHİSAR"],["Y16 · 3+130","TUZHİSAR"],["Y16 · 3+443","TUZHİSAR"],["Y16 · 3+756","TUZHİSAR"],["Y16-1 · 385","TUZHİSAR"],["Y16-1 · 750","TUZHİSAR"],["Y16-1 · 948.6","TUZHİSAR"],["Y17 · 0+000","TUZHİSAR"],["Y17 · 0+313","TUZHİSAR"],["Y17 · 0+626","TUZHİSAR"],["Y17 · 0+939","TUZHİSAR"],["Y17 · 1+252","TUZHİSAR"],["Y17 · 1+565","TUZHİSAR"],["Y17 · 1+878","TUZHİSAR"],["Y17 · 2+191","TUZHİSAR"],["Y18 · 0+015","TUZHİSAR"],["Y18 · 0+364.13","TUZHİSAR"],["Y18 · 0+677.15","TUZHİSAR"],["Y18 · 0+990.15","TUZHİSAR"],["Y18 · 1+303.15","TUZHİSAR"],["Y18 · 1+616.15","TUZHİSAR"],["Y18 · 1+929.15","TUZHİSAR"],["Y18 · 2+242.15","TUZHİSAR"],["Y18 · 2+400","TUZHİSAR"],["Y18 · 2+800","TUZHİSAR"],["Y18 · 3+300","TUZHİSAR"],["Y18 · 3+719.76","TUZHİSAR"],["Y18-1 · 0+327.38","TUZHİSAR"],["Y19 · 0+000","KÜPECİK"],["Y19 · 0+313","KÜPECİK"],["Y19 · 0+626","KÜPECİK"],["Y19 · 0+939","KÜPECİK"],["Y19 · 1+259.03","KÜPECİK"],["Y20 · 0+000","KÜPECİK"],["Y20 · 0+313","KÜPECİK"],["Y20 · 0+626","KÜPECİK"],["Y20 · 0+939","KÜPECİK"],["Y20 · 1+252","KÜPECİK"],["Y20 · 1+565","KÜPECİK"],["Y20 · 1+930.84","KÜPECİK"],["Y20-1 · 0+332.19","KÜPECİK"],["Y20-2 · 0+332.19","KÜPECİK"],["Y21 · 0+020","KÜPECİK"],["Y21 · 0+539.80","KÜPECİK"],["Y21 · 1+052.84","KÜPECİK"],["Y21 · 1+573.21","KÜPECİK"],["Y21 · 1+798.97","KÜPECİK"],["Y21-1 · 0+225.76","KÜPECİK"],["Y22 · 0+301.68","KÜPECİK"],["Y22 · 0+605","KÜPECİK"],["Y22 · 0+900","KÜPECİK"],["Y22 · 1+200","ÇAYGÖREN"],["Y22 · 1+500","ÇAYGÖREN"],["Y22 · 1+711.89","ÇAYGÖREN"],["Y22-1 · 0+299.99","KÜPECİK"],["Y23 · 0+150","KÜPECİK"],["Y23 · 0+436.90","KÜPECİK"],["Y23 · 0+900","KÜPECİK"],["Y23 · 1+169.96","KÜPECİK"],["Y23 · 1+482.96","KÜPECİK"],["Y23 · 1+805.32","KÜPECİK"],["Y24 · 0+020","ÇAYGÖREN"],["Y24 · 0+379.86","ÇAYGÖREN"],["Y25 · 0+020","ÇAYGÖREN"],["Y25 · 0+315.08","ÇAYGÖREN"],["Y25 · 0+618.08","ÇAYGÖREN"],["Y25 · 0+940.62","ÇAYGÖREN"],["Y26 · 0+130","ÇAYGÖREN"],["Y26 · 0+441.62","ÇAYGÖREN"],["Y26 · 0+754.62","ÇAYGÖREN"],["Y26 · 1+067.62","ÇAYGÖREN"],["Y26 · 1+282.63","ÇAYGÖREN"],["Y27 · 0+100","ÇAYGÖREN"],["Y27 · 0+407.46","ÇAYGÖREN"],["Y27 · 0+720.46","ÇAYGÖREN"],["Y27 · 1+033.46","ÇAYGÖREN"],["Y27 · 1+346.46","ÇAYGÖREN"],["Y27 · 1+659.46","ÇAYGÖREN"],["Y27 · 1+977.16","ÇAYGÖREN"],["Y28 · 0+200","ÇAYGÖREN"],["Y28 · 0+646.03","ÇAYGÖREN"],["Y29 · 0+030","ÇAYGÖREN"],["Y29 · 0+219.87","ÇAYGÖREN"],["Y29 · 0+532.87","ÇAYGÖREN"],["Y29 · 0+845.87","ÇAYGÖREN"],["Y29 · 1+158.87","ÇAYGÖREN"],["Y29 · 1+471.87","ÇAYGÖREN"],["Y29 · 1+784.87","ÇAYGÖREN"],["Y29 · 2+097.60","ÇAYGÖREN"],["Y30 · 0+121.94","ÇAYGÖREN"],["Y30 · 0+434.94","ÇAYGÖREN"],["Y30 · 0+747.94","ÇAYGÖREN"],["Y30 · 1+060.94","ÇAYGÖREN"],["Y30 · 1+373.94","ÇAYGÖREN"],["Y30 · 1+686.94","ÇAYGÖREN"],["Y30 · 1+999.94","ÇAYGÖREN"],["Y30 · 2+312.67","ÇAYGÖREN"],["Y31 · 0+100","ÇAYGÖREN"],["Y31 · 1+895.99","ÇAYGÖREN"],["Y31-1 · 0+100","ÇAYGÖREN"],["Y31-1 · 0+400","ÇAYGÖREN"],["Y31-2 · 0+152","ÇAYGÖREN"],["Y31-2 · 0+465","ÇAYGÖREN"],["Y31-2 · 0+734.16","ÇAYGÖREN"],["Y31-3 · 0+162.70","ÇAYGÖREN"],["Y31-3 · 0+475.70","ÇAYGÖREN"],["Y31-3 · 0+788.70","ÇAYGÖREN"],["Y31-3 · 1+099.88","ÇAYGÖREN"],["Y32 · 0+000","ÇAYGÖREN"],["Y32 · 0+156.50","ÇAYGÖREN"],["Y32 · 0+469.50","ÇAYGÖREN"],["Y32 · 0+782.50","ÇAYGÖREN"],["Y32 · 1+095.50","ÇAYGÖREN"],["Y32 · 1+408.50","ÇAYGÖREN"],["Y32 · 1+721.50","ÇAYGÖREN"],["Y32 · 2+034.50","ÇAYGÖREN"],["Y32 · 2+347.50","ÇAYGÖREN"],["Y32 · 2+523.00","ÇAYGÖREN"],["Y33 · 0+000","ÇAYGÖREN"],["Y33 · 0+156.50","ÇAYGÖREN"],["Y33 · 0+469.50","ÇAYGÖREN"],["Y33 · 0+782.50","ÇAYGÖREN"],["Y33 · 1+095.50","ÇAYGÖREN"],["Y33 · 1+408.50","ÇAYGÖREN"],["Y33 · 1+721.50","ÇAYGÖREN"],["Y33 · 2+034.50","DİKMENCİK"],["Y33 · 2+347.50","DİKMENCİK"],["Y33 · 2+700.00","DİKMENCİK"],["Y33 · 2+900.00","DİKMENCİK"],["Y33 · 3+200.00","DİKMENCİK"],["Y33 · 3+512.62","DİKMENCİK"],["Y33 · 3+850.00","DİKMENCİK"],["Y33 · 4+100.00","DİKMENCİK"],["Y33 · 4+624.55","DİKMENCİK"],["Y33-1 · 0+550.00","DİKMENCİK"],["Y33-1 · 1+100.00","DİKMENCİK"],["Y34 · 0+000","DİKMENCİK"],["Y34 · 0+156.50","DİKMENCİK"],["Y34 · 0+469.50","DİKMENCİK"],["Y34 · 0+782.50","DİKMENCİK"],["Y34 · 1+095.50","DİKMENCİK"],["Y34 · 1+408.50","DİKMENCİK"],["Y34 · 1+721.50","DİKMENCİK"],["Y34 · 2+007.35","DİKMENCİK"],["Y34-1 · 0+400.00","DİKMENCİK"],["Y34-1 · 0+741.49","DİKMENCİK"],["Y34-1 · 1+054.74","DİKMENCİK"],["Y35 · 0+150.79","DİKMENCİK"],["Y35 · 0+470.00","DİKMENCİK"],["Y35 · 0+768.00","DİKMENCİK"],["Y36 · 0+100.00","DİKMENCİK"],["Y36 · 0+426.22","DİKMENCİK"],["Y36 · 0+739.22","DİKMENCİK"],["Y36 · 1+052.22","DİKMENCİK"],["Y36 · 1+365.22","DİKMENCİK"],["Y36 · 1+678.22","DİKMENCİK"],["Y36 · 1+991.22","DİKMENCİK"],["Y36 · 2+300.00","DİKMENCİK"],["Y36 · 2+600.00","DİKMENCİK"],["Y36 · 2+982.89","DİKMENCİK"],["Y36-1 · 0+329.12","DİKMENCİK"],["Y36-2 · 0+329.12","DİKMENCİK"],["Y36-3 · 0+329.12","DİKMENCİK"],["Y36-4 · 0+500.00","DİKMENCİK"],["Y36-4 · 0+800.00","DİKMENCİK"],["Y36-4 · 1+200.00","DİKMENCİK"],["Y36-4 · 1+514.75","DİKMENCİK"],["Y36-5 · 0+329.12","DİKMENCİK"],["Y37 · 0+250.00","DİKMENCİK"],["Y37 · 0+750.00","DİKMENCİK"],["Y37 · 1+250.00","DİKMENCİK"],["Y37 · 1+600.00","PINARCA"],["Y37-1 · 0+400.00","PINARCA"],["Y38 · 0+100.00","DİKMENCİK"],["Y38 · 0+500.00","DİKMENCİK"],["Y38 · 0+797.00","DİKMENCİK"],["Y39 · 0+020.00","DİKMENCİK"],["Y39 · 0+300.00","DİKMENCİK"],["Y39 · 0+595.19","DİKMENCİK"],["Y40 · 0+020.00","DİKMENCİK"],["Y40 · 0+350.00","DİKMENCİK"],["Y40 · 0+660.29","DİKMENCİK"],["Y41 · 0+020.00","DİKMENCİK"],["Y41 · 0+400.00","DİKMENCİK"],["Y41 · 0+700.00","DİKMENCİK"],["Y41 · 1+022.94","DİKMENCİK"],["Y42 · 0+250.00","DİKMENCİK"],["Y42 · 0+800","DİKMENCİK"],["Y42 · 1+400","KIZILKAVRAZ"],["Y42 · 1+950","KIZILKAVRAZ"],["Y42 · 2+200","KIZILKAVRAZ"],["Y42 · 2+600","KIZILKAVRAZ"],["Y42 · 2+950","KIZILKAVRAZ"],["Y42 · 3+300","KIZILKAVRAZ"],["Y42 · 3+600","KIZILKAVRAZ"],["Y42 · 3+950","KIZILKAVRAZ"],["Y42 · 4+250","KIZILKAVRAZ"],["Y42 · 4+550","KIZILKAVRAZ"],["Y42 · 4+850","KIZILKAVRAZ"],["Y42 · 5+200","KIZILKAVRAZ"],["Y43 · 0+020","DİKMENCİK"],["Y43 · 0+228.13","DİKMENCİK"],["Y43 · 0+541.13","DİKMENCİK"],["Y43 · 0+854.13","DİKMENCİK"],["Y43 · 1+167.13","DİKMENCİK"],["Y43 · 1+472.68","DİKMENCİK"],["Y44 · 0+050","DİKMENCİK"],["Y44 · 0+259.67","DİKMENCİK"],["Y44 · 0+572.67","DİKMENCİK"],["Y44 · 0+885.67","DİKMENCİK"],["Y44 · 1+200","DİKMENCİK"],["Y44 · 1+534.09","DİKMENCİK"],["Y45 · 0+050","KIZILKAVRAZ"],["Y45 · 0+359.62","KIZILKAVRAZ"],["Y45 · 0+672.62","KIZILKAVRAZ"],["Y46 · 0+020","KIZILKAVRAZ"],["Y46 · 0+329.78","KIZILKAVRAZ"],["Y46 · 0+642.78","KIZILKAVRAZ"],["Y47 · 0+020","KIZILKAVRAZ"],["Y47 · 0+185.89","KIZILKAVRAZ"],["Y47 · 0+498.89","KIZILKAVRAZ"],["Y47 · 0+811.89","KIZILKAVRAZ"],["Y47 · 1+085.35","KIZILKAVRAZ"],["Y48 · 0+020","KIZILKAVRAZ"],["Y48 · 0+214.66","KIZILKAVRAZ"],["Y48 · 0+527.66","KIZILKAVRAZ"],["Y48 · 0+801.12","KIZILKAVRAZ"],["Y49 · 0+116.95","KIZILKAVRAZ"],["Y49 · 0+429.95","KIZILKAVRAZ"],["Y49 · 0+720","KIZILKAVRAZ"],["Y49 · 1+013","KIZILKAVRAZ"],["Y50 · 0+116.95","KIZILKAVRAZ"],["Y50 · 0+429.95","KIZILKAVRAZ"],["Y50 · 0+703.41","KIZILKAVRAZ"],["Y51 · 0+116.95","KIZILKAVRAZ"],["Y51 · 0+429.95","KIZILKAVRAZ"],["Y51 · 0+703.41","KIZILKAVRAZ"],["Y52 · 0+116.95","KIZILKAVRAZ"],["Y52 · 0+429.95","KIZILKAVRAZ"],["Y52 · 0+703.41","KIZILKAVRAZ"],["Y53 · 0+200","KIZILKAVRAZ"],["Y53 · 0+500","KIZILKAVRAZ"],["Y53 · 0+794.29","KIZILKAVRAZ"],["Y53-1 · 0+278.94","KIZILKAVRAZ"]];
+if(ORG==='ozen'&&S.seed!=='o1'){SEED_O.forEach((x,i)=>S.eq.push({id:'o'+i,name:x[0],place:x[1],note:''}));S.seed='o1';try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+if(ORG==='zara'&&S.seed!=='h1'){SEED.forEach((x,i)=>S.eq.push({id:'h'+i,name:x[0],place:x[1],note:''}));S.seed='h1';try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+const lsave=()=>{if(wiping)return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{lsave();if(typeof schedSync==='function')schedSync()};
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dn=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5);
+const addD=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const fmt=s=>{const p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0]};
+const tl=n=>(Number(n)||0).toLocaleString('tr-TR')+' ₺';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eqName=id=>(S.eq.find(e=>e.id===id)||{name:'(silinmiş)'}).name;
+
+function form(title,fields,vals,onOk,onDel,okLabel){
+  const m=$('#modal');
+  m.innerHTML='<div class="sheet"><h2>'+esc(title)+'</h2>'+fields.map(f=>{
+    let c;
+    if(f.t==='sel')c='<select name="'+f.k+'">'+f.o.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+'</option>').join('')+'</select>';
+    else if(f.t==='area')c='<textarea name="'+f.k+'" rows="'+(f.r||2)+'"></textarea>';
+    else c='<input name="'+f.k+'" type="'+(f.t||'text')+'"'+(f.t==='number'?' inputmode="decimal"':'')+'>';
+    return '<label>'+f.l+c+'</label>';
+  }).join('')+'<div class="row"><button class="ghost" id="fc">Vazgeç</button>'+(onDel?'<button class="danger" id="fd">Sil</button>':'')+'<button class="pri" id="fs">'+(okLabel||'Kaydet')+'</button></div></div>';
+  m.hidden=false;
+  fields.forEach(f=>{const el=m.querySelector('[name='+f.k+']');el.value=vals[f.k]??''});
+  const close=()=>{m.hidden=true;m.innerHTML=''};
+  $('#fc').onclick=close;
+  $('#fs').onclick=()=>{
+    const out={};let bad=false;
+    fields.forEach(f=>{const el=m.querySelector('[name='+f.k+']');out[f.k]=el.value.trim();el.classList.remove('err');if(f.req&&!out[f.k]){el.classList.add('err');bad=true}});
+    if(bad)return;
+    if(onOk(out)!==false){close();render()}
+  };
+  if(onDel){let armed=false;$('#fd').onclick=function(){if(!armed){armed=true;this.textContent='Emin misin?';return}onDel();close();render()}}
+}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){e.target.hidden=true;e.target.innerHTML='';J=null;render()}});
+
+const eqOpts=()=>S.eq.map(e=>[e.id,e.name]);
+function needEq(){form('Önce ekipman ekleyin',[],{},()=>{},null,'Tamam');$('#fs').onclick=()=>{$('#modal').hidden=true;tab='eq';render();editEq()}; $('#fs').textContent='Ekipman ekle'}
+
+function editEq(id){
+  const e=S.eq.find(x=>x.id===id)||{};
+  form(id?'Ekipmanı düzenle':'Yeni ekipman',[
+    {k:'name',l:'Ad',req:1},{k:'place',l:'Konum / seri no'},{k:'note',l:'Not',t:'area'}],e,v=>{
+    if(id)Object.assign(e,v);else S.eq.push({id:uid(),...v});save()},
+    id?()=>{S.eq=S.eq.filter(x=>x.id!==id);S.tasks=S.tasks.filter(t=>t.eq!==id);S.logs=S.logs.filter(l=>l.eq!==id);save()}:null);
+}
+function editTask(id){
+  if(!S.eq.length)return needEq();
+  const t=S.tasks.find(x=>x.id===id)||{eq:S.eq[0].id,every:30,next:today()};
+  form(id?'Bakımı düzenle':'Yeni periyodik bakım',[
+    {k:'eq',l:'Ekipman',t:'sel',o:eqOpts()},{k:'title',l:'Bakım işi (ör. yağ değişimi)',req:1},
+    {k:'every',l:'Kaç günde bir',t:'number',req:1},{k:'next',l:'Sonraki tarih',t:'date',req:1}],t,v=>{
+    v.every=Math.max(1,parseInt(v.every)||30);
+    if(id)Object.assign(t,v);else S.tasks.push({id:uid(),...v});save()},
+    id?()=>{S.tasks=S.tasks.filter(x=>x.id!==id);save()}:null);
+}
+function doneTask(id){
+  const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  form('Yapıldı: '+t.title,[
+    {k:'date',l:'Tarih',t:'date',req:1},{k:'cost',l:'Masraf (₺)',t:'number'},{k:'desc',l:'Not',t:'area'}],{date:today(),cost:'',desc:''},v=>{
+    S.logs.push({id:uid(),eq:t.eq,date:v.date,type:'Bakım',title:t.title,cost:parseFloat(String(v.cost).replace(',','.'))||0,desc:v.desc});
+    t.next=addD(v.date,t.every);save()},null,'Kaydet ve sonrakini planla');
+}
+function editLog(id){
+  if(!S.eq.length)return needEq();
+  const l=S.logs.find(x=>x.id===id)||{eq:S.eq[0].id,date:today(),type:'Arıza'};
+  form(id?'Kaydı düzenle':'Yeni kayıt',[
+    {k:'eq',l:'Ekipman',t:'sel',o:eqOpts()},{k:'type',l:'Tür',t:'sel',o:[['Arıza','Arıza / onarım'],['Bakım','Bakım'],['Parça','Parça değişimi']]},
+    {k:'title',l:'Yapılan iş',req:1},{k:'date',l:'Tarih',t:'date',req:1},{k:'cost',l:'Masraf (₺)',t:'number'},{k:'desc',l:'Not',t:'area'}],l,v=>{
+    v.cost=parseFloat(String(v.cost).replace(',','.'))||0;
+    if(id)Object.assign(l,v);else S.logs.push({id:uid(),...v});save()},
+    id&&canDel()?()=>{snap();S.logs=S.logs.filter(x=>x.id!==id);save();toast('Kayıt silindi.')}:null);
+}
+async function exportAll(st){
+  const ids=[];S.jobs.forEach(j=>(j.fault||[]).concat(j.done||[]).forEach(p=>ids.push(p)));
+  const raw=async k=>{if(pc.has(k))return pc.get(k);const d=await idb();return new Promise(res=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res()})};
+  const parts=['{"v":2,"org":"'+ORG+'","data":'+JSON.stringify(S)+',"photos":{'];
+  let first=true,n=0;
+  for(const id of ids){
+    let d;try{d=await raw(id)}catch(e){}
+    if(!d)continue;
+    parts.push((first?'':',')+JSON.stringify(id)+':'+JSON.stringify(d));first=false;n++;
+    if(n%10===0)st('Fotoğraflar toplanıyor '+n+'/'+ids.length);
+  }
+  parts.push('}}');
+  const name='bakim-yedek-'+ORG+'-'+today()+'.json',blob=new Blob(parts,{type:'application/json'});
+  return {blob,name,n};
+}
+function backup(){
+  const m=$('#modal'),n=S.jobs.reduce((a,j)=>a+(j.fault||[]).length+(j.done||[]).length,0);
+  m.innerHTML='<div class="sheet"><h2>Ayarlar ve yedek</h2>'+cloudHTML()+'<p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><h3>Excel’e aktar</h3><button id="bj" style="width:100%;margin-bottom:8px">İş listesi (Excel)</button><button id="bm" style="width:100%;margin-bottom:8px">Malzeme stoğu (Excel)</button><p class="hint">İş listesi, İşler ve Kayıtlar sekmesindeki filtreye göre hazırlanır.</p><h3>Güvenlik</h3><button id="bp" style="width:100%">'+(hasPin()?'PIN kilidini kaldır':'PIN kilidi koy')+'</button><button class="pri" id="bshare" style="width:100%;margin:10px 0" hidden>Hazır dosyayı paylaş / Dosyalara kaydet</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
+  m.hidden=false;
+  const st=t=>{$('#bs').textContent=t};
+  $('#bc').onclick=()=>{m.hidden=true;m.innerHTML='';render()};
+  $('#bt').onclick=backupText;
+  if($('#cnow'))$('#cnow').onclick=async()=>{st('Eşitleniyor…');await doSync(true);const c=$('#cs');if(c&&session)c.innerHTML=acctLine();st(synState==='ok'?'Eşitlendi.':synText())};
+  if($('#cpwb'))$('#cpwb').onclick=()=>{const f=$('#cpwf');f.hidden=!f.hidden};
+  if($('#cpws'))$('#cpws').onclick=async()=>{
+    const a=$('#np1').value,b2=$('#np2').value;
+    if(a.length<6){st('Şifre en az 6 karakter olmalı.');return}
+    if(a!==b2){st('İki şifre aynı değil.');return}
+    st('Kaydediliyor…');
+    try{
+      const r=await api('/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:a})});
+      if(r.ok){st('Şifre değiştirildi.');$('#cpwf').hidden=true;$('#np1').value='';$('#np2').value=''}
+      else{const t=await r.text().catch(()=>'');st('Şifre değiştirilemedi'+errd(t))}
+    }catch(e){st('Şifre değiştirilemedi: '+(e&&e.message||e))}
+  };
+  if($('#cdiag'))$('#cdiag').onclick=async()=>{const d=$('#dg');d.hidden=false;d.textContent='Sınanıyor…';d.textContent=await diag()};
+  if($('#corg'))$('#corg').onclick=()=>{m.hidden=true;m.innerHTML='';chooseOrg(o=>{if(o!==ORG)setOrg(o)},()=>{},Object.keys((session&&session.orgs)||{}))};
+  if($('#cout'))$('#cout').onclick=async()=>{
+    const bt=$('#cout');
+    if(bt.dataset.armed!=='1'){
+      st('Eşitleniyor…');
+      if(navigator.onLine)await doSync(true);
+      const n=pendingCount();
+      if(n>0){bt.dataset.armed='1';bt.textContent='Yine de çık ('+n+' kayıt gönderilmedi, silinecek)';st('Gönderilmemiş kayıtlar var. İnternete bağlanıp eşitleyin ya da yine de çıkın.');return}
+    }
+    doLogout();
+  };
+  if($('#cin'))$('#cin').onclick=()=>{m.hidden=true;m.innerHTML='';showLogin(()=>{})};
+  const shErr=e=>st(e&&e.name==='AbortError'?'İptal edildi.':'Hata: '+(e&&e.message||e));
+  $('#bj').onclick=()=>{shareBlob(new Blob([csvText(csvJobs())],{type:'text/csv'}),'bakim-isler-'+ORG+'-'+today()+'.csv').then(()=>st('İş listesi hazır.')).catch(shErr)};
+  $('#bm').onclick=()=>{shareBlob(new Blob([csvText(csvMats())],{type:'text/csv'}),'bakim-malzeme-'+ORG+'-'+today()+'.csv').then(()=>st('Malzeme listesi hazır.')).catch(shErr)};
+  $('#bp').onclick=()=>{m.hidden=true;m.innerHTML='';if(hasPin())askPin(()=>{try{localStorage.removeItem(PK)}catch(e){}backup()},()=>backup());else setPin(()=>backup())};
+  $('#bx').onclick=async()=>{
+    st('Hazırlanıyor…');
+    try{const r=await exportAll(st);offerShare(r.blob,r.name);st('Yedek hazır ('+r.n+' fotoğraf). Aşağıdaki düğmeyle Dosyalara kaydedin.')}
+    catch(e){st(e&&e.name==='AbortError'?'İptal edildi.':'Yedek alınamadı: '+(e&&e.message||e))}
+  };
+  $('#bi').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      st('Okunuyor…');const o=JSON.parse(await f.text()),d=o.data||o;
+      if(o.org&&o.org!==ORG)throw new Error('Bu yedek başka bir birliğe ait ('+(ORGS[o.org]||o.org)+')');
+      if(!d.eq||!d.tasks||!d.logs)throw new Error('Geçersiz yedek dosyası');
+      const ph=o.photos||{},ids=Object.keys(ph);let i=0;
+      for(const id of ids){pc.set(id,ph[id]);try{await pPut(id,ph[id])}catch(x){}if(++i%20===0)st('Fotoğraflar yükleniyor '+i+'/'+ids.length)}
+      S=d;S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];S.seed=S.seed||(ORG==='ozen'?'o1':'h1');resetSync();save();
+      st('Geri yüklendi: '+S.jobs.length+' iş, '+ids.length+' fotoğraf.');render();
+    }catch(x){st('Geri yüklenemedi: '+(x&&x.message||x))}
+  };
+}
+function backupText(){
+  form('Yedek',[{k:'json',l:'Verinizi kopyalayıp saklayın. Geri yüklemek için yapıştırın.',t:'area',r:8}],{json:JSON.stringify(S)},v=>{
+    try{const o=JSON.parse(v.json);if(!o.eq||!o.tasks||!o.logs)throw 0;S=o;S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];resetSync();save()}catch(e){alert&&0;$('[name=json]').classList.add('err');return false}},null,'Geri yükle');
+}
+
+/* ---- fotoğraf deposu ---- */
+const pc=new Map();let dbp;
+const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('bakim-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const pPut=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+const pLocal=async k=>{if(pc.has(k))return pc.get(k);try{const d=await idb();return await new Promise(res=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>{if(q.result)pc.set(k,q.result);res(q.result)};q.onerror=()=>res()})}catch(e){}};
+const pGet=async k=>(await pLocal(k))||remotePhoto(k);
+function fillImgs(){document.querySelectorAll('img[data-pid]').forEach(async i=>{i.src=(await pGet(i.dataset.pid))||''})}
+function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=u})}
+/* ---- iş sihirbazı ---- */
+let J=null,wst=1,wmsg='',wedit=null,pedit=null,sel=null,sedit=false,spid=null,vfilt='',fopen=false,F={koy:'',staff:'',ay:'',st:'',type:''},undoSnap='',trash=[],toastT=0,hiddenAt=0,wready=null,wbusy='';
+function wOpen(id){const jj=S.jobs.find(j=>j.id===id);if(jj&&!isMine(jj)){jobView(jj);return}wedit=null;pedit=null;sedit=false;spid=null;vfilt='';wready=null;wbusy='';J=S.jobs.find(j=>j.id===id)||null;wst=!J?1:J.status==='done'?4:3;wmsg='';wz()}
+function photos(k){return '<div class="ph">'+J[k].map(p=>'<div class="th"><img data-pid="'+p+'" alt=""><button data-w="rm" data-k="'+k+'" data-p="'+p+'">×</button></div>').join('')+'</div><label class="cam">📷 Fotoğraf çek<input type="file" accept="image/*" capture="environment" data-kind="'+k+'" hidden></label>'}
+function wz(){
+  const m=$('#modal');
+  let h='<div class="sheet tall"><div class="steps">'+['Yer','Arıza','Malzeme','Sonuç'].map((n,i)=>'<span class="st'+(i+1===wst?' on':i+1<wst?' dn':'')+'">'+n+'</span>').join('')+'</div>';
+  if(wst===1){
+    h+='<h2>Nereye gidiyorsunuz?</h2><input id="q" placeholder="Ara: boru adı, km veya köy" autocomplete="off">'+vchips()+S.eq.filter(e=>!vfilt||(e.place||'')===vfilt||pedit===e.id).map(e=>pedit===e.id?'<div class="medit"><input id="pn" value="'+esc(e.name)+'" placeholder="Yer / boru adı"><input id="pk" value="'+esc(e.place||'')+'" placeholder="Köy / konum"><div class="row">'+(canDel()?'<button class="danger" data-w="pdel" data-id="'+e.id+'">Sil</button>':'')+'<button class="ghost" data-w="pcx">Vazgeç</button><button class="pri" data-w="psv" data-id="'+e.id+'">Kaydet</button></div></div>':'<div class="prow"><button class="pick'+(J&&J.place===e.id?' sel':'')+'" data-w="pick" data-id="'+e.id+'">'+esc(e.name)+(e.place?'<small>'+esc(e.place)+'</small>':'')+'</button><button class="pe" data-w="pedit" data-id="'+e.id+'">✎</button></div>').join('')+'<h3>Yeni yer</h3><input id="np" placeholder="Yer / boru adı"><div class="inl" style="margin-top:8px"><input id="nk" placeholder="Köy / konum"><button class="pri" data-w="newplace">Ekle</button></div>';
+  }else{
+    h+='<p class="where">'+esc(eqName(J.place))+'</p>';
+    if(wst===2)h+='<h2>Arıza türü</h2><div class="chips">'+TYPES.map(t=>'<button class="chip'+(J.type===t?' on':'')+'" data-w="ty" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div><h3>Öncelik</h3><div class="chips">'+PRIOS.map(t=>'<button class="chip'+((J.prio||'Normal')===t?' on':'')+'" data-w="pr" data-v="'+t+'">'+t+'</button>').join('')+'</div><h2>Arızanın fotoğrafı</h2>'+photos('fault')+'<p class="hint">Fotoğraf çekemiyorsanız bu adımı geçebilirsiniz.</p>';
+    if(wst===3){
+      h+='<h2>Kullanılan malzemeler</h2>';
+      if(!S.mats.length)h+='<p class="hint">Malzeme listesi boş. Aşağıdan fiyat ve stokla ekleyin.</p>';
+      S.mats.forEach(x=>{
+        const q=J.mats[x.id]||0;
+        if(wedit===x.id)h+='<div class="medit"><input id="en" value="'+esc(x.name)+'" placeholder="Ad"><div class="inl"><input id="ep" type="number" inputmode="decimal" value="'+(x.price||'')+'" placeholder="Birim fiyat ₺"><input id="es" type="number" inputmode="decimal" value="'+(x.stock??'')+'" placeholder="Stok"><input id="em" type="number" inputmode="decimal" value="'+(x.min||'')+'" placeholder="Uyarı limiti"></div><div class="row">'+(canDel()?'<button class="danger" data-w="mdel" data-id="'+x.id+'">Sil</button>':'')+'<button class="ghost" data-w="mcx">Vazgeç</button><button class="pri" data-w="msv" data-id="'+x.id+'">Kaydet</button></div></div>';
+        else h+='<div class="mat'+(q?' used':'')+'"><span data-w="medit" data-id="'+x.id+'">'+esc(x.name)+'<small class="'+(isLow(x)||(x.stock||0)<=0?'low':'')+'">'+tl(x.price)+' · stok '+(x.stock||0)+' · düzenle</small></span><button data-w="mm" data-id="'+x.id+'">−</button><b>'+q+'</b><button data-w="mp" data-id="'+x.id+'">+</button></div>';
+      });
+      h+='<h3>Yeni malzeme</h3><input id="nm" placeholder="Malzeme adı"><div class="inl" style="margin:8px 0"><input id="npr" type="number" inputmode="decimal" placeholder="Birim fiyat ₺"><input id="nst" type="number" inputmode="decimal" placeholder="Stok adedi"><input id="nmn" type="number" inputmode="decimal" placeholder="Uyarı limiti"></div><button class="pri" data-w="newmat" style="width:100%">Malzemeyi ekle</button><p class="hint">Bu işin malzeme tutarı: <b>'+tl(jobCost(J))+'</b></p><div class="row" style="justify-content:space-between"><button class="ghost" data-w="mclr">Bu işin malzemelerini temizle</button>'+(canDel()?'<button class="ghost" data-w="mall">Tüm listeyi sil</button>':'')+'</div>';
+    }
+    if(wst===4){
+      h+=staffUI();h+='<h2>İşin durumu</h2><div class="two"><button class="pick'+(J.status==='done'?' sel':'')+'" data-w="st" data-s="done">Tamamlandı</button><button class="pick'+(J.status!=='done'?' sel':'')+'" data-w="st" data-s="open">Devam ediyor</button></div>';
+      if(J.status==='done')h+='<h3>Tamamlanan işin fotoğrafı</h3>'+photos('done');else h+='<label>Ne zaman çözülecek?<input type="date" id="jd" value="'+esc(J.planDate||'')+'"></label>';
+      h+=proofHTML(J);h+='<label>Not<textarea id="jn" rows="2">'+esc(J.note)+'</textarea></label>';
+    }
+  }
+  if(wmsg)h+='<p class="err-t">'+esc(wmsg)+'</p>';
+  if(wbusy)h+='<p class="hint">'+esc(wbusy)+'</p>';
+  if(wready&&wst===4)h+='<button class="pri" data-w="pshare" style="width:100%;margin:8px 0">📄 Raporu paylaş / Dosyalara kaydet</button>';
+  h+='<div class="row"><button class="ghost" data-w="close">Kapat</button>'+(J&&canDel()?'<button class="danger" data-w="del">Sil</button>':'')+(wst>1?'<button data-w="go" data-n="'+(wst-1)+'">Geri</button>':'')+(wst<4&&J?'<button class="pri" data-w="go" data-n="'+(wst+1)+'">İleri</button>':'')+(wst===4?'<button data-w="pdf">PDF rapor</button><button class="pri" data-w="fin">Bitir</button>':'')+'</div></div>';
+  m.innerHTML=h;m.hidden=false;fillImgs();
+}
+function pickPlace(id){if(!J){J={id:uid(),place:id,date:today(),status:'open',fault:[],done:[],mats:{},note:'',type:'',prio:'Normal',staff:[],sn:{},t0:Date.now(),owner:myId()};S.jobs.push(J);const jj=J;getGeo(g=>{jj.geo=g;save()})}else J.place=id;save();wst=2;wmsg=''}
+$('#modal').addEventListener('click',e=>{
+  const b=e.target.closest('[data-w]');if(!b)return;
+  const a=b.dataset.w,id=b.dataset.id;
+  if(a!=='pshare'&&a!=='pdf')wready=null;
+  if(a==='pshare'){if(wready)shareBlob(wready.blob,wready.name).catch(x=>{if(!x||x.name!=='AbortError'){wmsg='Paylaşılamadı: '+(x&&x.message||x);wz()}});return}
+  if(a==='pdf'){(async()=>{wbusy='Rapor hazırlanıyor…';wmsg='';wz();try{const blob=await buildReport(J),sn=eqName(J.place).replace(/[^\p{L}\p{N}-]+/gu,'_');wready={blob,name:'is-raporu-'+sn+'-'+(J.doneDate||J.date)+'.pdf'};wbusy='Rapor hazır. Aşağıdaki düğmeyle paylaşın veya kaydedin.'}catch(x){wbusy='';wmsg='Rapor oluşturulamadı: '+(x&&x.message||x)}wz()})();return}
+  if(a==='pick')pickPlace(id);
+  else if(a==='newplace'){const n=$('#np').value.trim();if(!n)return;const q={id:uid(),name:n,place:($('#nk').value||'').trim(),note:''};S.eq.push(q);pickPlace(q.id)}
+  else if(a==='vf'){vfilt=b.dataset.v||''}
+  else if(a==='ty'){J.type=b.dataset.v;save()}
+  else if(a==='pr'){J.prio=b.dataset.v;save()}
+  else if(a==='go'){wst=+b.dataset.n;wmsg=''}
+  else if(a==='close'){const m=$('#modal');m.hidden=true;m.innerHTML='';J=null;render();return}
+  else if(a==='rm'){J[b.dataset.k]=J[b.dataset.k].filter(p=>p!==b.dataset.p);pDel(b.dataset.p);save()}
+  else if(a==='mp'){const x=matById(id);J.pr=J.pr||{};J.nm=J.nm||{};if(x){J.nm[id]=x.name;x.stock=(x.stock||0)-1;if(J.pr[id]==null||!(J.mats[id]>0))J.pr[id]=x.price||0}J.mats[id]=(J.mats[id]||0)+1;save()}
+  else if(a==='mm'){if((J.mats[id]||0)>0){J.mats[id]--;const x=matById(id);if(x)x.stock=(x.stock||0)+1;save()}}
+  else if(a==='newmat'){const n=$('#nm').value.trim();if(!n){wmsg='Malzeme adını yazın.';wz();return}S.mats.push({id:uid(),name:n,price:num($('#npr').value),stock:num($('#nst').value),min:num($('#nmn').value)});wmsg='';save()}
+  else if(a==='medit'){wedit=id}
+  else if(a==='mcx'){wedit=null}
+  else if(a==='msv'){const x=matById(id),n=$('#en').value.trim();if(!n||!x)return;x.name=n;x.price=num($('#ep').value);x.stock=num($('#es').value);x.min=num($('#em').value);wedit=null;save()}
+  else if(a==='sp'){J.staff=J.staff||[];J.sn=J.sn||{};const x=S.staff.find(q=>q.id===id);if(J.staff.includes(id))J.staff=J.staff.filter(k=>k!==id);else{J.staff.push(id);if(x)J.sn[id]=x.name}wmsg='';save()}
+  else if(a==='sadd'){const n=($('#ns').value||'').trim();if(!n)return;J.staff=J.staff||[];J.sn=J.sn||{};let x=S.staff.find(q=>q.name.toLocaleLowerCase('tr')===n.toLocaleLowerCase('tr'));if(!x){x={id:uid(),name:n};S.staff.push(x)}if(!J.staff.includes(x.id))J.staff.push(x.id);J.sn[x.id]=x.name;wmsg='';save()}
+  else if(a==='sedt'){sedit=!sedit;spid=null}
+  else if(a==='spe'){spid=id}
+  else if(a==='scx'){spid=null}
+  else if(a==='ssv'){const x=S.staff.find(q=>q.id===id),n=($('#sn').value||'').trim();if(!x||!n)return;x.name=n;if(J.sn&&J.staff.includes(id))J.sn[id]=n;spid=null;save()}
+  else if(a==='sdel'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();S.staff=S.staff.filter(q=>q.id!==id);spid=null;save();toast('Personel silindi.')}
+  else if(a==='pedit'){pedit=id}
+  else if(a==='pcx'){pedit=null}
+  else if(a==='psv'){const x=S.eq.find(q=>q.id===id),n=$('#pn').value.trim();if(!x||!n)return;x.name=n;x.place=$('#pk').value.trim();pedit=null;save()}
+  else if(a==='pdel'){if(S.jobs.some(j=>j.place===id)){wmsg='Bu yerde iş kaydı var, silinemez.';wz();return}if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();S.eq=S.eq.filter(q=>q.id!==id);S.tasks=S.tasks.filter(t=>t.eq!==id);pedit=null;save();toast('Yer silindi.')}
+  else if(a==='mclr'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();Object.keys(J.mats).forEach(k=>{const x=matById(k);if(x)x.stock=(x.stock||0)+(J.mats[k]||0)});J.mats={};J.pr={};J.nm={};save();toast('Malzemeler temizlendi.')}
+  else if(a==='mall'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();S.mats=[];wedit=null;save();toast('Malzeme listesi silindi.')}
+  else if(a==='mdel'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}snap();S.mats=S.mats.filter(q=>q.id!==id);wedit=null;save();toast('Malzeme silindi.')}
+  else if(a==='st'){J.status=b.dataset.s;save()}
+  else if(a==='fin'){
+    if(J.status!=='done'&&!J.planDate){wmsg='Ne zaman çözüleceğini seçin, plana eklenecek.';wz();return}
+    if(J.status==='done'&&!(J.staff||[]).length){wmsg='İşi kimin yaptığını seçin.';wz();return}
+    if(J.status==='done'&&!J.done.length){wmsg='Tamamlanan işin fotoğrafını ekleyin.';wz();return}
+    if(J.status==='done'&&!J.doneDate)J.doneDate=today();
+    if(J.status==='done'&&!J.t1){J.t1=Date.now();const jj=J;getGeo(g=>{jj.geo1=g;save()})}
+    if(J.status!=='done')J.doneDate='';
+    save();const m=$('#modal');m.hidden=true;m.innerHTML='';J=null;render();return}
+  else if(a==='del'){
+    if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin?';return}
+    snap();delJob(J);save();toast('İş silindi.');const m=$('#modal');m.hidden=true;m.innerHTML='';J=null;render();return}
+  wz();
+});
+const flt=(v,sel)=>{v=v.toLocaleLowerCase('tr');document.querySelectorAll(sel).forEach(p=>{p.style.display=p.textContent.toLocaleLowerCase('tr').includes(v)?'':'none'})};
+$('#modal').addEventListener('input',e=>{if(e.target.id==='jn'&&J){J.note=e.target.value;save()}else if(e.target.id==='jd'&&J){J.planDate=e.target.value;save()}else if(e.target.id==='q')flt(e.target.value,'#modal .prow')});
+$('#main').addEventListener('change',e=>{const i=e.target.id;if(i&&i.startsWith('f_')){F[i.slice(2)]=e.target.value;render()}});
+$('#main').addEventListener('input',e=>{if(e.target.id==='q2')flt(e.target.value,'#main .item')});
+$('#modal').addEventListener('change',async e=>{
+  const i=e.target;if(i.type!=='file'||!i.files[0]||!J)return;
+  try{const d=await shrink(i.files[0]),pid=uid();pc.set(pid,d);try{await pPut(pid,d)}catch(x){}J[i.dataset.kind].push(pid);save();wmsg=''}catch(x){wmsg='Fotoğraf eklenemedi, tekrar deneyin.'}
+  wz();
+});
+const matById=id=>S.mats.find(m=>m.id===id);
+const matName=id=>(matById(id)||{name:'(silinmiş malzeme)'}).name;
+const priceOf=(j,id)=>(j.pr&&j.pr[id]!=null)?j.pr[id]:((matById(id)||{}).price||0);
+const jobCost=j=>Object.keys(j.mats).reduce((a,k)=>a+(j.mats[k]||0)*priceOf(j,k),0);
+const num=s=>parseFloat(String(s).replace(',','.'))||0;
+const ck=k=>sel?'<span class="ck'+(sel.has(k)?' on':'')+'"></span>':'';
+const pDel=async k=>{pc.delete(k);try{if(cloudOn()&&isAdmin()&&navigator.onLine){delete (syncState.photos||{})[k];api('/storage/v1/object/photos/'+ORG+'/'+k+'.jpg',{method:'DELETE'}).catch(()=>{});if(ORG==='zara')api('/storage/v1/object/photos/'+k+'.jpg',{method:'DELETE'}).catch(()=>{})}}catch(e){}try{const d=await idb();d.transaction('p','readwrite').objectStore('p').delete(k)}catch(e){}};
+function delJob(j){Object.keys(j.mats).forEach(k=>{const x=matById(k);if(x)x.stock=(x.stock||0)+(j.mats[k]||0)});trash.push(...(j.fault||[]),...(j.done||[]));S.jobs=S.jobs.filter(q=>q.id!==j.id)}
+function editMat(id){
+  const x=S.mats.find(q=>q.id===id)||{};
+  form(id?'Malzemeyi düzenle':'Yeni malzeme',[{k:'name',l:'Ad',req:1},{k:'price',l:'Birim fiyat (₺)',t:'number'},{k:'stock',l:'Stok adedi',t:'number'},{k:'min',l:'Uyarı limiti (stok bu sayıya düşünce uyarır)',t:'number'}],{name:x.name,price:x.price,stock:x.stock,min:x.min},v=>{
+    const o={name:v.name,price:num(v.price),stock:num(v.stock),min:num(v.min)};if(id)Object.assign(x,o);else S.mats.push({id:uid(),...o});save()},
+    id&&canDel()?()=>{snap();S.mats=S.mats.filter(q=>q.id!==id);save();toast('Malzeme silindi.')}:null);
+}
+const TYPES=['Sızıntı','Kırık vana','Tıkanma','Kapak / menhol','Basınç sorunu','Diğer'],PRIOS=['Acil','Normal','Ertelenebilir'];
+const fmtDT=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const koyOf=j=>(S.eq.find(e=>e.id===j.place)||{}).place||'';
+const fj=()=>S.jobs.filter(j=>(!F.koy||koyOf(j)===F.koy)&&(!F.staff||(j.staff||[]).includes(F.staff))&&(!F.ay||(j.doneDate||j.date).startsWith(F.ay))&&(!F.st||(F.st==='done'?j.status==='done':j.status!=='done'))&&(!F.type||j.type===F.type));
+const metaTxt=j=>(j.type?' · '+esc(j.type):'')+(j.prio==='Acil'?' · 🔴 Acil':j.prio==='Ertelenebilir'?' · ⏳':'');
+const isLow=m=>(m.min>0&&(m.stock||0)<=m.min)||(m.stock||0)<0;
+const lowMats=()=>S.mats.filter(isLow);
+function getGeo(cb){try{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>cb({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)}),()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}catch(e){}}
+function proofHTML(j){
+  const p=[];if(j.t0)p.push('Başlangıç: '+fmtDT(j.t0));if(j.t1)p.push('Bitiş: '+fmtDT(j.t1));
+  const gl=(g,t)=>g?'<a href="https://maps.apple.com/?ll='+g.lat+','+g.lng+'&q='+encodeURIComponent(t)+'" target="_blank" rel="noopener">'+t+' (±'+g.acc+' m)</a>':'';
+  const loc=[gl(j.geo,'Başlangıç konumu'),gl(j.geo1,'Bitiş konumu')].filter(Boolean).join(' · ');
+  if(!p.length&&!loc)return '';
+  return '<p class="hint">🕓 '+p.join(' · ')+(loc?'<br>📍 '+loc:(j.t0?'<br>📍 Konum bekleniyor ya da izin verilmedi':''))+'</p>';
+}
+function vchips(){
+  const c={};S.eq.forEach(e=>{const k=e.place||'';if(k)c[k]=(c[k]||0)+1});
+  const ks=Object.keys(c).sort((a,b)=>a.localeCompare(b,'tr'));
+  if(ks.length<2)return '';
+  return '<div class="vchips"><button class="chip'+(!vfilt?' on':'')+'" data-w="vf" data-v="">Tümü</button>'+ks.map(k=>'<button class="chip'+(vfilt===k?' on':'')+'" data-w="vf" data-v="'+esc(k)+'">'+esc(k)+' <small>'+c[k]+'</small></button>').join('')+'</div>';
+}
+function filterUI(){
+  const jobs=S.jobs;
+  const koys=[...new Set(jobs.map(koyOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const names={};jobs.forEach(j=>(j.staff||[]).forEach(id=>{const x=S.staff.find(q=>q.id===id);names[id]=x?x.name:((j.sn&&j.sn[id])||'?')}));
+  const ays=[...new Set(jobs.map(j=>(j.doneDate||j.date).slice(0,7)))].sort().reverse();
+  const act=Object.values(F).filter(Boolean).length;
+  const sl=(id,lbl,opts)=>'<label>'+lbl+'<select id="'+id+'"><option value="">Hepsi</option>'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(F[id.slice(2)]===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>';
+  let h='<div class="fbar"><button id="fbt">⚙ Filtre'+(act?' ('+act+')':'')+(fopen?' ▴':' ▾')+'</button>'+(act?'<button id="fclr">Temizle</button>':'')+'</div>';
+  if(fopen)h+='<div class="fpanel">'+sl('f_koy','Köy',koys.map(k=>[k,k]))+sl('f_staff','Personel',Object.keys(names).map(id=>[id,names[id]]))+sl('f_ay','Ay',ays.map(a=>[a,a.slice(5)+'.'+a.slice(0,4)]))+sl('f_st','Durum',[['done','Tamamlanan'],['open','Devam eden']])+sl('f_type','Arıza türü',TYPES.map(t=>[t,t]))+'</div>';
+  return h;
+}
+/* ---- paylaşma, Excel ---- */
+async function shareBlob(blob,name){
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function offerShare(blob,name){
+  const b=$('#bshare');if(!b)return;b.hidden=false;
+  b.onclick=()=>{shareBlob(blob,name).catch(e=>{if(!e||e.name!=='AbortError'){const s=$('#bs');if(s)s.textContent='Paylaşılamadı: '+(e&&e.message||e)}})};
+}
+const csvc=v=>{v=String(v==null?'':v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvText=rows=>'\ufeff'+rows.map(r=>r.map(csvc).join(';')).join('\r\n');
+function csvJobs(){
+  const rows=[['Başlangıç tarihi','Bitiş tarihi','Boru / yer','Köy','Durum','Arıza türü','Öncelik','Personel','Malzemeler','Malzeme tutarı (₺)','Not','Başlangıç saati','Bitiş saati','Konum']];
+  [...fj()].sort((a,b)=>a.date<b.date?-1:1).forEach(j=>{
+    const mt=Object.keys(j.mats).filter(k=>j.mats[k]>0).map(k=>((j.nm&&j.nm[k])||matName(k))+' x'+j.mats[k]).join(' | ');
+    rows.push([fmt(j.date),j.doneDate?fmt(j.doneDate):'',eqName(j.place),koyOf(j),j.status==='done'?'Tamamlandı':'Devam ediyor',j.type||'',j.prio||'',staffNames(j),mt,String(jobCost(j)).replace('.',','),j.note||'',j.t0?fmtDT(j.t0):'',j.t1?fmtDT(j.t1):'',j.geo?j.geo.lat+' '+j.geo.lng:'']);
+  });
+  return rows;
+}
+function csvMats(){
+  const rows=[['Malzeme','Birim fiyat (₺)','Stok','Uyarı limiti','Stok değeri (₺)','Durum']];
+  S.mats.forEach(x=>rows.push([x.name,String(x.price||0).replace('.',','),x.stock||0,x.min||0,String((x.price||0)*Math.max(0,x.stock||0)).replace('.',','),isLow(x)?'Düşük stok':'']));
+  return rows;
+}
+/* ---- PDF iş raporu ---- */
+function pdfFromJpegs(pages,w,h){
+  const enc=new TextEncoder(),chunks=[],offs=[];let len=0;
+  const push=x=>{const b=typeof x==='string'?enc.encode(x):x;chunks.push(b);len+=b.length};
+  const n=pages.length,kids=[];for(let i=0;i<n;i++)kids.push((3+i*3)+' 0 R');
+  push('%PDF-1.4\n');
+  const obj=(id,fn)=>{offs[id]=len;push(id+' 0 obj\n');fn();push('\nendobj\n')};
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>'));
+  pages.forEach((jb,i)=>{
+    const pid=3+i*3,cid=pid+1,iid=pid+2,cs='q 595 0 0 842 0 0 cm /Im0 Do Q';
+    obj(pid,()=>push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+iid+' 0 R >> >> /Contents '+cid+' 0 R >>'));
+    obj(cid,()=>push('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'));
+    obj(iid,()=>{push('<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jb.length+' >>\nstream\n');push(jb);push('\nendstream')});
+  });
+  const xr=len,total=3+n*3;
+  push('xref\n0 '+total+'\n0000000000 65535 f \n');
+  for(let i=1;i<total;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(chunks,{type:'application/pdf'});
+}
+async function buildReport(j){
+  const W=1240,H=1754,M=72,FONT='-apple-system,Helvetica,Arial,sans-serif',pages=[];
+  let c,x,y,pg=0;
+  const np=()=>{c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(c);pg++;y=M;
+    if(pg===1){x.fillStyle='#1d3d54';x.fillRect(0,0,W,180);x.fillStyle='#fff';x.font='bold 56px '+FONT;x.fillText('İŞ RAPORU',M,105);x.fillStyle='#bcd2e0';x.font='28px '+FONT;x.fillText(ORGS[ORG]+' · '+fmt(today()),M,148);y=240}};
+  const need=n=>{if(y+n>H-M-20)np()};
+  const wrap=(t,w)=>{const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(' ').forEach(wd=>{const tt=line?line+' '+wd:wd;if(x.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});out.push(line)});return out};
+  const head=(t,ex)=>{need(110+(ex||0));y+=50;x.font='bold 34px '+FONT;x.fillStyle='#27506b';x.fillText(t,M,y);y+=14;x.fillStyle='#d5dbe0';x.fillRect(M,y,W-2*M,3);y+=18};
+  const kv=(k,v)=>{if(v===''||v==null)return;x.font='28px '+FONT;const ls=wrap(v,W-2*M-300);need(ls.length*40+10);ls.forEach((l,i)=>{y+=40;if(i===0){x.font='bold 28px '+FONT;x.fillStyle='#66737f';x.fillText(k,M,y)}x.font='28px '+FONT;x.fillStyle='#1c2630';x.fillText(l,M+300,y)})};
+  const loadImg=d=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=d});
+  const photos=async ids=>{
+    const cw=(W-2*M-24)/2,ch=430;
+    for(let i=0;i<ids.length;i+=2){
+      need(ch+24);
+      for(let k=0;k<2&&i+k<ids.length;k++){
+        const d=await pGet(ids[i+k]),im=d?await loadImg(d):null,px=M+k*(cw+24);
+        x.fillStyle='#eef1f4';x.fillRect(px,y,cw,ch);
+        if(im){const s=Math.min(cw/im.width,ch/im.height),w=im.width*s,hh=im.height*s;x.drawImage(im,px+(cw-w)/2,y+(ch-hh)/2,w,hh)}
+      }
+      y+=ch+24;
+    }
+  };
+  np();
+  const e=S.eq.find(q=>q.id===j.place)||{},gs=g=>g?g.lat+', '+g.lng+' (±'+g.acc+' m)':'';
+  head('Genel bilgi');
+  kv('Boru / yer',e.name||eqName(j.place));kv('Köy / konum',e.place||'');
+  kv('Durum',j.status==='done'?'Tamamlandı':'Devam ediyor');kv('Arıza türü',j.type||'');kv('Öncelik',j.prio||'');
+  kv('Başlangıç',j.t0?fmtDT(j.t0):fmt(j.date));
+  if(j.status==='done')kv('Bitiş',fmtDT(j.t1||Date.now()));
+  if(j.status!=='done'&&j.planDate)kv('Planlanan çözüm',fmt(j.planDate));
+  kv('Personel',staffNames(j));kv('Konum (başlangıç)',gs(j.geo));kv('Konum (bitiş)',gs(j.geo1));
+  if(j.note)kv('Not',j.note);
+  if((j.fault||[]).length){head('Arıza fotoğrafları',450);await photos(j.fault)}
+  if((j.done||[]).length){head('Tamamlanan iş fotoğrafları',450);await photos(j.done)}
+  head('Kullanılan malzemeler');
+  const mats=Object.keys(j.mats).filter(k=>j.mats[k]>0);
+  if(!mats.length){need(60);y+=40;x.font='28px '+FONT;x.fillStyle='#66737f';x.fillText('Malzeme kullanılmadı.',M,y);y+=20}
+  else{
+    need(60);x.fillStyle='#eef1f4';x.fillRect(M,y,W-2*M,52);x.fillStyle='#1c2630';x.font='bold 26px '+FONT;
+    x.fillText('Malzeme',M+14,y+36);x.textAlign='right';x.fillText('Adet',W-M-460,y+36);x.fillText('Birim',W-M-250,y+36);x.fillText('Tutar',W-M-14,y+36);x.textAlign='left';y+=52;
+    mats.forEach(k=>{
+      need(56);x.font='26px '+FONT;x.fillStyle='#1c2630';
+      const nm=(j.nm&&j.nm[k])||matName(k);let t=nm;while(x.measureText(t).width>W-2*M-560&&t.length>4)t=t.slice(0,-2);if(t!==nm)t+='…';
+      x.fillText(t,M+14,y+36);x.textAlign='right';x.fillText(String(j.mats[k]),W-M-460,y+36);x.fillText(tl(priceOf(j,k)),W-M-250,y+36);x.fillText(tl(j.mats[k]*priceOf(j,k)),W-M-14,y+36);x.textAlign='left';
+      x.fillStyle='#e3e8ec';x.fillRect(M,y+52,W-2*M,2);y+=54;
+    });
+    need(80);x.font='bold 32px '+FONT;x.fillStyle='#1d3d54';x.textAlign='right';x.fillText('Toplam: '+tl(jobCost(j)),W-M-14,y+52);x.textAlign='left';y+=70;
+  }
+  pages.forEach((cv,i)=>{const g=cv.getContext('2d');g.font='22px '+FONT;g.fillStyle='#8d9aa6';g.textAlign='left';g.fillText('Sayfa '+(i+1)+' / '+pages.length,M,H-34);g.textAlign='right';g.fillText('Bakım Takip',W-M,H-34)});
+  const jp=[];
+  for(const cv of pages){const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));jp.push(new Uint8Array(await b.arrayBuffer()))}
+  return pdfFromJpegs(jp,W,H);
+}
+/* ---- geri al ---- */
+function snap(){trash.forEach(pDel);trash=[];try{undoSnap=JSON.stringify(S)}catch(e){undoSnap=''}}
+function toast(msg){
+  let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}
+  t.innerHTML='<span>'+esc(msg)+'</span><button id="tundo">Geri al</button>';
+  requestAnimationFrame(()=>t.classList.add('on'));
+  clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('on');trash.forEach(pDel);trash=[];undoSnap=''},8000);
+}
+function undo(){
+  if(!undoSnap)return;
+  S=JSON.parse(undoSnap);S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];save();
+  trash=[];undoSnap='';clearTimeout(toastT);const t=$('#toast');if(t)t.classList.remove('on');
+  const mm=$('#modal');
+  if(!mm.hidden){if(J)J=S.jobs.find(q=>q.id===J.id)||null;if(J)wz();else{mm.hidden=true;mm.innerHTML=''}}
+  render();
+}
+/* ---- PIN kilidi ---- */
+const PK='bakim-pin';
+let tries=0,lockUntil=0;
+const hasPin=()=>{try{return !!localStorage.getItem(PK)}catch(e){return false}};
+async function h256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bakim:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pinPad(title,sub,cb,cancel){
+  let L=$('#lock');if(L)L.remove();
+  L=document.createElement('div');L.id='lock';let v='';
+  const draw=msg=>{L.innerHTML='<div class="lk"><div class="lkt">'+esc(title)+'</div><div class="lks">'+esc(msg||sub||'')+'</div><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<v.length?'on':'')+'"></i>').join('')+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':'<button data-k="'+k+'">'+k+'</button>').join('')+'</div>'+(cancel?'<button class="ghost lkc" id="lkc">Vazgeç</button>':'')+'</div>'};
+  draw();document.body.appendChild(L);
+  L.onclick=async e=>{
+    if(e.target.id==='lkc'){L.remove();cancel();return}
+    const k=e.target.dataset&&e.target.dataset.k;if(k==null)return;
+    if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;
+    draw();
+    if(v.length===4){
+      const r=v;v='';const ok=await cb(r);
+      if(ok===true)L.remove();
+      else{L.classList.add('shake');setTimeout(()=>L.classList.remove('shake'),400);draw(typeof ok==='string'?ok:'Hatalı PIN')}
+    }
+  };
+}
+function askPin(done,cancel){
+  if(!hasPin()){done&&done();return}
+  pinPad('PIN girin','',async v=>{
+    if(Date.now()<lockUntil)return 'Çok fazla deneme. '+Math.ceil((lockUntil-Date.now())/1000)+' sn bekleyin';
+    let ok=false;try{ok=(await h256(v))===localStorage.getItem(PK)}catch(e){}
+    if(ok){tries=0;done&&done();return true}
+    if(++tries>=5){tries=0;lockUntil=Date.now()+30000;return 'Çok fazla deneme. 30 sn bekleyin'}
+    return false;
+  },cancel);
+}
+function setPin(after){
+  pinPad('Yeni PIN','4 haneli bir PIN seçin',v1=>{
+    setTimeout(()=>pinPad('PIN’i tekrar girin','',async v2=>{
+      if(v2!==v1)return 'PIN’ler uyuşmuyor';
+      try{localStorage.setItem(PK,await h256(v1))}catch(e){}
+      after&&after();return true;
+    },()=>after&&after()),0);
+    return true;
+  },()=>after&&after());
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(hasPin()&&hiddenAt&&Date.now()-hiddenAt>120000&&!$('#lock')&&!$('#intro'))askPin(()=>{});
+});
+/* ---- çevrimdışı göstergesi ---- */
+(function(){const o=document.createElement('div');o.id='off';o.textContent='Çevrimdışı mod';document.body.appendChild(o);const up=()=>o.classList.toggle('on',!navigator.onLine);addEventListener('online',up);addEventListener('offline',up);up()})();
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+
+/* ---- bulut eşitleme (Supabase) ---- */
+const SUPA_URL='https://skkircwjdzktiypkgird.supabase.co',SUPA_KEY='sb_publishable_tX1da-UDCNgL11rhsAOjMw_DcDdAYI-';
+const cloudOn=()=>!!(SUPA_URL&&SUPA_KEY);
+const MAP={eq:'eq',mat:'mats',staff:'staff',job:'jobs',task:'tasks',log:'logs'};
+const hs=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const cj=o=>o===null||typeof o!=='object'?JSON.stringify(o):Array.isArray(o)?'['+o.map(cj).join(',')+']':'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+cj(o[k])).join(',')+'}';
+const jwt=t=>{try{let s=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');s=s.padEnd(Math.ceil(s.length/4)*4,'=');return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return {}}};
+let session=null,needLogin=false,syncing=false,syncAgain=false,syncT=0,synState='',synAt=0,synErr='';
+try{session=JSON.parse(localStorage.getItem('bakim-auth')||'null')}catch(e){}
+if(session&&!(session.orgs&&Object.keys(session.orgs).length))session.exp=0;
+let syncState={inited:false,last:'',shadow:{},photos:{}};
+try{const x=JSON.parse(localStorage.getItem(SK)||'null');if(x)syncState=Object.assign(syncState,x)}catch(e){}
+syncState.owners=syncState.owners||{};
+const slsave=()=>{if(wiping)return;try{localStorage.setItem(SK,JSON.stringify(syncState))}catch(e){}};
+const ssave=()=>{try{session?localStorage.setItem('bakim-auth',JSON.stringify(session)):localStorage.removeItem('bakim-auth')}catch(e){}};
+const isAdmin=()=>!!(session&&session.orgs&&session.orgs[ORG]==='admin');
+const canDel=()=>!cloudOn()||isAdmin();
+function resetSync(){syncState={inited:false,last:'',shadow:{},photos:syncState.photos||{},owners:syncState.owners||{}};slsave()}
+const myId=()=>session?(session.uid||jwt(session.at).sub||''):'';
+const isMine=j=>{if(!cloudOn()||!session||isAdmin())return true;const me=myId();return !!me&&(j.owner===me||(syncState.owners||{})[j.id]===me)};
+function jobView(j){
+  const m=$('#modal'),e=S.eq.find(q=>q.id===j.place)||{};
+  const mats=Object.keys(j.mats).filter(k=>j.mats[k]>0);
+  const ph=ids=>'<div class="ph">'+ids.map(p=>'<div class="th"><img data-pid="'+p+'" alt=""></div>').join('')+'</div>';
+  m.innerHTML='<div class="sheet tall"><h2>'+esc(e.name||eqName(j.place))+'</h2><p class="hint">'+esc(e.place||'')+(e.place?' · ':'')+(j.status==='done'?'Tamamlandı':'Devam ediyor')+metaTxt(j)+staffTxt(j)+'<br>Bu iş başka bir kullanıcıya ait. Sadece görüntüleyebilirsiniz.</p>'
+    +proofHTML(j)+(j.note?'<p>'+esc(j.note)+'</p>':'')
+    +((j.fault||[]).length?'<h3>Arıza fotoğrafları</h3>'+ph(j.fault):'')
+    +((j.done||[]).length?'<h3>Tamamlanan iş fotoğrafları</h3>'+ph(j.done):'')
+    +'<h3>Malzemeler</h3>'+(mats.length?mats.map(k=>'<div class="mat"><span>'+esc((j.nm&&j.nm[k])||matName(k))+'</span><b style="min-width:auto">'+j.mats[k]+' × '+tl(priceOf(j,k))+'</b></div>').join('')+'<p class="hint">Toplam: <b>'+tl(jobCost(j))+'</b></p>':'<p class="hint">Malzeme kullanılmamış.</p>')
+    +'<button class="pri" id="vp" style="width:100%;margin:8px 0">PDF rapor hazırla</button><button class="pri" id="vsh" style="width:100%;margin:0 0 8px" hidden>📄 Raporu paylaş / Dosyalara kaydet</button><p class="hint" id="vs"></p><div class="row"><button class="ghost" id="vc">Kapat</button></div></div>';
+  m.hidden=false;fillImgs();
+  $('#vc').onclick=()=>{m.hidden=true;m.innerHTML=''};
+  $('#vp').onclick=async()=>{
+    const s=$('#vs');s.textContent='Rapor hazırlanıyor…';
+    try{
+      const blob=await buildReport(j),sn=eqName(j.place).replace(/[^\p{L}\p{N}-]+/gu,'_'),b=$('#vsh');
+      b.hidden=false;b.onclick=()=>{shareBlob(blob,'is-raporu-'+sn+'-'+(j.doneDate||j.date)+'.pdf').catch(()=>{})};
+      s.textContent='Rapor hazır.';
+    }catch(x){s.textContent='Rapor oluşturulamadı: '+(x&&x.message||x)}
+  };
+}
+
+function setSession(j){const p=jwt(j.access_token);session={uid:p.sub||'',at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(session&&session.email)||'',orgs:(p.app_metadata&&p.app_metadata.orgs)||{}};ssave()}
+async function token(){
+  if(!session)return null;
+  if(session.exp-60000>Date.now())return session.at;
+  if(!navigator.onLine)return null;
+  try{
+    const r=await fetch(SUPA_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.rt})});
+    if(r.status===400||r.status===401||r.status===403){session=null;ssave();needLogin=true;return null}
+    if(!r.ok)return null;
+    setSession(await r.json());return session.at;
+  }catch(e){return null}
+}
+async function api(path,o){
+  o=o||{};const t=await token();if(!t)throw new Error('Oturum yok');
+  const r=await fetch(SUPA_URL+path,Object.assign({},o,{headers:Object.assign({apikey:SUPA_KEY,Authorization:'Bearer '+t},o.headers||{})}));
+  if(r.status===401)needLogin=true;
+  return r;
+}
+async function login(email,pw){
+  const r=await fetch(SUPA_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===400?'E-posta veya şifre hatalı':(j.msg||j.error_description||'Giriş başarısız'));
+  setSession(j);needLogin=false;
+}
+function showLogin(cb){
+  let L=$('#login');if(L)L.remove();
+  L=document.createElement('div');L.id='login';
+  L.innerHTML='<div class="lk"><div class="lkt">Giriş</div><div class="lks" id="lerr">Hesabınızla giriş yapın</div><input id="lem" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Kullanıcı adı veya e-posta"><input id="lpw" type="password" autocomplete="current-password" placeholder="Şifre"><button class="pri" id="lgo" style="width:100%;padding:14px;margin-top:6px">Giriş yap</button></div>';
+  document.body.appendChild(L);
+  const go=async()=>{
+    let e=$('#lem').value.trim().toLowerCase();const p=$('#lpw').value;if(e&&!e.includes('@'))e+='@hafik.app';
+    if(!e||!p){$('#lerr').textContent='E-posta ve şifre yazın';return}
+    if(!navigator.onLine){$('#lerr').textContent='İnternet bağlantısı gerekli';return}
+    $('#lgo').disabled=true;$('#lerr').textContent='Giriş yapılıyor…';
+    try{await login(e,p);await ensureOrgAccess(()=>{L.remove();setSyn('busy');if(cb)cb();doSync(true)})}
+    catch(x){$('#lerr').textContent=x.message||'Giriş başarısız';$('#lgo').disabled=false}
+  };
+  $('#lgo').onclick=go;$('#lpw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function snapshot(){
+  const cur={};
+  for(const kind in MAP)(S[MAP[kind]]||[]).forEach(it=>{if(it&&it.id!=null)cur[kind+':'+it.id]={kind,id:String(it.id),item:it,h:hs(cj(it))}});
+  return cur;
+}
+const pendingCount=()=>{const c=snapshot();let n=Object.keys(c).filter(k=>syncState.shadow[k]!==c[k].h&&(c[k].kind!=='job'||isMine(c[k].item))).length;if(isAdmin())n+=Object.keys(syncState.shadow).filter(k=>!c[k]).length;return n};
+function synText(){
+  const t=new Date(synAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  return {busy:'⟳ Eşitleniyor…',ok:'☁ Eşitlendi '+t,off:'⚠ Çevrimdışı · '+pendingCount()+' bekliyor',login:'🔒 Giriş gerekli',err:'⚠ Eşitlenemedi'+(synErr?' ('+synErr+')':'')}[synState]||'';
+}
+function setSyn(s,d){synState=s;if(s==='ok'){synAt=Date.now();synErr=''}if(s==='err')synErr=(d&&d.message)||'';const el=$('#syn');if(el)el.textContent=cloudOn()?synText():''}
+function applyRec(x,sw){
+  const name=MAP[x.kind];if(!name)return false;
+  if(x.kind==='job'&&x.created_by)syncState.owners[x.id]=x.created_by;
+  const arr=S[name]||(S[name]=[]),key=x.kind+':'+x.id,i=arr.findIndex(q=>String(q.id)===String(x.id));
+  if(x.deleted){
+    if(i>=0){
+      const sh=syncState.shadow[key];
+      if(!sw&&sh!==undefined&&hs(cj(arr[i]))!==sh)return false;
+      arr.splice(i,1);delete syncState.shadow[key];return true;
+    }
+    delete syncState.shadow[key];return false;
+  }
+  const h=hs(cj(x.data));
+  if(i>=0){
+    const lh=hs(cj(arr[i]));
+    if(lh===h){syncState.shadow[key]=h;return false}
+    if(!sw&&lh!==syncState.shadow[key])return false;
+    const it=arr[i];Object.keys(it).forEach(k=>delete it[k]);Object.assign(it,x.data);syncState.shadow[key]=h;return true;
+  }
+  arr.push(x.data);syncState.shadow[key]=h;return true;
+}
+async function pullAll(sw){
+  let last=syncState.last||'1970-01-01T00:00:00+00:00',changed=false;
+  for(;;){
+    const r=await api('/rest/v1/records?select=kind,id,data,deleted,updated_at,created_by&org=eq.'+ORG+'&updated_at=gte.'+encodeURIComponent(last)+'&order=updated_at.asc,kind.asc,id.asc&limit=1000');
+    if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('Okuma '+r.status+errd(t))}
+    const rows=await r.json();
+    for(const x of rows)if(applyRec(x,sw))changed=true;
+    if(!rows.length)break;
+    const mx=rows[rows.length-1].updated_at;
+    if(rows.length<1000){syncState.last=mx;break}
+    if(mx===last)break;
+    last=mx;syncState.last=mx;
+  }
+  slsave();
+  if(changed){lsave();if($('#modal').hidden)render()}
+}
+async function pushAll(){
+  const cur=snapshot(),up=[],dels=[];
+  for(const key in cur)if(syncState.shadow[key]!==cur[key].h&&(cur[key].kind!=='job'||isMine(cur[key].item)))up.push({kind:cur[key].kind,id:cur[key].id,data:cur[key].item,deleted:false,_k:key,_h:cur[key].h});
+  if(isAdmin())for(const key in syncState.shadow)if(!cur[key]){const p=key.indexOf(':');dels.push({kind:key.slice(0,p),id:key.slice(p+1),data:{},deleted:true,_k:key})}
+  const all=up.concat(dels);
+  for(let i=0;i<all.length;i+=200){
+    const ch=all.slice(i,i+200);
+    const r=await api('/rest/v1/records',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(ch.map(x=>({org:ORG,kind:x.kind,id:x.id,data:x.data,deleted:x.deleted})))});
+    if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('Yazma '+r.status+errd(t))}
+    ch.forEach(x=>{if(x.deleted)delete syncState.shadow[x._k];else syncState.shadow[x._k]=x._h});
+    slsave();
+  }
+}
+async function pushPhotos(){
+  const up=syncState.photos||(syncState.photos={}),ids=[];
+  S.jobs.forEach(j=>[...(j.fault||[]),...(j.done||[])].forEach(p=>{if(!up[p])ids.push(p)}));
+  for(const id of ids){
+    const d=await pLocal(id);if(!d)continue;
+    const blob=await (await fetch(d)).blob();
+    const r=await api('/storage/v1/object/photos/'+ORG+'/'+id+'.jpg',{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+    if(r.ok){up[id]=1;slsave()}else if(r.status===401||r.status===403){const t=await r.text().catch(()=>'');throw new Error('Fotoğraf yükleme '+r.status+errd(t))}
+  }
+}
+const APPV='v16';
+async function diag(){
+  const L=['Sürüm: '+APPV,'Çevrimiçi: '+navigator.onLine,'E-posta: '+(session&&session.email||'-'),'Birlik: '+ORG+' · rol: '+(isAdmin()?'yönetici':'personel')];
+  try{
+    const t=await token();L.push('Token: '+(t?'var':'yok'));
+    if(t){
+      const jp=jwt(t);L.push('JWT: '+JSON.stringify(jp.app_metadata||{})+' · bitiş '+new Date((jp.exp||0)*1000).toLocaleString('tr-TR'));
+      let r=await fetch(SUPA_URL+'/auth/v1/user',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+t}});L.push('Giriş kontrolü: '+r.status);
+      r=await fetch(SUPA_URL+'/rest/v1/records?select=kind&org=eq.'+ORG+'&limit=1',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+t}});L.push('Kayıt okuma: '+r.status+' '+(await r.text()).slice(0,220));
+    }
+  }catch(e){L.push('Hata: '+(e&&e.message||e))}
+  return L.join('\n');
+}
+const errd=t=>{try{const j=JSON.parse(t);return ': '+String(j.message||j.msg||j.error||t).slice(0,140)+(j.hint?' · '+String(j.hint).slice(0,100):'')}catch(e){return t?': '+String(t).slice(0,140):''}};
+function wipeUnion(o){try{localStorage.removeItem(o==='zara'?'bakim-takip-v1':'bakim-takip-v1-'+o);localStorage.removeItem(o==='zara'?'bakim-sync':'bakim-sync-'+o);localStorage.removeItem('bakim-alert-'+o)}catch(e){}}
+function wipeLocal(){
+  wiping=true;
+  Object.keys(ORGS).forEach(wipeUnion);
+  try{localStorage.removeItem('bakim-org');localStorage.removeItem('bakim-auth');sessionStorage.clear()}catch(e){}
+  session=null;
+  try{const rq=indexedDB.deleteDatabase('bakim-foto');rq.onsuccess=rq.onerror=rq.onblocked=()=>{}}catch(e){}
+}
+function doLogout(){wipeLocal();setTimeout(()=>location.reload(),350)}
+async function ensureOrgAccess(cb){
+  if(!cloudOn()||!session){cb&&cb();return}
+  if(!(session.orgs&&Object.keys(session.orgs).length)&&navigator.onLine){session.exp=0;await token()}
+  if(!session){showLogin(cb);return}
+  const os=session.orgs?Object.keys(session.orgs).filter(k=>ORGS[k]):[];
+  if(!os.length){
+    if(!navigator.onLine){cb&&cb();return}
+    session=null;ssave();showLogin(cb);const e=$('#lerr');if(e)e.textContent='Bu hesaba birlik atanmamış. Yöneticinize başvurun.';return;
+  }
+  Object.keys(ORGS).filter(o=>!os.includes(o)).forEach(wipeUnion);
+  if(!os.includes(ORG))wiping=true;
+  if(os.includes(ORG)){cb&&cb();return}
+  chooseOrg(o=>setOrg(o,'1'),null,os,'Bu hesap '+ORGS[ORG]+' için yetkili değil. Yetkili olduğunuz birlik:',true);
+}
+function setOrg(o,m){try{localStorage.setItem('bakim-org',o);sessionStorage.setItem('skipIntro',m||'1')}catch(e){}location.reload()}
+function chooseOrg(cb,cancel,list,note,solid){
+  const os=(list||Object.keys(ORGS)).filter(k=>ORGS[k]);
+  let L=$('#orgsel');if(L)L.remove();
+  L=document.createElement('div');L.id='orgsel';if(solid)L.className='solid';
+  L.innerHTML='<div class="orgcard"><div class="lkt">Birlik seçin</div><div class="lks">'+esc(note||'Hangi birliğin kayıtlarıyla çalışacaksınız?')+'</div>'+os.map(k=>'<button class="orgbtn" data-o="'+k+'">'+esc(ORGS[k])+(k===ORG?'<small>son seçilen</small>':'')+'</button>').join('')+(cancel?'<button class="ghost lkc" id="osc">Vazgeç</button>':'')+'</div>';
+  document.body.appendChild(L);
+  L.onclick=e=>{const b=e.target.closest('[data-o]');if(b){L.remove();cb(b.dataset.o);return}if(e.target.id==='osc'||e.target===L){L.remove();cancel&&cancel()}};
+}
+const dispName=e=>String(e||'').endsWith('@hafik.app')?e.slice(0,-10):e;
+const acctLine=()=>esc(dispName(session.email))+' · '+(isAdmin()?'Yönetici':'Personel')+'<br>'+esc(ORGS[ORG])+'<br>'+esc(synText());
+const rp={};
+function remotePhoto(id){
+  if(!cloudOn()||!session||!navigator.onLine)return Promise.resolve();
+  if(rp[id])return rp[id];
+  rp[id]=(async()=>{
+    try{
+      let r=await api('/storage/v1/object/authenticated/photos/'+ORG+'/'+id+'.jpg');
+      if(!r.ok&&ORG==='zara')r=await api('/storage/v1/object/authenticated/photos/'+id+'.jpg');
+      if(!r.ok)return;
+      const b=await r.blob();
+      const d=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)});
+      pc.set(id,d);try{await pPut(id,d)}catch(e){}
+      (syncState.photos||(syncState.photos={}))[id]=1;slsave();return d;
+    }catch(e){}finally{delete rp[id]}
+  })();
+  return rp[id];
+}
+function schedSync(){if(!cloudOn()||!session)return;clearTimeout(syncT);syncT=setTimeout(()=>doSync(),1500)}
+async function doSync(manual){
+  if(!cloudOn())return;
+  if(!session){if(needLogin&&!$('#login')&&!$('#intro')){setSyn('login');showLogin(()=>{})}return}
+  if(syncing){syncAgain=true;return}
+  if(!navigator.onLine){setSyn('off');return}
+  syncing=true;setSyn('busy');
+  try{
+    const tk=await token();
+    if(!tk){if(needLogin){setSyn('login');if(!$('#login')&&!$('#intro'))showLogin(()=>{})}else setSyn('off');return}
+    const first=!syncState.inited;
+    if(first)await pullAll(true);
+    await pushAll();
+    if(!first)await pullAll(false);
+    await pushPhotos();
+    syncState.inited=true;slsave();setSyn('ok');
+  }catch(e){setSyn('err',e)}
+  finally{syncing=false;if(syncAgain){syncAgain=false;schedSync()}}
+}
+function cloudHTML(){
+  if(!cloudOn())return '';
+  return '<h3>Hesap ve eşitleme</h3><p class="hint" id="cs">'+(session?acctLine():'Giriş yapılmadı')+'</p>'+(session?'<button id="cnow" style="width:100%;margin-bottom:8px">Şimdi eşitle</button>'+(Object.keys((session&&session.orgs)||{}).length>1?'<button id="corg" style="width:100%;margin-bottom:8px">Birliği değiştir</button>':'')+'<button id="cdiag" style="width:100%;margin-bottom:8px">Bağlantıyı sına</button><button id="cpwb" style="width:100%;margin-bottom:8px">Şifremi değiştir</button><div id="cpwf" hidden><input id="np1" type="password" autocomplete="new-password" placeholder="Yeni şifre (en az 6 karakter)"><input id="np2" type="password" autocomplete="new-password" placeholder="Yeni şifre tekrar" style="margin-top:8px"><button class="pri" id="cpws" style="width:100%;margin:8px 0">Şifreyi kaydet</button></div><pre id="dg" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--bg);padding:10px;border-radius:10px;margin:0 0 8px"></pre><button class="ghost" id="cout" style="width:100%">Çıkış yap</button>':'<button class="pri" id="cin" style="width:100%">Giriş yap</button>');
+}
+setInterval(()=>{if(!document.hidden&&session)doSync()},30000);
+addEventListener('online',()=>doSync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)doSync()});
+
+let animNext=true;
+function countUp(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.sum b').forEach(b=>{
+    const t=b.textContent,money=t.includes('₺'),v=parseFloat(t.replace(/[^\d,]/g,'').replace(',','.'));
+    if(!(v>0))return;
+    const t0=performance.now();
+    const f=now=>{const k=Math.min(1,(now-t0)/700),x=v*(1-Math.pow(1-k,3));
+      if(k<1){b.textContent=money?Math.round(x).toLocaleString('tr-TR')+' ₺':Math.round(x);requestAnimationFrame(f)}else b.textContent=t};
+    requestAnimationFrame(f)});
+}
+function motion(m){
+  m.classList.toggle('anim',animNext);
+  if(animNext){[...m.children].forEach((c,i)=>c.style.animationDelay=Math.min(i,14)*40+'ms');countUp()}
+  animNext=false;
+}
+const staffNames=j=>(j.staff||[]).map(id=>{const x=S.staff.find(q=>q.id===id);return x?x.name:((j.sn&&j.sn[id])||'?')}).join(', ');
+const staffTxt=j=>(j.staff&&j.staff.length)?' · 👷 '+esc(staffNames(j)):'';
+function staffUI(){
+  J.staff=J.staff||[];
+  let h='<h2>İşi kim yaptı?</h2><div class="chips">';
+  S.staff.forEach(x=>{h+='<button class="chip'+(J.staff.includes(x.id)?' on':'')+'" data-w="'+(sedit?'spe':'sp')+'" data-id="'+x.id+'">'+esc(x.name)+(sedit?' ✎':'')+'</button>'});
+  h+='</div>';
+  if(!S.staff.length)h+='<p class="hint">Henüz personel yok. Aşağıdan ekleyin.</p>';
+  if(sedit&&spid){const x=S.staff.find(q=>q.id===spid);if(x)h+='<div class="medit"><input id="sn" value="'+esc(x.name)+'"><div class="row">'+(canDel()?'<button class="danger" data-w="sdel" data-id="'+x.id+'">Sil</button>':'')+'<button class="ghost" data-w="scx">Vazgeç</button><button class="pri" data-w="ssv" data-id="'+x.id+'">Kaydet</button></div></div>'}
+  h+='<div class="inl" style="margin:8px 0"><input id="ns" placeholder="Yeni personel adı"><button class="pri" data-w="sadd">Ekle</button></div><button class="ghost" data-w="sedt" style="padding:4px 0;margin-bottom:6px">'+(sedit?'Düzenlemeyi bitir':'Personeli düzenle')+'</button>';
+  return h;
+}
+function staffSummary(){
+  const c={};
+  fj().forEach(j=>(j.staff||[]).forEach(id=>{const x=S.staff.find(q=>q.id===id),n=x?x.name:((j.sn&&j.sn[id])||'?');c[n]=c[n]||{a:0,d:0};c[n].a++;if(j.status==='done')c[n].d++}));
+  const ks=Object.keys(c);if(!ks.length)return '';
+  return '<div class="sec">Personel özeti</div><div class="item" style="display:block">'+ks.sort((a,b)=>c[b].a-c[a].a).map(n=>'<div class="mat"><span>👷 '+esc(n)+'</span><b style="min-width:auto">'+c[n].a+' iş</b><small style="color:var(--mute)">'+c[n].d+' tamam</small></div>').join('')+'</div>';
+}
+function dueList(){const t0=dn(today());return [...S.tasks.map(t=>({n:t.title+' · '+eqName(t.eq),next:t.next})),...S.jobs.filter(j=>j.status!=='done'&&j.planDate).map(j=>({n:'Devam eden iş · '+eqName(j.place),next:j.planDate}))].map(x=>({...x,d:dn(x.next)-t0})).filter(x=>x.d<=1).sort((a,b)=>a.d-b.d)}
+function banner(){
+  const l=dueList(),lw=lowMats();if(!l.length&&!lw.length)return '';
+  const target=l.length?'plan':'mat';if(tab===target)return '';
+  const a=l.filter(x=>x.d<0).length,b=l.filter(x=>x.d===0).length,c=l.filter(x=>x.d===1).length,p=[];
+  if(a)p.push(a+' gecikti');if(b)p.push(b+' bugün');if(c)p.push(c+' yarın');if(lw.length)p.push(lw.length+' malzeme azaldı');
+  return '<div class="alert '+(a?'late':'soon')+'" data-tab="'+target+'">⚠ '+p.join(', ')+' · '+(l.length?'Planı aç':'Malzemeyi aç')+'</div>';
+}
+function badge(){try{const n=dueList().filter(x=>x.d<=0).length;Promise.resolve(n?navigator.setAppBadge&&navigator.setAppBadge(n):navigator.clearAppBadge&&navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
+function dailyAlert(){
+  const l=dueList(),lw=lowMats();let last='';try{last=localStorage.getItem('bakim-alert-'+ORG)||''}catch(e){}
+  if((!l.length&&!lw.length)||last===today())return;
+  try{localStorage.setItem('bakim-alert-'+ORG,today())}catch(e){}
+  const lb=x=>x.d<0?(-x.d)+' gün gecikti':x.d===0?'Bugün':'Yarın';
+  const m=$('#modal');
+  m.innerHTML='<div class="sheet"><h2>Yaklaşan işler</h2>'+(l.length?l.map(x=>'<div class="mat"><span>'+esc(x.n)+'</span><b style="min-width:auto;white-space:nowrap">'+lb(x)+'</b></div>').join(''):'<p class="hint">Yaklaşan iş yok.</p>')+(lw.length?'<h3>Düşük stok</h3>'+lw.map(x=>'<div class="mat"><span>'+esc(x.name)+'</span><b style="min-width:auto;white-space:nowrap">'+(x.stock||0)+' adet</b></div>').join(''):'')+'<div class="row"><button class="ghost" data-w="close">Kapat</button><button class="pri" data-w="close" data-tab="'+(l.length?'plan':'mat')+'">'+(l.length?'Planı aç':'Malzemeyi aç')+'</button></div></div>';
+  m.hidden=false;
+}
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('#ttl').textContent={job:'İşler',plan:'Plan',eq:'Yerler',mat:'Malzeme',log:'Kayıtlar'}[tab];$('#add').textContent=tab==='job'?'+ Yeni iş':'+ Ekle';$('#selb').style.display=((tab==='job'||tab==='log'||tab==='mat')&&canDel())?'':'none';$('#selb').textContent=sel?'Vazgeç':'Seç';
+  const m=$('#main');let h='';
+  if(tab==='job'){
+    h+=filterUI();
+    const js=[...fj()].sort((a,b)=>a.date<b.date?1:-1),op=js.filter(j=>j.status!=='done').sort((a,b)=>(b.prio==='Acil')-(a.prio==='Acil')),dd=js.filter(j=>j.status==='done');
+    h+='<div class="sum"><div><b>'+op.length+'</b><span>devam eden</span></div><div><b>'+dd.length+'</b><span>tamamlanan</span></div></div>';
+    if(!js.length)h+='<div class="empty">Henüz iş yok.<br>Sağ üstten yeni iş başlatın.</div>';
+    const row=j=>'<div class="item '+(j.status==='done'?'ok':j.prio==='Acil'?'late':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+(j.fault[0]?'<img class="thumb" data-pid="'+j.fault[0]+'" alt="">':'')+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.status==='done'&&j.doneDate?j.doneDate:j.date)+' · '+Object.keys(j.mats).filter(k=>j.mats[k]>0).length+' malzeme'+staffTxt(j)+metaTxt(j)+(j.note?'<br>'+esc(j.note):'')+'</small></div><span class="due">'+(j.status==='done'?'Tamamlandı':'Devam ediyor')+'</span></div>';
+    if(op.length)h+='<div class="sec">Devam eden</div>'+op.map(row).join('');
+    if(dd.length)h+='<div class="sec">Tamamlanan</div>'+dd.map(row).join('');
+  }else if(tab==='plan'){
+    const t0=dn(today());
+    const ts=[...S.tasks,...S.jobs.filter(j=>j.status!=='done'&&j.planDate).map(j=>({job:1,id:j.id,eq:j.place,title:'Devam eden iş',next:j.planDate}))].sort((a,b)=>a.next<b.next?-1:1);
+    const late=ts.filter(t=>dn(t.next)<t0).length,wk=ts.filter(t=>{const d=dn(t.next)-t0;return d>=0&&d<=7}).length;
+    h+='<div class="sum"><div><b>'+late+'</b><span>geciken</span></div><div><b>'+wk+'</b><span>7 gün içinde</span></div><div><b>'+ts.length+'</b><span>toplam bakım</span></div></div>';
+    if(!ts.length)h+='<div class="empty">Henüz periyodik bakım yok.<br>Sağ üstten ekleyin.</div>';
+    ts.forEach(t=>{
+      const d=dn(t.next)-t0;
+      const c=d<0?'late':d<=7?'soon':'ok';
+      const lb=d<0?(-d)+' gün gecikti':d===0?'Bugün':d+' gün kaldı';
+      h+='<div class="item '+c+'" '+(t.job?'data-job':'data-edit-task')+'="'+t.id+'"><div class="t"><strong>'+esc(t.job?eqName(t.eq):t.title)+'</strong><small>'+(t.job?'Devam eden iş':esc(eqName(t.eq)))+' · '+fmt(t.next)+'</small></div><span class="due">'+lb+'</span>'+(t.job?'':'<button class="pri" data-done="'+t.id+'">Yapıldı</button>')+'</div>';
+    });
+  }else if(tab==='mat'){
+    const val=S.mats.reduce((a,x)=>a+(x.price||0)*Math.max(0,x.stock||0),0);
+    h+='<div class="sum"><div><b>'+S.mats.length+'</b><span>malzeme</span></div><div><b>'+tl(val)+'</b><span>stok değeri</span></div></div><input id="q2" placeholder="Ara" autocomplete="off" style="margin:0 0 10px">';
+    if(!S.mats.length)h+='<div class="empty">Malzeme listesi boş.<br>Sağ üstten fiyat ve stokla ekleyin.</div>';
+    S.mats.forEach(x=>{h+='<div class="item '+(isLow(x)||(x.stock||0)<=0?'late':'ok')+'" data-edit-mat="'+x.id+'">'+ck('m:'+x.id)+'<div class="t"><strong>'+esc(x.name)+'</strong><small>'+tl(x.price)+' / adet</small></div><span class="due">stok '+(x.stock||0)+(x.min>0?' / limit '+x.min:'')+'</span></div>'});
+  }else if(tab==='eq'){
+    h+='<input id="q2" placeholder="Ara: boru adı, km veya köy" autocomplete="off" style="margin:0 0 10px">';if(!S.eq.length)h+='<div class="empty">Liste boş.<br>Sağ üstten ekleyin.</div>';
+    S.eq.forEach(e=>{
+      const n=S.tasks.filter(t=>t.eq===e.id).length,c=S.logs.filter(l=>l.eq===e.id).reduce((a,l)=>a+l.cost,0);
+      h+='<div class="item" data-edit-eq="'+e.id+'"><div class="t"><strong>'+esc(e.name)+'</strong><small>'+esc(e.place||'')+(e.place?' · ':'')+n+' bakım · '+tl(c)+'</small></div></div>';
+    });
+  }else{
+    h+=filterUI();
+    const ym=today().slice(0,7);
+    const withM=fj().filter(j=>Object.values(j.mats).some(q=>q>0)).sort((a,b)=>(a.doneDate||a.date)<(b.doneDate||b.date)?1:-1);
+    const tot=withM.reduce((a,j)=>a+jobCost(j),0),mo=withM.filter(j=>(j.doneDate||j.date).startsWith(ym)).reduce((a,j)=>a+jobCost(j),0);
+    h+='<div class="sum"><div><b>'+tl(tot)+'</b><span>genel toplam</span></div><div><b>'+tl(mo)+'</b><span>bu ay</span></div><div><b>'+withM.length+'</b><span>iş</span></div></div>';
+    h+=staffSummary();
+    if(!withM.length)h+='<div class="empty">Malzeme kullanılan iş yok.<br>İşlerde malzeme seçince toplamı burada görünür.</div>';
+    withM.forEach(j=>{
+      const lines=Object.keys(j.mats).filter(k=>j.mats[k]>0).map(k=>esc((j.nm&&j.nm[k])||matName(k))+' × '+j.mats[k]+' = '+tl(j.mats[k]*priceOf(j,k))).join('<br>');
+      h+='<div class="item '+(j.status==='done'?'ok':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.doneDate||j.date)+' · '+(j.status==='done'?'Tamamlandı':'Devam ediyor')+staffTxt(j)+metaTxt(j)+'<br>'+lines+'</small></div><span class="due" style="color:var(--ink)">'+tl(jobCost(j))+'</span></div>';
+    });
+    if(S.logs.length){
+      h+='<div class="sec">Diğer kayıtlar · '+tl(S.logs.reduce((a,l)=>a+(l.cost||0),0))+'</div>';
+      [...S.logs].sort((a,b)=>a.date<b.date?1:-1).forEach(l=>{
+        h+='<div class="item" data-edit-log="'+l.id+'">'+ck('l:'+l.id)+'<div class="t"><strong>'+esc(l.title)+'</strong><small>'+esc(eqName(l.eq))+' · '+esc(l.type)+' · '+fmt(l.date)+(l.desc?'<br>'+esc(l.desc):'')+'</small></div><span class="due">'+(l.cost?tl(l.cost):'')+'</span></div>';
+      });
+    }
+    h+='<p style="text-align:center"><button class="ghost" id="bk">Ayarlar · yedek · Excel</button></p>';
+  }
+  const bar=sel?'<div style="height:64px"></div><div class="selbar"><button id="sall">Hepsini seç</button><button class="danger" id="sdel">Seçilenleri sil ('+sel.size+')</button></div>':'';
+  m.innerHTML=banner()+h+bar;fillImgs();badge();motion(m);
+}
+document.addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);
+  let x;
+  if(sel&&(x=g('[data-job]')||g('[data-edit-log]')||g('[data-edit-mat]'))){const k=x.dataset.job?'j:'+x.dataset.job:x.dataset.editLog?'l:'+x.dataset.editLog:'m:'+x.dataset.editMat;sel.has(k)?sel.delete(k):sel.add(k);render();return}
+  if(x=g('[data-tab]')){tab=x.dataset.tab;sel=null;animNext=true;render();window.scrollTo(0,0)}
+  else if(x=g('[data-done]'))doneTask(x.dataset.done);
+  else if(x=g('[data-edit-task]'))editTask(x.dataset.editTask);
+  else if(x=g('[data-edit-eq]'))editEq(x.dataset.editEq);
+  else if(x=g('[data-edit-log]'))editLog(x.dataset.editLog);
+  else if(x=g('[data-edit-mat]'))editMat(x.dataset.editMat);
+  else if(g('#bk'))backup();
+  else if(x=g('[data-job]'))wOpen(x.dataset.job);
+  else if(g('#fbt')){fopen=!fopen;render()}
+  else if(g('#fclr')){F={koy:'',staff:'',ay:'',st:'',type:''};render()}
+  else if(g('#tundo'))undo();
+  else if(g('#acc')){backup()}
+  else if(g('#selb')){sel=sel?null:new Set();render()}
+  else if(g('#sall')){const a=[];if(tab==='mat')S.mats.forEach(x=>a.push('m:'+x.id));else if(tab==='job')fj().forEach(j=>a.push('j:'+j.id));else{fj().filter(j=>Object.values(j.mats).some(q=>q>0)).forEach(j=>a.push('j:'+j.id));S.logs.forEach(l=>a.push('l:'+l.id))}sel=new Set(a);render()}
+  else if(g('#sdel')){const b=g('#sdel');if(!sel||!sel.size)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Emin misin? '+sel.size+' kayıt silinecek';return}
+    snap();const cnt=sel.size;sel.forEach(k=>{const id=k.slice(2);if(k[0]==='j'){const j=S.jobs.find(q=>q.id===id);if(j)delJob(j)}else if(k[0]==='m')S.mats=S.mats.filter(q=>q.id!==id);else S.logs=S.logs.filter(l=>l.id!==id)});save();toast(cnt+' kayıt silindi.');sel=null;render()}
+  else if(g('#add')){tab==='mat'?editMat():tab==='job'?wOpen():tab==='plan'?editTask():tab==='eq'?editEq():editLog()}
+});
+function intro(){
+  const el=$('#intro');if(!el){dailyAlert();return}
+  let skip='';try{skip=sessionStorage.getItem('skipIntro')||'';sessionStorage.removeItem('skipIntro')}catch(e){}
+  if(skip==='1'){el.remove();dailyAlert();setTimeout(()=>doSync(),400);return}
+  const n=dueList().length+lowMats().length;$('#istat').textContent=n?n+' iş uyarısı bekliyor':'Her şey yolunda';
+  let stop=()=>{};
+  if(skip!=='login')try{
+    const cv=$('#ic'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+    R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50);cam.position.set(0,0,8);
+    sc.add(new THREE.AmbientLight(0x8fb4cc,.7));
+    const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(3,4,6);sc.add(dl);
+    const pl=new THREE.PointLight(0xe0a43a,1.4,20);pl.position.set(-4,-2,3);sc.add(pl);
+    const mk=(r,t,d,hole,col)=>{
+      const g=new THREE.Group(),mt=new THREE.MeshStandardMaterial({color:col,metalness:.85,roughness:.32});
+      const s=new THREE.Shape();s.absarc(0,0,r,0,Math.PI*2,false);
+      const ho=new THREE.Path();ho.absarc(0,0,hole,0,Math.PI*2,true);s.holes.push(ho);
+      const b=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:2,curveSegments:48}),mt);
+      b.position.z=-d/2;g.add(b);
+      for(let i=0;i<t;i++){const a=i/t*Math.PI*2,k=new THREE.Mesh(new THREE.BoxGeometry(r*.3,r*.26,d+.1),mt);
+        k.position.set(Math.cos(a)*r*1.1,Math.sin(a)*r*1.1,0);k.rotation.z=a;g.add(k)}
+      return g};
+    const big=mk(1.5,14,.5,.5,0x6aa6cc),small=mk(.85,8,.5,.28,0xe0a43a);
+    small.position.set(2.45,-.9,0);
+    const rig=new THREE.Group();rig.add(big,small);rig.position.x=-.6;rig.rotation.x=.35;rig.rotation.y=-.5;sc.add(rig);
+    let tx=0,ty=0,raf=0;
+    const mv=e=>{const p=e.touches?e.touches[0]:e;tx=(p.clientX/innerWidth-.5)*.9;ty=(p.clientY/innerHeight-.5)*.7};
+    addEventListener('pointermove',mv);addEventListener('touchmove',mv,{passive:true});
+    const rs=()=>{R.setSize(innerWidth,innerHeight*.62,false);cam.aspect=innerWidth/(innerHeight*.62);cam.updateProjectionMatrix()};
+    rs();addEventListener('resize',rs);
+    const sp=matchMedia('(prefers-reduced-motion: reduce)').matches?.002:.012;
+    const tick=t=>{raf=requestAnimationFrame(tick);
+      big.rotation.z+=sp;small.rotation.z-=sp*14/8;
+      rig.rotation.y+=((-.5+tx)-rig.rotation.y)*.06;rig.rotation.x+=((.35+ty)-rig.rotation.x)*.06;
+      rig.position.y=Math.sin(t/900)*.08;R.render(sc,cam)};
+    raf=requestAnimationFrame(tick);
+    stop=()=>{cancelAnimationFrame(raf);removeEventListener('pointermove',mv);removeEventListener('touchmove',mv);removeEventListener('resize',rs);R.dispose()};
+  }catch(e){$('#ic').style.display='none'}
+  const enter=()=>{el.style.opacity=0;setTimeout(()=>{stop();el.remove();dailyAlert();setTimeout(()=>doSync(),400)},450)};
+  const afterLogin=()=>{if(!cloudOn()){enter();return}ensureOrgAccess(enter)};
+  const afterUnion=()=>{if(cloudOn()&&!session)showLogin(afterLogin);else afterLogin()};
+  const pickUnion=()=>chooseOrg(o=>{if(o!==ORG)setOrg(o,'login');else afterUnion()},()=>{});
+  if(skip==='login'){afterUnion();return}
+  $('#igo').onclick=()=>{if(hasPin())askPin(pickUnion);else pickUnion()};
+}
+new MutationObserver(()=>{const m=$('#modal');if(!m.hidden){m.classList.add('pop');setTimeout(()=>m.classList.remove('pop'),420)}}).observe($('#modal'),{attributes:true,attributeFilter:['hidden']});
+(function buildBg(){
+  const gear=(r,t)=>{const n=t*4,pts=[];
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=i%4,rad=(k===1||k===2)?r*1.22:r;pts.push((Math.cos(a)*rad).toFixed(1)+' '+(Math.sin(a)*rad).toFixed(1))}
+    const hl=r*.38;
+    return '<svg viewBox="-150 -150 300 300"><path fill="currentColor" fill-rule="evenodd" d="M'+pts.join('L')+'ZM'+(-hl)+' 0a'+hl+' '+hl+' 0 1 0 '+(2*hl)+' 0a'+hl+' '+hl+' 0 1 0 '+(-2*hl)+' 0Z"/></svg>'};
+  document.querySelector('.g1').innerHTML=gear(100,14);
+  document.querySelector('.g2').innerHTML=gear(100,10);
+  const bg=$('#bg');
+  for(let i=0;i<9;i++){const b=document.createElement('i'),s=6+Math.random()*9;
+    b.className='b';b.style.cssText='left:'+(Math.random()*96)+'%;width:'+s+'px;height:'+s+'px;animation-duration:'+(13+Math.random()*10)+'s;animation-delay:-'+(Math.random()*22)+'s';
+    bg.appendChild(b)}
+})();
+$('#orgn').textContent=ORGS[ORG];
+if(cloudOn())setSyn(session?(navigator.onLine?'busy':'off'):'login');
+render();intro();
+if(cloudOn()&&session)setTimeout(()=>doSync(),800);
+</script>
+</body>
+</html>

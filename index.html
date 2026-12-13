@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Bakım">
 <meta name="theme-color" content="#12222e">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Bakım Takip</title>
 <style>
 :root{--bg:#eceff1;--card:#fff;--ink:#1c2630;--mute:#66737f;--line:#d5dbe0;--steel:#2d5a78;--steel-ink:#fff;--late:#c93a24;--soon:#b87a0a;--ok:#2b7a56;--tint-late:#fbe6e1;--tint-soon:#faf0d9;
@@ -152,6 +153,7 @@ body{background:transparent}
 .orgbtn small{display:block;font-size:11px;font-weight:600;color:#e0a43a;margin-top:3px}
 .orgbtn{display:block;width:100%;padding:20px 14px;margin-bottom:12px;font-size:17px;font-weight:700;background:rgba(255,255,255,.12);color:#fff;border-radius:16px;border:1px solid rgba(255,255,255,.2)}
 #orgsel.solid{background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
+.cam.gal{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
 </style>
 </head>
 <body>
@@ -334,7 +336,7 @@ function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f)
 /* ---- iş sihirbazı ---- */
 let J=null,wst=1,wmsg='',wedit=null,pedit=null,sel=null,sedit=false,spid=null,vfilt='',fopen=false,F={koy:'',staff:'',ay:'',st:'',type:''},undoSnap='',trash=[],toastT=0,hiddenAt=0,wready=null,wbusy='';
 function wOpen(id){const jj=S.jobs.find(j=>j.id===id);if(jj&&!isMine(jj)){jobView(jj);return}wedit=null;pedit=null;sedit=false;spid=null;vfilt='';wready=null;wbusy='';J=S.jobs.find(j=>j.id===id)||null;wst=!J?1:J.status==='done'?4:3;wmsg='';wz()}
-function photos(k){return '<div class="ph">'+J[k].map(p=>'<div class="th"><img data-pid="'+p+'" alt=""><button data-w="rm" data-k="'+k+'" data-p="'+p+'">×</button></div>').join('')+'</div><label class="cam">📷 Fotoğraf çek<input type="file" accept="image/*" capture="environment" data-kind="'+k+'" hidden></label>'}
+function photos(k){return '<div class="ph">'+J[k].map(p=>'<div class="th"><img data-pid="'+p+'" alt=""><button data-w="rm" data-k="'+k+'" data-p="'+p+'">×</button></div>').join('')+'</div><label class="cam">📷 Fotoğraf çek<input type="file" accept="image/*" capture="environment" data-kind="'+k+'" hidden></label>'+(canDel()?'<label class="cam gal">🖼 Galeriden ekle<input type="file" accept="image/*" multiple data-kind="'+k+'" hidden></label>':'')}
 function wz(){
   const m=$('#modal');
   let h='<div class="sheet tall"><div class="steps">'+['Yer','Arıza','Malzeme','Sonuç'].map((n,i)=>'<span class="st'+(i+1===wst?' on':i+1<wst?' dn':'')+'">'+n+'</span>').join('')+'</div>';
@@ -420,7 +422,10 @@ $('#main').addEventListener('change',e=>{const i=e.target.id;if(i&&i.startsWith(
 $('#main').addEventListener('input',e=>{if(e.target.id==='q2')flt(e.target.value,'#main .item')});
 $('#modal').addEventListener('change',async e=>{
   const i=e.target;if(i.type!=='file'||!i.files[0]||!J)return;
-  try{const d=await shrink(i.files[0]),pid=uid();pc.set(pid,d);try{await pPut(pid,d)}catch(x){}J[i.dataset.kind].push(pid);save();wmsg=''}catch(x){wmsg='Fotoğraf eklenemedi, tekrar deneyin.'}
+  try{
+    for(const f of [...i.files]){const d=await shrink(f),pid=uid();pc.set(pid,d);try{await pPut(pid,d)}catch(x){}J[i.dataset.kind].push(pid)}
+    save();wmsg='';
+  }catch(x){wmsg='Fotoğraf eklenemedi, tekrar deneyin.'}
   wz();
 });
 const matById=id=>S.mats.find(m=>m.id===id);
@@ -786,7 +791,7 @@ async function pushPhotos(){
     if(r.ok){up[id]=1;slsave()}else if(r.status===401||r.status===403){const t=await r.text().catch(()=>'');throw new Error('Fotoğraf yükleme '+r.status+errd(t))}
   }
 }
-const APPV='v16';
+const APPV='v17';
 async function diag(){
   const L=['Sürüm: '+APPV,'Çevrimiçi: '+navigator.onLine,'E-posta: '+(session&&session.email||'-'),'Birlik: '+ORG+' · rol: '+(isAdmin()?'yönetici':'personel')];
   try{

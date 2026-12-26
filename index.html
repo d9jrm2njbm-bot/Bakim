@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bakım">
-<meta name="theme-color" content="#12222e">
+<meta name="theme-color" content="#0a1613">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Bakım Takip</title>
@@ -154,6 +154,66 @@ body{background:transparent}
 .orgbtn{display:block;width:100%;padding:20px 14px;margin-bottom:12px;font-size:17px;font-weight:700;background:rgba(255,255,255,.12);color:#fff;border-radius:16px;border:1px solid rgba(255,255,255,.2)}
 #orgsel.solid{background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
 .cam.gal{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+
+/* ===== v20: boru hattı tasarımı ===== */
+:root{--cond:'DIN Condensed','Avenir Next Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif;
+--bg:#cfd6cd;--card:#e4e9e2;--ink:#12201c;--mute:#55655e;--line:#a9b4ab;--steel:#0b6a86;--steel-ink:#fff;
+--late:#c2461b;--soon:#9a7400;--ok:#5f7a6d;--tint-late:#efcfc1;--tint-soon:#eddfa8;--water:#0b6a86;--valve:#e9b800}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1613;--card:#122421;--ink:#dcebe6;--mute:#7f9a92;--line:#254039;--steel:#3cc4e8;--steel-ink:#04161c;--late:#ee7a4d;--soon:#f0c030;--ok:#7fa293;--tint-late:#3a1d14;--tint-soon:#3a3010;--water:#3cc4e8;--valve:#f0c030}}
+:root[data-theme="dark"]{--bg:#0a1613;--card:#122421;--ink:#dcebe6;--mute:#7f9a92;--line:#254039;--steel:#3cc4e8;--steel-ink:#04161c;--late:#ee7a4d;--soon:#f0c030;--ok:#7fa293;--tint-late:#3a1d14;--tint-soon:#3a3010;--water:#3cc4e8;--valve:#f0c030}
+html{background:var(--bg)}
+#bg{display:none}
+header{background:none;color:var(--ink);border-radius:0;box-shadow:none;margin:0;padding:10px 18px 4px;align-items:flex-end}
+#orgn{color:var(--water);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:800}
+#ttl{font-family:var(--cond);color:var(--ink);font-size:60px;line-height:.92;letter-spacing:-1px;text-transform:uppercase;font-weight:700}
+#syn{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;max-width:60vw}
+#syn[data-s=ok]{color:var(--water)}#syn[data-s=err],#syn[data-s=off],#syn[data-s=login]{color:var(--late);font-weight:700}
+header button{background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:8px 11px;font-weight:700}
+header #add{background:var(--valve);color:#1a1400;border-color:var(--valve)}
+.sum{display:flex;flex-wrap:wrap;gap:0 22px;margin:2px 4px 8px}
+.sum div{background:none;box-shadow:none;border-radius:0;padding:0;display:flex;align-items:baseline;gap:7px;flex:none}
+.sum b{font-family:var(--cond);font-size:64px;line-height:.9;font-weight:700;letter-spacing:-1px}
+.sum span{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--mute);font-weight:700}
+main{padding:0 14px 0 18px}
+.item{background:none;box-shadow:none;border-radius:0;border:0;border-bottom:1px solid var(--line);margin:0;padding:13px 2px 13px 26px;position:relative;--st:var(--ok);align-items:flex-start}
+.item.late{--st:var(--late)}.item.soon{--st:var(--valve)}.item.ok{--st:var(--ok)}
+.item::before{content:'';position:absolute;left:3px;top:0;bottom:0;width:9px;background:var(--st)}
+.item::after{content:'';position:absolute;left:-1px;top:16px;width:17px;height:7px;background:var(--ink)}
+.item .t strong{display:block;font-weight:400}
+.km{font-family:var(--cond);font-size:34px;line-height:1;letter-spacing:-.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.bo{font-family:var(--cond);font-size:18px;font-weight:700;color:var(--mute);letter-spacing:.5px}
+.no{font-size:11px;font-weight:800;border:1.5px solid var(--ink);padding:1px 5px;border-radius:3px;vertical-align:middle;letter-spacing:.4px}
+.item .t small{font-size:13px;color:var(--mute);display:block;margin-top:3px}
+.due{font-family:var(--cond);font-size:17px;letter-spacing:.4px;text-transform:uppercase;font-weight:700}
+.item.soon .due{color:var(--soon)}
+button{border-radius:4px}
+button.pri{background:var(--steel);color:var(--steel-ink);font-weight:800;letter-spacing:.2px}
+.cam,.chip,.pick{border-radius:4px}
+.alert{border-radius:0;border-left:8px solid var(--late);background:none;color:var(--ink);padding:8px 12px;font-weight:700}
+.alert.soon{border-left-color:var(--valve)}.alert.late,.alert.soon{background:none}
+.empty{color:var(--mute)}.empty::before{content:none}
+nav{background:var(--bg);border-top:2px solid var(--ink)}
+nav i{display:none}
+nav button{font-family:var(--cond);font-size:19px;letter-spacing:.8px;text-transform:uppercase;padding:13px 2px;color:var(--mute);font-weight:700;border-radius:0}
+nav button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.selbar{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+.sheet{border-radius:8px 8px 0 0;background:var(--card)}
+.fpanel,.fbar button{border-radius:4px}
+.sec{font-family:var(--cond);font-size:20px;letter-spacing:.8px;text-transform:uppercase;color:var(--ink);margin:18px 2px 4px;border-bottom:2px solid var(--ink);padding-bottom:2px}
+#intro{background:#0a1613}
+.itxt h1{font-family:var(--cond);font-size:72px;line-height:.9;text-transform:uppercase;letter-spacing:-1.5px;color:#dcebe6}
+.itxt p{color:#7f9a92}.itxt small{color:#f0c030}
+#igo{border-radius:4px;background:#f0c030;color:#1a1400;font-family:var(--cond);font-size:26px;letter-spacing:1px;text-transform:uppercase}
+#lock,#login,#orgsel.solid{background:#0a1613}
+.orgcard{background:#122421;border-radius:8px}
+.orgbtn{border-radius:4px;background:#0a1613;font-family:var(--cond);font-size:22px;letter-spacing:.5px}
+#toast{border-radius:4px}
+header button{white-space:nowrap;font-size:15px;padding:7px 9px}
+header>div:last-child{display:flex;gap:6px;flex:none}
+#ttl{font-size:52px}
+.km{white-space:nowrap;font-size:31px}
+.sum{gap:0 16px}.sum b{font-size:50px}
+nav button{font-size:17px;letter-spacing:.4px}
 </style>
 </head>
 <body>
@@ -743,7 +803,7 @@ function synText(){
   const t=new Date(synAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
   return {busy:'⟳ Eşitleniyor…',ok:'☁ Eşitlendi '+t,off:'⚠ Çevrimdışı · '+pendingCount()+' bekliyor',login:'🔒 Giriş gerekli',err:'⚠ Eşitlenemedi'+(synErr?' ('+synErr+')':'')}[synState]||'';
 }
-function setSyn(s,d){synState=s;if(s==='ok'){synAt=Date.now();synErr=''}if(s==='err')synErr=(d&&d.message)||'';const el=$('#syn');if(el)el.textContent=cloudOn()?synText():''}
+function setSyn(s,d){synState=s;if(s==='ok'){synAt=Date.now();synErr=''}if(s==='err')synErr=(d&&d.message)||'';const el=$('#syn');if(el){el.textContent=cloudOn()?synText():'';el.dataset.s=s}}
 function applyRec(x,sw){
   const name=MAP[x.kind];if(!name)return false;
   if(x.kind==='job'&&x.created_by)syncState.owners[x.id]=x.created_by;
@@ -804,7 +864,7 @@ async function pushPhotos(){
     if(r.ok){up[id]=1;slsave()}else if(r.status===401||r.status===403){const t=await r.text().catch(()=>'');throw new Error('Fotoğraf yükleme '+r.status+errd(t))}
   }
 }
-const APPV='v19';
+const APPV='v20';
 async function diag(){
   const L=['Sürüm: '+APPV,'Çevrimiçi: '+navigator.onLine,'E-posta: '+(session&&session.email||'-'),'Birlik: '+ORG+' · rol: '+(isAdmin()?'yönetici':'personel')];
   try{
@@ -930,6 +990,12 @@ function staffSummary(){
   const ks=Object.keys(c);if(!ks.length)return '';
   return '<div class="sec">Personel özeti</div><div class="item" style="display:block">'+ks.sort((a,b)=>c[b].a-c[a].a).map(n=>'<div class="mat"><span>👷 '+esc(n)+'</span><b style="min-width:auto">'+c[n].a+' iş</b><small style="color:var(--mute)">'+c[n].d+' tamam</small></div>').join('')+'</div>';
 }
+const koyTxt=id=>{const e=S.eq.find(q=>q.id===id);return e&&e.place?esc(e.place)+' · ':''};
+function pkm(id){
+  const e=S.eq.find(q=>q.id===id);if(!e)return '<b class="km">silinmiş</b>';
+  const p=e.name.split(' · '),km=p[1]||p[0],bo=p[1]?p[0]:'';
+  return '<b class="km">'+esc(km)+'</b>'+(bo?' <span class="bo">'+esc(bo)+'</span>':'')+(e.no!=null&&e.no!==''?' <span class="no">No '+esc(e.no)+'</span>':'');
+}
 function dueList(){const t0=dn(today());return [...S.tasks.map(t=>({n:t.title+' · '+eqName(t.eq),next:t.next})),...S.jobs.filter(j=>j.status!=='done'&&j.planDate).map(j=>({n:'Devam eden iş · '+eqName(j.place),next:j.planDate}))].map(x=>({...x,d:dn(x.next)-t0})).filter(x=>x.d<=1).sort((a,b)=>a.d-b.d)}
 function banner(){
   const l=dueList(),lw=lowMats();if(!l.length&&!lw.length)return '';
@@ -957,7 +1023,7 @@ function render(){
     const js=[...fj()].sort((a,b)=>a.date<b.date?1:-1),op=js.filter(j=>j.status!=='done').sort((a,b)=>(b.prio==='Acil')-(a.prio==='Acil')),dd=js.filter(j=>j.status==='done');
     h+='<div class="sum"><div><b>'+op.length+'</b><span>devam eden</span></div><div><b>'+dd.length+'</b><span>tamamlanan</span></div></div>';
     if(!js.length)h+='<div class="empty">Henüz iş yok.<br>Sağ üstten yeni iş başlatın.</div>';
-    const row=j=>'<div class="item '+(j.status==='done'?'ok':j.prio==='Acil'?'late':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+(j.fault[0]?'<img class="thumb" data-pid="'+j.fault[0]+'" alt="">':'')+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.status==='done'&&j.doneDate?j.doneDate:j.date)+' · '+Object.keys(j.mats).filter(k=>j.mats[k]>0).length+' malzeme'+staffTxt(j)+metaTxt(j)+(j.note?'<br>'+esc(j.note):'')+'</small></div><span class="due">'+(j.status==='done'?'Tamamlandı':'Devam ediyor')+'</span></div>';
+    const row=j=>'<div class="item '+(j.status==='done'?'ok':j.prio==='Acil'?'late':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+(j.fault[0]?'<img class="thumb" data-pid="'+j.fault[0]+'" alt="">':'')+'<div class="t"><strong>'+pkm(j.place)+'</strong><small>'+koyTxt(j.place)+fmt(j.status==='done'&&j.doneDate?j.doneDate:j.date)+' · '+Object.keys(j.mats).filter(k=>j.mats[k]>0).length+' malzeme'+staffTxt(j)+metaTxt(j)+(j.note?'<br>'+esc(j.note):'')+'</small></div><span class="due">'+(j.status==='done'?'Tamamlandı':'Devam ediyor')+'</span></div>';
     if(op.length)h+='<div class="sec">Devam eden</div>'+op.map(row).join('');
     if(dd.length)h+='<div class="sec">Tamamlanan</div>'+dd.map(row).join('');
   }else if(tab==='plan'){
@@ -970,7 +1036,7 @@ function render(){
       const d=dn(t.next)-t0;
       const c=d<0?'late':d<=7?'soon':'ok';
       const lb=d<0?(-d)+' gün gecikti':d===0?'Bugün':d+' gün kaldı';
-      h+='<div class="item '+c+'" '+(t.job?'data-job':'data-edit-task')+'="'+t.id+'"><div class="t"><strong>'+esc(t.job?eqName(t.eq):t.title)+'</strong><small>'+(t.job?'Devam eden iş':esc(eqName(t.eq)))+' · '+fmt(t.next)+'</small></div><span class="due">'+lb+'</span>'+(t.job?'':'<button class="pri" data-done="'+t.id+'">Yapıldı</button>')+'</div>';
+      h+='<div class="item '+c+'" '+(t.job?'data-job':'data-edit-task')+'="'+t.id+'"><div class="t"><strong>'+(t.job?pkm(t.eq):esc(t.title))+'</strong><small>'+(t.job?'Devam eden iş':esc(eqName(t.eq)))+' · '+fmt(t.next)+'</small></div><span class="due">'+lb+'</span>'+(t.job?'':'<button class="pri" data-done="'+t.id+'">Yapıldı</button>')+'</div>';
     });
   }else if(tab==='mat'){
     const val=S.mats.reduce((a,x)=>a+(x.price||0)*Math.max(0,x.stock||0),0);
@@ -993,7 +1059,7 @@ function render(){
     if(!withM.length)h+='<div class="empty">Malzeme kullanılan iş yok.<br>İşlerde malzeme seçince toplamı burada görünür.</div>';
     withM.forEach(j=>{
       const lines=Object.keys(j.mats).filter(k=>j.mats[k]>0).map(k=>esc((j.nm&&j.nm[k])||matName(k))+' × '+j.mats[k]+' = '+tl(j.mats[k]*priceOf(j,k))).join('<br>');
-      h+='<div class="item '+(j.status==='done'?'ok':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.doneDate||j.date)+' · '+(j.status==='done'?'Tamamlandı':'Devam ediyor')+staffTxt(j)+metaTxt(j)+'<br>'+lines+'</small></div><span class="due" style="color:var(--ink)">'+tl(jobCost(j))+'</span></div>';
+      h+='<div class="item '+(j.status==='done'?'ok':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+'<div class="t"><strong>'+pkm(j.place)+'</strong><small>'+koyTxt(j.place)+fmt(j.doneDate||j.date)+' · '+(j.status==='done'?'Tamamlandı':'Devam ediyor')+staffTxt(j)+metaTxt(j)+'<br>'+lines+'</small></div><span class="due" style="color:var(--ink)">'+tl(jobCost(j))+'</span></div>';
     });
     if(S.logs.length){
       h+='<div class="sec">Diğer kayıtlar · '+tl(S.logs.reduce((a,l)=>a+(l.cost||0),0))+'</div>';

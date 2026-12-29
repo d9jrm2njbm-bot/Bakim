@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-i+6sNRlw5L7NdhSvbgprJPsdX4EdH+oxpO0L8S7QHqo=' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://skkircwjdzktiypkgird.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -187,6 +188,11 @@ header #add{animation:glow 3.2s ease-in-out infinite}
 .item:active{transform:scale(.985)}
 header button{white-space:nowrap;font-size:15px;padding:8px 11px}
 header>div:last-child{display:flex;gap:6px;flex:none}
+#pwf{position:fixed;inset:0;z-index:63;background:radial-gradient(120% 80% at 70% 20%,#27506b 0%,#12222e 55%,#0a1117 100%);color:#fff;display:flex;align-items:center;justify-content:center}
+#pwf input{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);margin-bottom:10px}
+#rtoast{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:81;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c2630;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateY(30px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s;overflow-wrap:anywhere}
+#rtoast.on{transform:none;opacity:1;pointer-events:auto}#rtoast button{background:#e0a43a;color:#1a1204;font-weight:700;flex:none}
+.pdfb{flex:none;align-self:center;padding:6px 10px;font-size:12px;font-weight:800;border:1.5px solid var(--steel);background:transparent;color:var(--steel)}
 </style>
 </head>
 <body>
@@ -198,6 +204,7 @@ header>div:last-child{display:flex;gap:6px;flex:none}
 <div id="intro"><canvas id="ic"></canvas><div class="itxt"><h1>Bakım Takip</h1><p>Hafik sulama birlikleri · arıza ve malzeme kaydı</p><small id="istat"></small><button id="igo">Giriş</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.innerHTML=''}}
 const ORGS={zara:'HAFİK-ZARA SULAMA BİRLİĞİ',ozen:'HAFİK-ÖZEN SULAMA BİRLİĞİ'};
 let ORG='zara';try{const o=localStorage.getItem('bakim-org');if(ORGS[o])ORG=o}catch(e){}
 const K=ORG==='zara'?'bakim-takip-v1':'bakim-takip-v1-'+ORG;
@@ -230,9 +237,9 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const dn=s=>Math.round(Date.parse(s+'T00:00:00Z')/864e5);
 const addD=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
-const fmt=s=>{const p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0]};
+const fmt=s=>{s=String(s==null?'':s);if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return '—';const p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0]};
 const tl=n=>(Number(n)||0).toLocaleString('tr-TR')+' ₺';
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pname=e=>e.name+(e.no!=null&&e.no!==''?' · No '+e.no:'');
 const eqName=id=>{const e=S.eq.find(q=>q.id===id);return e?pname(e):'(silinmiş)'};
 
@@ -313,7 +320,7 @@ async function exportAll(st){
 }
 function backup(){
   const m=$('#modal'),n=S.jobs.reduce((a,j)=>a+(j.fault||[]).length+(j.done||[]).length,0);
-  m.innerHTML='<div class="sheet"><h2>Ayarlar ve yedek</h2>'+cloudHTML()+'<p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><h3>Excel’e aktar</h3><button id="bj" style="width:100%;margin-bottom:8px">İş listesi (Excel)</button><button id="bm" style="width:100%;margin-bottom:8px">Malzeme stoğu (Excel)</button><p class="hint">İş listesi, İşler ve Kayıtlar sekmesindeki filtreye göre hazırlanır.</p><h3>Güvenlik</h3><button id="bp" style="width:100%">'+(hasPin()?'PIN kilidini kaldır':'PIN kilidi koy')+'</button><button class="pri" id="bshare" style="width:100%;margin:10px 0" hidden>Hazır dosyayı paylaş / Dosyalara kaydet</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
+  m.innerHTML='<div class="sheet"><h2>Ayarlar ve yedek</h2>'+cloudHTML()+'<p class="hint">'+S.jobs.length+' iş, '+n+' fotoğraf kayıtlı.</p><button class="pri" id="bx" style="width:100%;margin-bottom:8px">Fotoğraflı yedek al</button><label class="cam" style="background:var(--bg);color:var(--ink);font-weight:500">Yedek dosyasından geri yükle<input type="file" id="bi" accept=".json,application/json" hidden></label><p class="hint"><b>Geri yükleme, şu an telefondaki tüm kayıtların üzerine yazar.</b></p><button class="ghost" id="bt" style="width:100%">Sadece yazı yedeği (fotoğrafsız)</button><h3>Excel’e aktar</h3><button id="bj" style="width:100%;margin-bottom:8px">İş listesi (Excel)</button><button id="bm" style="width:100%;margin-bottom:8px">Malzeme stoğu (Excel)</button><p class="hint">İş listesi, İşler ve Kayıtlar sekmesindeki filtreye göre hazırlanır.</p><h3>Güvenlik</h3><button id="bp" style="width:100%">'+(hasPin()?'PIN kilidini kaldır':'PIN kilidi koy')+'</button><button class="pri" id="bshare" style="width:100%;margin:10px 0" hidden>'+(MOBILE?'Hazır dosyayı paylaş / Dosyalara kaydet':'Hazır dosyayı bilgisayara indir')+'</button><p class="hint" id="bs">Yedek alınca paylaşma menüsü açılır, Dosyalar’a kaydedin.</p><div class="row"><button class="ghost" id="bc">Kapat</button></div></div>';
   m.hidden=false;
   const st=t=>{$('#bs').textContent=t};
   $('#bc').onclick=()=>{m.hidden=true;m.innerHTML='';render()};
@@ -361,14 +368,14 @@ function backup(){
       if(!d.eq||!d.tasks||!d.logs)throw new Error('Geçersiz yedek dosyası');
       const ph=o.photos||{},ids=Object.keys(ph);let i=0;
       for(const id of ids){pc.set(id,ph[id]);try{await pPut(id,ph[id])}catch(x){}if(++i%20===0)st('Fotoğraflar yükleniyor '+i+'/'+ids.length)}
-      S=d;S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];S.seed=S.seed||(ORG==='ozen'?'o1':'h1');resetSync();save();
+      S=cleanState(d);S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];S.seed=S.seed||(ORG==='ozen'?'o1':'h1');resetSync();save();
       st('Geri yüklendi: '+S.jobs.length+' iş, '+ids.length+' fotoğraf.');render();
     }catch(x){st('Geri yüklenemedi: '+(x&&x.message||x))}
   };
 }
 function backupText(){
   form('Yedek',[{k:'json',l:'Verinizi kopyalayıp saklayın. Geri yüklemek için yapıştırın.',t:'area',r:8}],{json:JSON.stringify(S)},v=>{
-    try{const o=JSON.parse(v.json);if(!o.eq||!o.tasks||!o.logs)throw 0;S=o;S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];resetSync();save()}catch(e){alert&&0;$('[name=json]').classList.add('err');return false}},null,'Geri yükle');
+    try{const o=JSON.parse(v.json);if(!o.eq||!o.tasks||!o.logs)throw 0;S=cleanState(o);S.jobs=S.jobs||[];S.mats=S.mats||[];S.staff=S.staff||[];resetSync();save()}catch(e){alert&&0;$('[name=json]').classList.add('err');return false}},null,'Geri yükle');
 }
 
 /* ---- fotoğraf deposu ---- */
@@ -409,7 +416,7 @@ function wz(){
   }
   if(wmsg)h+='<p class="err-t">'+esc(wmsg)+'</p>';
   if(wbusy)h+='<p class="hint">'+esc(wbusy)+'</p>';
-  if(wready&&wst===4)h+='<button class="pri" data-w="pshare" style="width:100%;margin:8px 0">📄 Raporu paylaş / Dosyalara kaydet</button>';
+  if(wready&&wst===4)h+='<button class="pri" data-w="pshare" style="width:100%;margin:8px 0">📄 '+(MOBILE?'Raporu paylaş / Dosyalara kaydet':'Raporu bilgisayara indir')+'</button>';
   h+='<div class="row"><button class="ghost" data-w="close">Kapat</button>'+(J&&canDel()?'<button class="danger" data-w="del">Sil</button>':'')+(wst>1?'<button data-w="go" data-n="'+(wst-1)+'">Geri</button>':'')+(wst<4&&J?'<button class="pri" data-w="go" data-n="'+(wst+1)+'">İleri</button>':'')+(wst===4?'<button data-w="pdf">PDF rapor</button><button class="pri" data-w="fin">Bitir</button>':'')+'</div></div>';
   m.innerHTML=h;m.hidden=false;fillImgs();
 }
@@ -419,7 +426,7 @@ $('#modal').addEventListener('click',e=>{
   const a=b.dataset.w,id=b.dataset.id;
   if(a!=='pshare'&&a!=='pdf')wready=null;
   if(a==='pshare'){if(wready)shareBlob(wready.blob,wready.name).catch(x=>{if(!x||x.name!=='AbortError'){wmsg='Paylaşılamadı: '+(x&&x.message||x);wz()}});return}
-  if(a==='pdf'){(async()=>{wbusy='Rapor hazırlanıyor…';wmsg='';wz();try{const blob=await buildReport(J),sn=eqName(J.place).replace(/[^\p{L}\p{N}-]+/gu,'_');wready={blob,name:'is-raporu-'+sn+'-'+(J.doneDate||J.date)+'.pdf'};wbusy='Rapor hazır. Aşağıdaki düğmeyle paylaşın veya kaydedin.'}catch(x){wbusy='';wmsg='Rapor oluşturulamadı: '+(x&&x.message||x)}wz()})();return}
+  if(a==='pdf'){(async()=>{wbusy='Rapor hazırlanıyor…';wmsg='';wz();try{const blob=await buildReport(J),sn=eqName(J.place).replace(/[^\p{L}\p{N}-]+/gu,'_');wready={blob,name:reportName(J)};wbusy='Rapor hazır. Aşağıdaki düğmeyle paylaşın veya kaydedin.'}catch(x){wbusy='';wmsg='Rapor oluşturulamadı: '+(x&&x.message||x)}wz()})();return}
   if(a==='pick')pickPlace(id);
   else if(a==='newplace'){const n=$('#np').value.trim();if(!n)return;const q={id:uid(),name:n,place:($('#nk').value||'').trim(),note:''};S.eq.push(q);pickPlace(q.id)}
   else if(a==='vf'){vfilt=b.dataset.v||''}
@@ -521,10 +528,11 @@ function filterUI(){
   return h;
 }
 /* ---- paylaşma, Excel ---- */
+const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 async function shareBlob(blob,name){
   const file=new File([blob],name,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  if(MOBILE&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 function offerShare(blob,name){
   const b=$('#bshare');if(!b)return;b.hidden=false;
@@ -566,60 +574,99 @@ function pdfFromJpegs(pages,w,h){
   push('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
   return new Blob(chunks,{type:'application/pdf'});
 }
+const SIGN={zara:{a:['EFTAL POLATCI','SAHA AMİRİ'],b:['SEFA YUNUS BİLİK','BAKIM ONARIM MÜHENDİSİ']},ozen:{a:['','SAHA AMİRİ'],b:['','BAKIM ONARIM MÜHENDİSİ']}};
+const reportName=j=>{const e=S.eq.find(q=>q.id===j.place)||{},p=(e.name||'ariza').split(' · ');return ('ariza-tutanagi-'+ORG+'-'+p.join('-')+(e.no!=null&&e.no!==''?'-no'+e.no:'')+'-'+(j.doneDate||j.date)).replace(/[^\p{L}\p{N}.+-]+/gu,'_')+'.pdf'};
 async function buildReport(j){
-  const W=1240,H=1754,M=72,FONT='-apple-system,Helvetica,Arial,sans-serif',pages=[];
-  let c,x,y,pg=0;
-  const np=()=>{c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);pages.push(c);pg++;y=M;
-    if(pg===1){x.fillStyle='#1d3d54';x.fillRect(0,0,W,180);x.fillStyle='#fff';x.font='bold 56px '+FONT;x.fillText('İŞ RAPORU',M,105);x.fillStyle='#bcd2e0';x.font='28px '+FONT;x.fillText(ORGS[ORG]+' · '+fmt(today()),M,148);y=240}};
-  const need=n=>{if(y+n>H-M-20)np()};
-  const wrap=(t,w)=>{const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(' ').forEach(wd=>{const tt=line?line+' '+wd:wd;if(x.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});out.push(line)});return out};
-  const head=(t,ex)=>{need(110+(ex||0));y+=50;x.font='bold 34px '+FONT;x.fillStyle='#27506b';x.fillText(t,M,y);y+=14;x.fillStyle='#d5dbe0';x.fillRect(M,y,W-2*M,3);y+=18};
-  const kv=(k,v)=>{if(v===''||v==null)return;x.font='28px '+FONT;const ls=wrap(v,W-2*M-300);need(ls.length*40+10);ls.forEach((l,i)=>{y+=40;if(i===0){x.font='bold 28px '+FONT;x.fillStyle='#66737f';x.fillText(k,M,y)}x.font='28px '+FONT;x.fillStyle='#1c2630';x.fillText(l,M+300,y)})};
+  const W=1240,H=1754,M=90,SERIF='"Times New Roman",Times,"Liberation Serif",serif',pages=[];
+  const e=S.eq.find(q=>q.id===j.place)||{},pt=(e.name||'').split(' · '),hat=pt[1]?pt[0]:(e.name||''),km=pt[1]||'';
+  const yapi=(e.no!=null&&e.no!=='')?'Hidrant No '+e.no:'Hidrant';
+  const un=ORGS[ORG].replace('-',' '),ix=un.indexOf(' SULAMA'),h2=ix>0?un.slice(0,ix):un,h3=(ix>0?un.slice(ix+1):'SULAMA BİRLİĞİ')+' BAŞKANLIĞI';
+  const saat=j.t0?new Date(j.t0).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
+  const no=String(j.date||'').replace(/-/g,'')+'-'+String(j.id).slice(-4).toUpperCase();
+  const done=j.status==='done';
+  let c,x;
+  const np=()=>{c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';pages.push(c)};
+  const ctr=(t,y,sz,b)=>{x.font=(b?'bold ':'')+sz+'px '+SERIF;x.textAlign='center';x.fillText(t,W/2,y);x.textAlign='left'};
+  const wrap=(t,w,font)=>{x.font=font;const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(' ').forEach(wd=>{const tt=line?line+' '+wd:wd;if(x.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt});out.push(line)});return out};
   const loadImg=d=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=d});
-  const photos=async ids=>{
-    const cw=(W-2*M-24)/2,ch=430;
-    for(let i=0;i<ids.length;i+=2){
-      need(ch+24);
-      for(let k=0;k<2&&i+k<ids.length;k++){
-        const d=await pGet(ids[i+k]),im=d?await loadImg(d):null,px=M+k*(cw+24);
-        x.fillStyle='#eef1f4';x.fillRect(px,y,cw,ch);
-        if(im){const s=Math.min(cw/im.width,ch/im.height),w=im.width*s,hh=im.height*s;x.drawImage(im,px+(cw-w)/2,y+(ch-hh)/2,w,hh)}
-      }
-      y+=ch+24;
-    }
-  };
+  // ---- sayfa 1: form
   np();
-  const e=S.eq.find(q=>q.id===j.place)||{},gs=g=>g?g.lat+', '+g.lng+' (±'+g.acc+' m)':'';
-  head('Genel bilgi');
-  kv('Boru / yer',e.name||eqName(j.place));kv('Hidrant no',e.no==null?'':String(e.no));kv('Köy / konum',e.place||'');
-  kv('Durum',j.status==='done'?'Tamamlandı':'Devam ediyor');kv('Arıza türü',j.type||'');kv('Öncelik',j.prio||'');
-  kv('Başlangıç',j.t0?fmtDT(j.t0):fmt(j.date));
-  if(j.status==='done')kv('Bitiş',fmtDT(j.t1||Date.now()));
-  if(j.status!=='done'&&j.planDate)kv('Planlanan çözüm',fmt(j.planDate));
-  kv('Personel',staffNames(j));kv('Konum (başlangıç)',gs(j.geo));kv('Konum (bitiş)',gs(j.geo1));
-  if(j.note)kv('Not',j.note);
-  if((j.fault||[]).length){head('Arıza fotoğrafları',450);await photos(j.fault)}
-  if((j.done||[]).length){head('Tamamlanan iş fotoğrafları',450);await photos(j.done)}
-  head('Kullanılan malzemeler');
+  x.fillStyle='#000';
+  ctr('T.C.',118,36,1);ctr(h2,164,36,1);ctr(h3,210,36,1);
+  x.font='bold 28px '+SERIF;x.fillText('TARİH: '+fmt(j.date),W-M-300,330);x.fillText('SAAT: '+saat,W-M-300,376);
+  ctr('ARIZA TESPİT TUTANAĞI',470,38,1);
+  x.font='bold 32px '+SERIF;x.fillText('ARIZA NO: '+no,M+60,580);
+  const L=[];
+  if(j.type)L.push('Arıza türü: '+j.type+(j.prio&&j.prio!=='Normal'?' ('+j.prio+')':''));
+  if(e.place)L.push('Köy: '+e.place);
+  if(j.note)L.push('Açıklama: '+j.note);
   const mats=Object.keys(j.mats).filter(k=>j.mats[k]>0);
-  if(!mats.length){need(60);y+=40;x.font='28px '+FONT;x.fillStyle='#66737f';x.fillText('Malzeme kullanılmadı.',M,y);y+=20}
-  else{
-    need(60);x.fillStyle='#eef1f4';x.fillRect(M,y,W-2*M,52);x.fillStyle='#1c2630';x.font='bold 26px '+FONT;
-    x.fillText('Malzeme',M+14,y+36);x.textAlign='right';x.fillText('Adet',W-M-460,y+36);x.fillText('Birim',W-M-250,y+36);x.fillText('Tutar',W-M-14,y+36);x.textAlign='left';y+=52;
-    mats.forEach(k=>{
-      need(56);x.font='26px '+FONT;x.fillStyle='#1c2630';
-      const nm=(j.nm&&j.nm[k])||matName(k);let t=nm;while(x.measureText(t).width>W-2*M-560&&t.length>4)t=t.slice(0,-2);if(t!==nm)t+='…';
-      x.fillText(t,M+14,y+36);x.textAlign='right';x.fillText(String(j.mats[k]),W-M-460,y+36);x.fillText(tl(priceOf(j,k)),W-M-250,y+36);x.fillText(tl(j.mats[k]*priceOf(j,k)),W-M-14,y+36);x.textAlign='left';
-      x.fillStyle='#e3e8ec';x.fillRect(M,y+52,W-2*M,2);y+=54;
-    });
-    need(80);x.font='bold 32px '+FONT;x.fillStyle='#1d3d54';x.textAlign='right';x.fillText('Toplam: '+tl(jobCost(j)),W-M-14,y+52);x.textAlign='left';y+=70;
+  if(mats.length)L.push('Kullanılan malzeme: '+mats.map(k=>((j.nm&&j.nm[k])||matName(k))+' x'+j.mats[k]).join(', ')+' (toplam '+tl(jobCost(j))+')');
+  if(staffNames(j))L.push('Personel: '+staffNames(j));
+  L.push('Durum: '+(done?'Arıza giderildi'+(j.doneDate?' ('+fmt(j.doneDate)+')':''):'Devam ediyor'+(j.planDate?' (planlanan çözüm: '+fmt(j.planDate)+')':'')));
+  if(j.geo)L.push('Konum: '+j.geo.lat+', '+j.geo.lng);
+  const tx=M-20,tw=W-2*M+40,cw=[200,210,250],c4=tw-cw[0]-cw[1]-cw[2],ty=650,TF='28px '+SERIF;
+  const lines=[];L.forEach(t=>wrap(t,c4-36,TF).forEach(l=>lines.push(l)));
+  const rowH=Math.max(220,lines.length*40+40);
+  x.lineWidth=2.5;x.strokeStyle='#000';x.strokeRect(tx,ty,tw,64+rowH);
+  x.beginPath();x.moveTo(tx,ty+64);x.lineTo(tx+tw,ty+64);
+  let vx=tx;cw.forEach(w=>{vx+=w;x.moveTo(vx,ty);x.lineTo(vx,ty+64+rowH)});x.stroke();
+  x.font='bold 30px '+SERIF;x.textAlign='center';
+  x.fillText('HAT',tx+cw[0]/2,ty+43);x.fillText('KM',tx+cw[0]+cw[1]/2,ty+43);x.fillText('YAPI',tx+cw[0]+cw[1]+cw[2]/2,ty+43);x.fillText('TESPİTLER',tx+cw[0]+cw[1]+cw[2]+c4/2,ty+43);
+  x.font='30px '+SERIF;x.fillText(hat,tx+cw[0]/2,ty+64+60);x.fillText(km,tx+cw[0]+cw[1]/2,ty+64+60);
+  const yl=wrap(yapi,cw[2]-24,'30px '+SERIF);x.font='30px '+SERIF;yl.forEach((l,i)=>x.fillText(l,tx+cw[0]+cw[1]+cw[2]/2,ty+64+60+i*38));
+  x.textAlign='left';x.font=TF;lines.forEach((l,i)=>x.fillText(l,tx+cw[0]+cw[1]+cw[2]+18,ty+64+44+i*40));
+  const by=ty+64+rowH;
+  ctr(done?'ARIZA GİDERİLMİŞTİR':'ARIZA GİDERİLMEMİŞTİR (DEVAM EDİYOR)',by+120,36,0);
+  if(done)ctr('ONAY',by+180,34,0);
+  const sg=SIGN[ORG]||SIGN.zara,sy=Math.min(Math.max(H-430,by+330),H-130);
+  const sign=(cx,s)=>{x.textAlign='center';x.font='bold 30px '+SERIF;x.fillText(s[0]||'..............................',cx,sy);x.font='30px '+SERIF;x.fillText(s[1],cx,sy+48);x.textAlign='left'};
+  sign(W*0.28,sg.a);sign(W*0.72,sg.b);
+  // ---- fotoğraf sayfaları
+  const sets=[['ARIZA FOTOĞRAFLARI (ÖNCESİ)',j.fault||[]],['ONARIM SONRASI FOTOĞRAFLAR',j.done||[]]].filter(s=>s[1].length);
+  if(sets.length){
+    const cw2=(W-2*M-30)/2,ch=500;let y=0;
+    const photoPage=()=>{np();x.fillStyle='#000';ctr('ARIZA TESPİT TUTANAĞI · FOTOĞRAF EKİ',100,30,1);x.font='24px '+SERIF;x.textAlign='center';x.fillText('Arıza No: '+no+'   Hat: '+hat+'   Km: '+km+'   '+yapi,W/2,142);x.textAlign='left';y=200};
+    photoPage();
+    for(const [title,ids] of sets){
+      if(y+60+ch>H-M-40)photoPage();
+      x.font='bold 32px '+SERIF;x.fillStyle='#000';x.fillText(title,M,y);y+=24;
+      for(let i=0;i<ids.length;i+=2){
+        if(y+ch+50>H-M-40){photoPage()}
+        for(let k=0;k<2&&i+k<ids.length;k++){
+          const d=await pGet(ids[i+k]),im=d?await loadImg(d):null,px=M+k*(cw2+30);
+          x.fillStyle='#f1f1f1';x.fillRect(px,y,cw2,ch);
+          if(im){const s=Math.min(cw2/im.width,ch/im.height),w=im.width*s,hh=im.height*s;x.drawImage(im,px+(cw2-w)/2,y+(ch-hh)/2,w,hh)}
+          x.strokeStyle='#000';x.lineWidth=1.5;x.strokeRect(px,y,cw2,ch);
+          x.fillStyle='#000';x.font='22px '+SERIF;x.fillText('Foto '+(i+k+1),px,y+ch+28);
+        }
+        y+=ch+56;
+      }
+      y+=20;
+    }
   }
-  pages.forEach((cv,i)=>{const g=cv.getContext('2d');g.font='22px '+FONT;g.fillStyle='#8d9aa6';g.textAlign='left';g.fillText('Sayfa '+(i+1)+' / '+pages.length,M,H-34);g.textAlign='right';g.fillText('Bakım Takip',W-M,H-34)});
+  pages.forEach((cv,i)=>{const g=cv.getContext('2d');g.font='22px '+SERIF;g.fillStyle='#555';g.textAlign='center';g.fillText('Sayfa '+(i+1)+' / '+pages.length,W/2,H-40)});
   const jp=[];
-  for(const cv of pages){const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));jp.push(new Uint8Array(await b.arrayBuffer()))}
+  for(const cv of pages){const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));jp.push(new Uint8Array(await b.arrayBuffer()))}
   return pdfFromJpegs(jp,W,H);
 }
 /* ---- geri al ---- */
+function rtoast(msg,ms,label,fn){
+  let t=$('#rtoast');if(!t){t=document.createElement('div');t.id='rtoast';document.body.appendChild(t)}
+  t.innerHTML='<span>'+esc(msg)+'</span>'+(label?'<button id="rtb">'+esc(label)+'</button>':'');
+  requestAnimationFrame(()=>t.classList.add('on'));
+  const b=t.querySelector('#rtb');if(b)b.onclick=()=>{fn&&fn()};
+  clearTimeout(rtoast.t);if(ms)rtoast.t=setTimeout(()=>t.classList.remove('on'),ms);
+}
+async function quickReport(id){
+  const j=S.jobs.find(q=>q.id===id);if(!j)return;
+  rtoast('Rapor hazırlanıyor…',0);
+  try{
+    const blob=await buildReport(j),name=reportName(j);
+    if(!MOBILE){await shareBlob(blob,name);rtoast('Rapor indirildi: '+name,4000)}
+    else rtoast('Rapor hazır',0,'Paylaş / kaydet',()=>{shareBlob(blob,name).catch(()=>{})});
+  }catch(e){rtoast('Rapor oluşturulamadı: '+(e&&e.message||e),4000)}
+}
 function snap(){trash.forEach(pDel);trash=[];try{undoSnap=JSON.stringify(S)}catch(e){undoSnap=''}}
 function toast(msg){
   let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}
@@ -714,14 +761,14 @@ function jobView(j){
     +((j.fault||[]).length?'<h3>Arıza fotoğrafları</h3>'+ph(j.fault):'')
     +((j.done||[]).length?'<h3>Tamamlanan iş fotoğrafları</h3>'+ph(j.done):'')
     +'<h3>Malzemeler</h3>'+(mats.length?mats.map(k=>'<div class="mat"><span>'+esc((j.nm&&j.nm[k])||matName(k))+'</span><b style="min-width:auto">'+j.mats[k]+' × '+tl(priceOf(j,k))+'</b></div>').join('')+'<p class="hint">Toplam: <b>'+tl(jobCost(j))+'</b></p>':'<p class="hint">Malzeme kullanılmamış.</p>')
-    +'<button class="pri" id="vp" style="width:100%;margin:8px 0">PDF rapor hazırla</button><button class="pri" id="vsh" style="width:100%;margin:0 0 8px" hidden>📄 Raporu paylaş / Dosyalara kaydet</button><p class="hint" id="vs"></p><div class="row"><button class="ghost" id="vc">Kapat</button></div></div>';
+    +'<button class="pri" id="vp" style="width:100%;margin:8px 0">PDF rapor hazırla</button><button class="pri" id="vsh" style="width:100%;margin:0 0 8px" hidden>📄 '+(MOBILE?'Raporu paylaş / Dosyalara kaydet':'Raporu bilgisayara indir')+'</button><p class="hint" id="vs"></p><div class="row"><button class="ghost" id="vc">Kapat</button></div></div>';
   m.hidden=false;fillImgs();
   $('#vc').onclick=()=>{m.hidden=true;m.innerHTML=''};
   $('#vp').onclick=async()=>{
     const s=$('#vs');s.textContent='Rapor hazırlanıyor…';
     try{
       const blob=await buildReport(j),sn=eqName(j.place).replace(/[^\p{L}\p{N}-]+/gu,'_'),b=$('#vsh');
-      b.hidden=false;b.onclick=()=>{shareBlob(blob,'is-raporu-'+sn+'-'+(j.doneDate||j.date)+'.pdf').catch(()=>{})};
+      b.hidden=false;b.onclick=()=>{shareBlob(blob,reportName(j)).catch(()=>{})};
       s.textContent='Rapor hazır.';
     }catch(x){s.textContent='Rapor oluşturulamadı: '+(x&&x.message||x)}
   };
@@ -751,17 +798,32 @@ async function login(email,pw){
   if(!r.ok)throw new Error(r.status===400?'E-posta veya şifre hatalı':(j.msg||j.error_description||'Giriş başarısız'));
   setSession(j);needLogin=false;
 }
+function forcePw(user){
+  let L=$('#pwf');if(L)L.remove();
+  L=document.createElement('div');L.id='pwf';
+  L.innerHTML='<div class="lk"><div class="lkt">Şifrenizi değiştirin</div><div class="lks" id="perr">Şifreniz tahmin edilmesi kolay. Yeni bir şifre belirleyin.</div><input id="pw1" type="password" autocomplete="new-password" placeholder="Yeni şifre (en az 8 karakter)"><input id="pw2" type="password" autocomplete="new-password" placeholder="Yeni şifre tekrar"><button class="pri" id="pws" style="width:100%;padding:14px;margin-top:6px">Şifreyi kaydet</button></div>';
+  document.body.appendChild(L);
+  $('#pws').onclick=async()=>{
+    const a=$('#pw1').value,b=$('#pw2').value,u=String(user||'').split('@')[0];
+    if(a.length<8||/^\d+$/.test(a)||a.toLowerCase().includes(u)){$('#perr').textContent='En az 8 karakter olmalı, sadece rakamdan oluşmamalı ve kullanıcı adınızı içermemeli.';return}
+    if(a!==b){$('#perr').textContent='İki şifre aynı değil.';return}
+    $('#pws').disabled=true;$('#perr').textContent='Kaydediliyor…';
+    try{const r=await api('/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:a})});
+      if(r.ok){L.remove()}else{const t=await r.text().catch(()=>'');$('#perr').textContent='Kaydedilemedi'+errd(t);$('#pws').disabled=false}
+    }catch(e){$('#perr').textContent='Kaydedilemedi: '+(e&&e.message||e);$('#pws').disabled=false}
+  };
+}
 function showLogin(cb){
   let L=$('#login');if(L)L.remove();
   L=document.createElement('div');L.id='login';
   L.innerHTML='<div class="lk"><div class="lkt">Giriş</div><div class="lks" id="lerr">Hesabınızla giriş yapın</div><input id="lem" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Kullanıcı adı veya e-posta"><input id="lpw" type="password" autocomplete="current-password" placeholder="Şifre"><button class="pri" id="lgo" style="width:100%;padding:14px;margin-top:6px">Giriş yap</button></div>';
   document.body.appendChild(L);
   const go=async()=>{
-    let e=$('#lem').value.trim().toLowerCase();const p=$('#lpw').value;if(e&&!e.includes('@'))e+='@hafik.app';
+    let e=$('#lem').value.trim().toLowerCase();const p=$('#lpw').value;if(e&&!e.includes('@'))e+='@hafik.app';const weak=p.toLowerCase()===e.split('@')[0]+'123'||p.length<8||/^\d+$/.test(p);
     if(!e||!p){$('#lerr').textContent='E-posta ve şifre yazın';return}
     if(!navigator.onLine){$('#lerr').textContent='İnternet bağlantısı gerekli';return}
     $('#lgo').disabled=true;$('#lerr').textContent='Giriş yapılıyor…';
-    try{await login(e,p);await ensureOrgAccess(()=>{L.remove();setSyn('busy');if(cb)cb();doSync(true)})}
+    try{await login(e,p);await ensureOrgAccess(()=>{L.remove();setSyn('busy');if(cb)cb();doSync(true);if(weak)forcePw(e)})}
     catch(x){$('#lerr').textContent=x.message||'Giriş başarısız';$('#lgo').disabled=false}
   };
   $('#lgo').onclick=go;$('#lpw').onkeydown=e=>{if(e.key==='Enter')go()};
@@ -777,8 +839,37 @@ function synText(){
   return {busy:'⟳ Eşitleniyor…',ok:'☁ Eşitlendi '+t,off:'⚠ Çevrimdışı · '+pendingCount()+' bekliyor',login:'🔒 Giriş gerekli',err:'⚠ Eşitlenemedi'+(synErr?' ('+synErr+')':'')}[synState]||'';
 }
 function setSyn(s,d){synState=s;if(s==='ok'){synAt=Date.now();synErr=''}if(s==='err')synErr=(d&&d.message)||'';const el=$('#syn');if(el)el.textContent=cloudOn()?synText():''}
+const SAFEID=/^[A-Za-z0-9_-]{1,64}$/,SAFEDATE=/^\d{4}-\d{2}-\d{2}$/;
+function safeRec(x){
+  if(!x||!SAFEID.test(String(x.id)))return false;
+  if(x.deleted)return true;
+  const d=x.data;if(!d||typeof d!=='object'||Array.isArray(d)||String(d.id)!==String(x.id))return false;
+  try{if(JSON.stringify(d).length>100000)return false}catch(e){return false}
+  const ids=a=>a==null||(Array.isArray(a)&&a.every(v=>SAFEID.test(String(v))));
+  const dt=v=>v==null||v===''||SAFEDATE.test(String(v));
+  const nm=v=>v==null||typeof v==='number';
+  const idk=o=>o==null||(typeof o==='object'&&Object.keys(o).every(k=>SAFEID.test(k)));
+  const ref=v=>v==null||SAFEID.test(String(v));
+  if(x.kind==='job'){
+    if(!ids(d.fault)||!ids(d.done)||!ids(d.staff)||!dt(d.date)||!dt(d.doneDate)||!dt(d.planDate)||!ref(d.place))return false;
+    if(!idk(d.sn)||!idk(d.pr)||!idk(d.nm)||!idk(d.mats))return false;
+    if(d.mats&&Object.values(d.mats).some(v=>typeof v!=='number'))return false;
+    if(d.status!=='open'&&d.status!=='done')return false;
+    if(!nm(d.t0)||!nm(d.t1))return false;
+  }
+  if(x.kind==='mat'&&(!nm(d.price)||!nm(d.stock)||!nm(d.min)))return false;
+  if(x.kind==='eq'&&d.no!=null&&!/^[\w.-]{1,12}$/.test(String(d.no)))return false;
+  if(x.kind==='task'&&(!dt(d.next)||!ref(d.eq)||!nm(d.every)))return false;
+  if(x.kind==='log'&&(!dt(d.date)||!ref(d.eq)||!nm(d.cost)))return false;
+  return true;
+}
+function cleanState(d){
+  for(const k in MAP){const n=MAP[k];d[n]=(Array.isArray(d[n])?d[n]:[]).filter(it=>it&&safeRec({kind:k,id:it.id,data:it,deleted:false}))}
+  return d;
+}
 function applyRec(x,sw){
   const name=MAP[x.kind];if(!name)return false;
+  if(!safeRec(x))return false;
   if(x.kind==='job'&&x.created_by)syncState.owners[x.id]=x.created_by;
   const arr=S[name]||(S[name]=[]),key=x.kind+':'+x.id,i=arr.findIndex(q=>String(q.id)===String(x.id));
   if(x.deleted){
@@ -837,7 +928,7 @@ async function pushPhotos(){
     if(r.ok){up[id]=1;slsave()}else if(r.status===401||r.status===403){const t=await r.text().catch(()=>'');throw new Error('Fotoğraf yükleme '+r.status+errd(t))}
   }
 }
-const APPV='v21';
+const APPV='v24';
 async function diag(){
   const L=['Sürüm: '+APPV,'Çevrimiçi: '+navigator.onLine,'E-posta: '+(session&&session.email||'-'),'Birlik: '+ORG+' · rol: '+(isAdmin()?'yönetici':'personel')];
   try{
@@ -990,7 +1081,7 @@ function render(){
     const js=[...fj()].sort((a,b)=>a.date<b.date?1:-1),op=js.filter(j=>j.status!=='done').sort((a,b)=>(b.prio==='Acil')-(a.prio==='Acil')),dd=js.filter(j=>j.status==='done');
     h+='<div class="sum"><div><b>'+op.length+'</b><span>devam eden</span></div><div><b>'+dd.length+'</b><span>tamamlanan</span></div></div>';
     if(!js.length)h+='<div class="empty">Henüz iş yok.<br>Sağ üstten yeni iş başlatın.</div>';
-    const row=j=>'<div class="item '+(j.status==='done'?'ok':j.prio==='Acil'?'late':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+(j.fault[0]?'<img class="thumb" data-pid="'+j.fault[0]+'" alt="">':'')+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.status==='done'&&j.doneDate?j.doneDate:j.date)+' · '+Object.keys(j.mats).filter(k=>j.mats[k]>0).length+' malzeme'+staffTxt(j)+metaTxt(j)+(j.note?'<br>'+esc(j.note):'')+'</small></div><span class="due">'+(j.status==='done'?'Tamamlandı':'Devam ediyor')+'</span></div>';
+    const row=j=>'<div class="item '+(j.status==='done'?'ok':j.prio==='Acil'?'late':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+(j.fault[0]?'<img class="thumb" data-pid="'+j.fault[0]+'" alt="">':'')+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.status==='done'&&j.doneDate?j.doneDate:j.date)+' · '+Object.keys(j.mats).filter(k=>j.mats[k]>0).length+' malzeme'+staffTxt(j)+metaTxt(j)+(j.note?'<br>'+esc(j.note):'')+'</small></div><span class="due">'+(j.status==='done'?'Tamamlandı':'Devam ediyor')+'</span><button class="pdfb" data-pdf="'+j.id+'">PDF</button></div>';
     if(op.length)h+='<div class="sec">Devam eden</div>'+op.map(row).join('');
     if(dd.length)h+='<div class="sec">Tamamlanan</div>'+dd.map(row).join('');
   }else if(tab==='plan'){
@@ -1026,7 +1117,7 @@ function render(){
     if(!withM.length)h+='<div class="empty">Malzeme kullanılan iş yok.<br>İşlerde malzeme seçince toplamı burada görünür.</div>';
     withM.forEach(j=>{
       const lines=Object.keys(j.mats).filter(k=>j.mats[k]>0).map(k=>esc((j.nm&&j.nm[k])||matName(k))+' × '+j.mats[k]+' = '+tl(j.mats[k]*priceOf(j,k))).join('<br>');
-      h+='<div class="item '+(j.status==='done'?'ok':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.doneDate||j.date)+' · '+(j.status==='done'?'Tamamlandı':'Devam ediyor')+staffTxt(j)+metaTxt(j)+'<br>'+lines+'</small></div><span class="due" style="color:var(--ink)">'+tl(jobCost(j))+'</span></div>';
+      h+='<div class="item '+(j.status==='done'?'ok':'soon')+'" data-job="'+j.id+'">'+ck('j:'+j.id)+'<div class="t"><strong>'+esc(eqName(j.place))+'</strong><small>'+fmt(j.doneDate||j.date)+' · '+(j.status==='done'?'Tamamlandı':'Devam ediyor')+staffTxt(j)+metaTxt(j)+'<br>'+lines+'</small></div><span class="due" style="color:var(--ink)">'+tl(jobCost(j))+'</span><button class="pdfb" data-pdf="'+j.id+'">PDF</button></div>';
     });
     if(S.logs.length){
       h+='<div class="sec">Diğer kayıtlar · '+tl(S.logs.reduce((a,l)=>a+(l.cost||0),0))+'</div>';
@@ -1042,6 +1133,7 @@ function render(){
 document.addEventListener('click',e=>{
   const g=s=>e.target.closest(s);
   let x;
+  if(x=g('[data-pdf]')){quickReport(x.dataset.pdf);return}
   if(sel&&(x=g('[data-job]')||g('[data-edit-log]')||g('[data-edit-mat]'))){const k=x.dataset.job?'j:'+x.dataset.job:x.dataset.editLog?'l:'+x.dataset.editLog:'m:'+x.dataset.editMat;sel.has(k)?sel.delete(k):sel.add(k);render();return}
   if(x=g('[data-tab]')){tab=x.dataset.tab;sel=null;animNext=true;render();window.scrollTo(0,0)}
   else if(x=g('[data-done]'))doneTask(x.dataset.done);
